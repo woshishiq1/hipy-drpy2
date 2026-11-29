@@ -1,18 +1,3 @@
-/**
- * EMOS 反代 Worker
- * 规范来源: https://wiki.emos.best/proxy.html
- *
- * 覆盖要点:
- *  - 视频服 video.emos.best  -> /emby
- *  - 音乐服 music.emos.best  -> /rest, /navidrome
- *  - 听书服 abs.emos.best    -> /audiobookshelf, /abs
- *  - 必须传 EMOS-PROXY-ID / EMOS-PROXY-NAME / X-Forwarded-For
- *  - 必须原样透传 206 与 Range (拖动进度)
- *  - 缓存 /emby/Items/*\/Images/* 与 /emby/System/Ping
- *  - 节流 /emby/Sessions/Playing/Progress
- *  - 分流域名 *.sharepoint.cn|com, *.emosstore.sbs|cfd, *.eeew.eu.org
- */
-
 const CONFIG = {
   // 可用环境变量覆盖: EMOS_PROXY_ID / EMOS_PROXY_NAME
   proxyId: "eV9706YEZs",
