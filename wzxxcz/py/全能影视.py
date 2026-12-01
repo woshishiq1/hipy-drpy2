@@ -1,6 +1,6 @@
 # coding=utf-8
 """
-全能影视 www.jspottery.com | TVBox Python 爬虫 
+全能影视 www.jspottery.com | TVBox Python 爬虫 (V10 完整业务版)
 关键:
   - 破解 idc_search_browser JS Cookie 盾 (搜索/筛选接口专用, 列表/详情不设防)
   - 搜索限频 10 秒一次, 自动等待重试
@@ -60,6 +60,8 @@ except ImportError:
 
 
 HOST = "https://www.jspottery.com"
+# 硬编码 IP: 当壳子 DNS 污染/解析失败时, 用 IP + Host 头直连绕过
+HOST_IPS = ["103.118.241.204"]
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 
@@ -221,7 +223,18 @@ def _b36(n):
 def _is_blocked(text):
     if not text:
         return True
-    return ("请稍候" in text) or ("搜索限制" in text) or ("正在验证" in text)
+    if ("请稍候" in text) or ("搜索限制" in text) or ("正在验证" in text):
+        return True
+    # IP直连时响应头可能把UTF-8中文误标为Latin-1, 盾文字变乱码;
+    # 用盾的结构性特征(不依赖中文)兜底识别, 避免盾页面被当成正常结果
+    if "idc_search_browser=" in text and "_idc_pass" in text:
+        return True
+    if "document.cookie" in text and "location.replace" in text:
+        return True
+    # 乱码形态: è¯·ç¨ç¨(请稍候) / æ­£å¨éªŒè¯(正在验证)
+    if ("è¯·ç¨" in text) or ("æ\xad£å\x9c¨" in text) or ("éªŒè¯" in text):
+        return True
+    return False
 
 
 class Spider(Spider):
@@ -291,6 +304,7 @@ class Spider(Spider):
                 pass
             rsp = _rq.get(url, headers=h, timeout=timeout, verify=False)
             if hasattr(rsp, "text"):
+                rsp.encoding = "utf-8"  # 强制UTF-8, 否则中文盾页面被误解码为乱码
                 text = rsp.text or ""
             else:
                 text = rsp.content.decode("utf-8", "ignore")
@@ -308,6 +322,7 @@ class Spider(Spider):
             ipurl = url.replace(parts.netloc, HOST_IPS[0], 1)
             rsp = _rq.get(ipurl, headers=hh, timeout=timeout, verify=False)
             if hasattr(rsp, "text"):
+                rsp.encoding = "utf-8"  # 强制UTF-8, 否则中文盾页面被误解码为乱码
                 text = rsp.text or ""
             else:
                 text = rsp.content.decode("utf-8", "ignore")
