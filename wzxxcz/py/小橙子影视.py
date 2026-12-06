@@ -1,6 +1,6 @@
 # coding=utf-8
 """
-瓜子影视 guaziys.net | TVBox Python 爬虫
+瓜子影视 guaziys.net | TVBox Python 爬虫 
 关键:
   - 代码骨架：try/except 降级、常量集中、正则集中、
     self.fetch/self.log、homeContent 静态秒回、完整生命周期方法。
@@ -102,6 +102,217 @@ SITE_STATS = {
     "22": (784, 7, 18799),
 }
 
+# 206 个筛选组合的精确总数（离线二分实测）。真机只加载单个 py，同目录 json 不会被打包，
+# 故必须内嵌，否则筛选走同步探测（慢+超时判空）。key=tid|维度=值, value=(pagecount,total)。
+EMBEDDED_TOTALS = {
+    "1|area=其他": (1, 9),
+    "1|area=加拿大": (39, 932),
+    "1|area=印度": (48, 1139),
+    "1|area=台湾": (46, 1083),
+    "1|area=大陆": (472, 11305),
+    "1|area=德国": (7, 155),
+    "1|area=意大利": (4, 91),
+    "1|area=日本": (160, 3838),
+    "1|area=法国": (98, 2341),
+    "1|area=泰国": (18, 427),
+    "1|area=美国": (641, 15384),
+    "1|area=英国": (120, 2874),
+    "1|area=西班牙": (27, 634),
+    "1|area=韩国": (71, 1683),
+    "1|area=香港": (167, 3987),
+    "1|class=儿童": (5, 113),
+    "1|class=冒险": (34, 809),
+    "1|class=农村": (1, 1),
+    "1|class=剧情": (935, 22417),
+    "1|class=动作": (326, 7808),
+    "1|class=动画": (11, 242),
+    "1|class=历史": (14, 319),
+    "1|class=古装": (14, 324),
+    "1|class=喜剧": (473, 11342),
+    "1|class=奇幻": (29, 690),
+    "1|class=微电影": (1, 1),
+    "1|class=恐怖": (238, 5689),
+    "1|class=悬疑": (36, 858),
+    "1|class=惊悚": (68, 1624),
+    "1|class=战争": (53, 1255),
+    "1|class=文艺": (1, 3),
+    "1|class=枪战": (1, 3),
+    "1|class=武侠": (9, 193),
+    "1|class=爱情": (227, 5425),
+    "1|class=犯罪": (45, 1059),
+    "1|class=科幻": (89, 2131),
+    "1|class=经典": (1, 1),
+    "1|class=网络电影": (1, 9),
+    "1|class=警匪": (1, 9),
+    "1|class=运动": (8, 172),
+    "1|class=青春": (2, 25),
+    "1|lang=其它": (291, 6966),
+    "1|lang=国语": (557, 13358),
+    "1|lang=德语": (6, 125),
+    "1|lang=日语": (159, 3811),
+    "1|lang=法语": (90, 2159),
+    "1|lang=粤语": (121, 2893),
+    "1|lang=英语": (866, 20774),
+    "1|lang=闽南语": (1, 4),
+    "1|lang=韩语": (69, 1638),
+    "1|year=2010": (41, 962),
+    "1|year=2011": (49, 1171),
+    "1|year=2012": (45, 1058),
+    "1|year=2013": (55, 1300),
+    "1|year=2014": (67, 1585),
+    "1|year=2015": (84, 2007),
+    "1|year=2016": (109, 2602),
+    "1|year=2017": (104, 2479),
+    "1|year=2018": (100, 2396),
+    "1|year=2019": (123, 2942),
+    "1|year=2020": (104, 2477),
+    "1|year=2021": (105, 2505),
+    "1|year=2022": (112, 2679),
+    "1|year=2023": (104, 2475),
+    "1|year=2024": (112, 2672),
+    "1|year=2025": (116, 2772),
+    "1|year=2026": (69, 1655),
+    "2|area=其他": (1, 6),
+    "2|area=内地": (1, 24),
+    "2|area=台湾": (32, 748),
+    "2|area=新加坡": (7, 151),
+    "2|area=日本": (117, 2800),
+    "2|area=泰国": (45, 1073),
+    "2|area=美国": (236, 5648),
+    "2|area=英国": (81, 1927),
+    "2|area=韩国": (91, 2163),
+    "2|area=香港": (138, 3298),
+    "2|class=乡村": (1, 1),
+    "2|class=其他": (1, 1),
+    "2|class=剧情": (146, 3492),
+    "2|class=动作": (13, 302),
+    "2|class=历史": (10, 226),
+    "2|class=古装": (148, 3541),
+    "2|class=商战": (1, 1),
+    "2|class=喜剧": (37, 878),
+    "2|class=奇幻": (15, 346),
+    "2|class=家庭": (16, 369),
+    "2|class=情景": (1, 1),
+    "2|class=战争": (12, 273),
+    "2|class=犯罪": (21, 487),
+    "2|class=经典": (1, 3),
+    "2|class=网剧": (1, 11),
+    "2|class=青春偶像": (1, 6),
+    "2|lang=其它": (85, 2020),
+    "2|lang=国语": (406, 9728),
+    "2|lang=日语": (112, 2676),
+    "2|lang=粤语": (93, 2213),
+    "2|lang=英语": (313, 7505),
+    "2|lang=闽南语": (2, 29),
+    "2|lang=韩语": (87, 2069),
+    "2|year=2010": (30, 697),
+    "2|year=2011": (32, 751),
+    "2|year=2012": (34, 794),
+    "2|year=2013": (36, 848),
+    "2|year=2014": (35, 825),
+    "2|year=2015": (39, 917),
+    "2|year=2016": (40, 951),
+    "2|year=2017": (45, 1074),
+    "2|year=2018": (52, 1225),
+    "2|year=2019": (54, 1280),
+    "2|year=2020": (62, 1467),
+    "2|year=2021": (67, 1601),
+    "2|year=2022": (87, 2087),
+    "2|year=2023": (79, 1890),
+    "2|year=2024": (84, 2003),
+    "2|year=2025": (108, 2590),
+    "2|year=2026": (122, 2920),
+    "3|area=内地": (1, 12),
+    "3|area=日韩": (1, 11),
+    "3|area=欧美": (1, 1),
+    "3|area=港台": (1, 18),
+    "3|class=情感": (1, 2),
+    "3|class=播报": (1, 1),
+    "3|class=旅游": (1, 1),
+    "3|class=曲艺": (1, 1),
+    "3|class=求职": (1, 1),
+    "3|class=游戏互动": (1, 1),
+    "3|class=生活": (1, 1),
+    "3|class=纪实": (1, 1),
+    "3|class=美食": (1, 1),
+    "3|class=访谈": (1, 5),
+    "3|class=财经": (1, 1),
+    "3|class=选秀": (1, 1),
+    "3|class=音乐": (4, 76),
+    "3|lang=其它": (4, 84),
+    "3|lang=国语": (177, 4239),
+    "3|lang=日语": (4, 77),
+    "3|lang=粤语": (14, 325),
+    "3|lang=英语": (54, 1282),
+    "3|lang=闽南语": (1, 1),
+    "3|lang=韩语": (36, 847),
+    "3|year=2010": (4, 84),
+    "3|year=2011": (5, 107),
+    "3|year=2012": (4, 90),
+    "3|year=2013": (5, 113),
+    "3|year=2014": (7, 159),
+    "3|year=2015": (9, 196),
+    "3|year=2016": (11, 261),
+    "3|year=2017": (13, 304),
+    "3|year=2018": (17, 392),
+    "3|year=2019": (22, 507),
+    "3|year=2020": (22, 514),
+    "3|year=2021": (23, 545),
+    "3|year=2022": (35, 835),
+    "3|year=2023": (42, 990),
+    "3|year=2024": (42, 985),
+    "3|year=2025": (33, 769),
+    "3|year=2026": (29, 680),
+    "4|area=其他": (1, 1),
+    "4|area=国产": (1, 4),
+    "4|area=日本": (342, 8195),
+    "4|area=欧美": (1, 2),
+    "4|class=亲子": (1, 1),
+    "4|class=其他": (1, 1),
+    "4|class=冒险": (25, 583),
+    "4|class=动作": (23, 530),
+    "4|class=励志": (1, 8),
+    "4|class=原创": (1, 1),
+    "4|class=少女": (1, 6),
+    "4|class=少年": (1, 1),
+    "4|class=情感": (1, 1),
+    "4|class=战争": (3, 57),
+    "4|class=推理": (1, 9),
+    "4|class=搞笑": (2, 45),
+    "4|class=机战": (1, 2),
+    "4|class=校园": (2, 36),
+    "4|class=热血": (1, 19),
+    "4|class=益智": (1, 1),
+    "4|class=社会": (1, 3),
+    "4|class=科幻": (19, 454),
+    "4|class=萝莉": (1, 1),
+    "4|class=运动": (3, 68),
+    "4|lang=其它": (11, 251),
+    "4|lang=国语": (118, 2811),
+    "4|lang=日语": (332, 7962),
+    "4|lang=粤语": (2, 33),
+    "4|lang=英语": (81, 1925),
+    "4|lang=闽南语": (1, 5),
+    "4|lang=韩语": (3, 57),
+    "4|year=2010": (13, 303),
+    "4|year=2011": (15, 343),
+    "4|year=2012": (18, 410),
+    "4|year=2013": (21, 482),
+    "4|year=2014": (23, 541),
+    "4|year=2015": (25, 578),
+    "4|year=2016": (28, 657),
+    "4|year=2017": (28, 666),
+    "4|year=2018": (34, 803),
+    "4|year=2019": (33, 770),
+    "4|year=2020": (31, 742),
+    "4|year=2021": (36, 855),
+    "4|year=2022": (42, 1003),
+    "4|year=2023": (32, 747),
+    "4|year=2024": (30, 704),
+    "4|year=2025": (29, 674),
+    "4|year=2026": (31, 732),
+}
+
 # 筛选维度（从网站真实筛选页提取，各分类地区/剧情/语言选项不同；照豆花常量集中）
 FILTERS = {
     "1": [{"key":"area","name":"地区","value":[{"n":"全部","v":""},{"n":"大陆","v":"大陆"},{"n":"香港","v":"香港"},{"n":"台湾","v":"台湾"},{"n":"美国","v":"美国"},{"n":"法国","v":"法国"},{"n":"英国","v":"英国"},{"n":"日本","v":"日本"},{"n":"韩国","v":"韩国"},{"n":"德国","v":"德国"},{"n":"泰国","v":"泰国"},{"n":"印度","v":"印度"},{"n":"意大利","v":"意大利"},{"n":"西班牙","v":"西班牙"},{"n":"加拿大","v":"加拿大"},{"n":"其他","v":"其他"}]},{"key":"year","name":"年份","value":[{"n":"全部","v":""},{"n":"2026","v":"2026"},{"n":"2025","v":"2025"},{"n":"2024","v":"2024"},{"n":"2023","v":"2023"},{"n":"2022","v":"2022"},{"n":"2021","v":"2021"},{"n":"2020","v":"2020"},{"n":"2019","v":"2019"},{"n":"2018","v":"2018"},{"n":"2017","v":"2017"},{"n":"2016","v":"2016"},{"n":"2015","v":"2015"},{"n":"2014","v":"2014"},{"n":"2013","v":"2013"},{"n":"2012","v":"2012"},{"n":"2011","v":"2011"},{"n":"2010","v":"2010"}]},{"key":"class","name":"剧情","value":[{"n":"全部","v":""},{"n":"喜剧","v":"喜剧"},{"n":"爱情","v":"爱情"},{"n":"恐怖","v":"恐怖"},{"n":"动作","v":"动作"},{"n":"科幻","v":"科幻"},{"n":"剧情","v":"剧情"},{"n":"战争","v":"战争"},{"n":"警匪","v":"警匪"},{"n":"犯罪","v":"犯罪"},{"n":"动画","v":"动画"},{"n":"奇幻","v":"奇幻"},{"n":"武侠","v":"武侠"},{"n":"冒险","v":"冒险"},{"n":"枪战","v":"枪战"},{"n":"悬疑","v":"悬疑"},{"n":"惊悚","v":"惊悚"},{"n":"经典","v":"经典"},{"n":"青春","v":"青春"},{"n":"文艺","v":"文艺"},{"n":"微电影","v":"微电影"},{"n":"古装","v":"古装"},{"n":"历史","v":"历史"},{"n":"运动","v":"运动"},{"n":"农村","v":"农村"},{"n":"儿童","v":"儿童"},{"n":"网络电影","v":"网络电影"}]},{"key":"lang","name":"语言","value":[{"n":"全部","v":""},{"n":"国语","v":"国语"},{"n":"英语","v":"英语"},{"n":"粤语","v":"粤语"},{"n":"闽南语","v":"闽南语"},{"n":"韩语","v":"韩语"},{"n":"日语","v":"日语"},{"n":"法语","v":"法语"},{"n":"德语","v":"德语"},{"n":"其它","v":"其它"}]},{"key":"by","name":"排序","value":[{"n":"添加时间","v":"time"},{"n":"人气高低","v":""},{"n":"评分高低","v":"score"}]}],
@@ -150,6 +361,37 @@ class Spider(Spider):
         self._home_cache = None
         self._cache_time = 0
         self._pagecount_cache = {}
+        # 预计算快照：把离线算好的所有单维筛选精确总数载入缓存，真机筛选零请求秒回。
+        # 【真机空白根因修复】先载入内嵌表 EMBEDDED_TOTALS（随 py 一起进真机，零外部依赖）；
+        # 外部 json 仅作可选覆盖（沙箱调试用），缺失也完全不影响真机——杜绝"没打包json就走慢探测"。
+        for _k, _v in EMBEDDED_TOTALS.items():
+            self._pagecount_cache[_k] = (_v[0], _v[1])
+        self.log("内嵌快照载入 %d 个筛选组合" % len(EMBEDDED_TOTALS))
+        try:
+            import os as _os
+            _snap = _os.path.join(_os.path.dirname(__file__), "precomputed_totals.json")
+            if _os.path.exists(_snap):
+                with open(_snap, "r", encoding="utf-8") as _f:
+                    _snap_data = json.load(_f)
+                for _k, _v in _snap_data.items():
+                    self._pagecount_cache[_k] = (int(_v[0]), int(_v[1]))
+        except Exception:
+            pass
+        # 【实时同步】快照是静态的，网站每天增片会让总数过时。live_sync 开启时，
+        # 命中快照后用一个轻量"末页指纹校验"确认总数是否仍准确：网站增减片必然
+        # 改变末页条数，对不上就现场精确重探并更新缓存，实现"访问即自愈"。
+        self.live_sync = True
+        self._verify_time = {}        # key -> 上次指纹校验时间戳（节流，避免翻页重复校验）
+        self._verify_ttl = 120        # 同一筛选2秒内只校验一次（秒级体验内不会重复发请求）
+        # 无筛选的分类总数也纳入同一套自愈机制（key = "tid|"）
+        for _tid, (_pc, _lastn, _tt) in SITE_STATS.items():
+            self._pagecount_cache.setdefault("%s|" % _tid, (_pc, _tt))
+        self._probe_pending = set()   # 后台正在精确探测的筛选条件，避免重复起线程
+        # 首屏总数策略（用户 2026-12-05 明确要求"宁可等也要精确"）：
+        #   True  = 筛选时同步二分探测 label 末页，首屏即精确总数（并发加速，几秒~十几秒）；
+        #   False = 秒出模式，先用 SITE_STATS 上界，后台线程探测精确值，下次同条件才精确。
+        # 网站任何无验证码页面都不公开筛选总数，故"秒出+首屏精确"不可兼得，只能二选一。
+        self.sync_exact = True
         # 验证码绑定 PHPSESSID：真机基类 fetch 每次新连接、不保持 cookie，
         # 必须手动捕获 Set-Cookie 并在后续每个请求显式带上，否则筛选/翻页永远过不了验证码。
         self._phpsessid = ""
@@ -603,54 +845,188 @@ class Spider(Spider):
                 pass
         return 1
 
-    def _exact_total(self, extend, tid, page=1):
+    def _label_page_cards(self, tid, extend, n):
+        """抓 label 第 n 页卡片数；验证码/网络失败返回 -1（区别于真空页 0）。"""
+        u = self._build_label_url(tid, n, extend)
+        h = self._fetch(u, headers={"Referer": self.site_url + "/"})
+        if h and not self._is_verify(h):
+            return len(self._extract_videos(h))
+        return -1
+
+    def _commit_total(self, key, new_total, old_total):
+        """把自愈得到的新总数写回缓存并返回 (pagecount, total)。"""
+        new_total = int(new_total)
+        pagecount = max(1, (new_total + PAGE_SIZE - 1) // PAGE_SIZE)
+        self._pagecount_cache[key] = (pagecount, new_total)
+        self.log("筛选总数自愈: %s %s→%s" % (key, old_total, new_total))
+        return (pagecount, new_total)
+
+    def _scan_neighbor_total(self, tid, extend, page, n):
+        """末页邻域扫描：从已知页 page(条数 n) 出发找真正末页，求精确总数。
+        网站增片极慢（每天个位数），末页最多偏移几页——最多扫 6 页即可，
+        比全量二分（20+请求/20秒）快一个数量级，2~3 请求完成自愈。"""
+        if n < 0:
+            return None
+        if 0 < n < LABEL_PAGE_SIZE:
+            return (page - 1) * LABEL_PAGE_SIZE + n      # 本页就是末页
+        if n == 0:
+            # 本页空了（网站删片）：往前找最后一个非空页
+            p = page - 1
+            for _ in range(6):
+                c = self._label_page_cards(tid, extend, p)
+                if c < 0:
+                    return None
+                if c > 0:
+                    return (p - 1) * LABEL_PAGE_SIZE + c
+                p -= 1
+            return None
+        # n == LABEL_PAGE_SIZE 满页：往后找第一个空页/不满页
+        p = page + 1
+        for _ in range(6):
+            c = self._label_page_cards(tid, extend, p)
+            if c < 0:
+                return None
+            if c == 0:
+                return (p - 1) * LABEL_PAGE_SIZE          # 上一页满12条即末页
+            if 0 < c < LABEL_PAGE_SIZE:
+                return (p - 1) * LABEL_PAGE_SIZE + c
+            p += 1
+        return None
+
+    def _verify_and_refresh(self, key, tid, extend, cached, force=False):
+        """末页指纹校验 + 变化自愈 —— 解决"静态快照随网站增片过时"。
+
+        label 每页 12 条，末页若不足 12 条则该页条数唯一确定了总数。所以：
+          1) 请求快照推算的末页 → 条数对得上且<12 → 必是末页 → 总数未变，仅 1 个请求；
+          2) 条数对不上 → 网站增/删片了 → 现场精确重探并写回缓存，之后又是秒回；
+          3) 校验请求失败(-1) → 保守沿用缓存，绝不为校验牺牲出片/制造延迟。
+        TTL 节流：同一筛选 _verify_ttl 秒内只校验一次（翻页不重复发请求）。
+        """
+        import time as _t
+        now = _t.time()
+        if not force and now - self._verify_time.get(key, 0) < self._verify_ttl:
+            return cached                      # 节流期内直接沿用，零额外请求
+        self._verify_time[key] = now
+        try:
+            _pc, total = cached
+            total = int(total)
+            if total <= 1:
+                return cached                  # 空组合末页恒空，无法用指纹判断，沿用
+            last_page = (total + LABEL_PAGE_SIZE - 1) // LABEL_PAGE_SIZE
+            expect_last = total - (last_page - 1) * LABEL_PAGE_SIZE
+            if expect_last <= 0:
+                expect_last = LABEL_PAGE_SIZE
+            n1 = self._label_page_cards(tid, extend, last_page)
+            if n1 < 0:
+                return cached                  # 校验失败，保守沿用
+            if n1 == expect_last:
+                if expect_last < LABEL_PAGE_SIZE:
+                    return cached              # 末页不满12条→必是末页→未变（1请求）
+                # 末页刚好满12条，抓下一页确认后面没数据
+                if self._label_page_cards(tid, extend, last_page + 1) == 0:
+                    return cached              # 确认未变（2请求）
+            # 指纹不符：网站已变 → 末页邻域扫描（2~3请求）求精确新总数
+            new_total = self._scan_neighbor_total(tid, extend, last_page, n1)
+            if new_total and new_total > 0:
+                return self._commit_total(key, new_total, total)
+            # 邻域扫描失败（末页偏移>6页或网络抖动）→ 兜底全量探测
+            self._pagecount_cache.pop(key, None)
+            return self._exact_total(extend, tid, 1, force_refresh=True)
+        except Exception as _e:
+            self.log("指纹校验异常(沿用缓存): %s" % str(_e)[:60])
+            return cached
+
+    def _exact_total(self, extend, tid, page=1, force_refresh=False):
         """探测任意筛选条件的精确 (pagecount, total)，带缓存。
-        用无验证码的 label 接口（每页12条）。为治"筛选很慢"——里程碑页并发探测：
-        一次性并发发多个指数页请求，快速夹逼末页区间，把串行20秒压到几秒；
-        并发不可用时自动降级串行。实测总数与 show 完全一致。"""
-        key = "%s|%s" % (tid, "|".join("%s=%s" % (k, v) for k, v in sorted((extend or {}).items())))
+        用无验证码的 label 接口（每页12条）。
+        【2026-12-05 重构】旧版发24请求(14指数爬升1→8192 + 10二分)：并发8路触发
+        站点限流(fetch FAIL)，失败页被当空页导致总数算错，且17秒阻塞首屏→真机判空。
+        新版：用 SITE_STATS 分类精确总数反推末页上界，直接纯串行二分(log2≈10次)，
+        不再傻爬1→8192；请求数24→~10，不触发限流、不误判、更快。"""
+        # by 排序不改数量，key 剔除 by，与刷新脚本/筛选分支保持一致
+        _ext = {k: v for k, v in (extend or {}).items() if k != "by"}
+        key = "%s|%s" % (tid, "|".join("%s=%s" % (k, v) for k, v in sorted(_ext.items())))
         if key in self._pagecount_cache:
             return self._pagecount_cache[key]
 
         def has(n):
+            """返回该页卡片数。并发度已压到3避免限流，单次请求即可，不重试
+            （重试会让请求数翻倍、反而触发限流拖慢整体）。"""
             u = self._build_label_url(tid, n, extend)
             h = self._fetch(u, headers={"Referer": self.site_url + "/"})
-            return len(self._extract_videos(h)) if h and not self._is_verify(h) else 0
+            if h and not self._is_verify(h):
+                return len(self._extract_videos(h))  # >0有数据 / 0空页(超末页)
+            return -1                                # 网络失败，上层保守处理
 
-        # 指数扩界：一次性并发探测里程碑页（1轮），找末页区间，请求数少又不慢
-        # 上限 8192 页×12≈10万条，覆盖任意分类/筛选；纯排序走 SITE_STATS 无需探测
-        milestones = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192]
-        try:
-            from concurrent.futures import ThreadPoolExecutor
-            with ThreadPoolExecutor(max_workers=8) as ex:
-                vals = list(ex.map(has, milestones))
-            exres = dict(zip(milestones, vals))
-        except Exception:
-            exres = {n: has(n) for n in milestones}
-        lo, hi = max(1, page), None
-        for n in milestones:
-            if exres.get(n, 0) > 0:
-                lo = n
-            else:
-                hi = n
-                break
-        if hi is None:
-            hi = lo * 2
-        # 二分找最后有数据的页（串行，但区间已夹逼，只需 log2(hi-lo) 次）
+        # 上界：分类无筛选精确总数 → label 末页。筛选结果必是分类子集，末页不会超它。
+        cat_total = SITE_STATS.get(str(tid), (1, 24, 24))[2]
+        hi = max(2, (cat_total + LABEL_PAGE_SIZE - 1) // LABEL_PAGE_SIZE + 2)
+        lo = 1
+        if force_refresh:
+            # 自愈重探：网站已增片，放宽上界~480部，且禁用旧缓存继承，
+            # 避免用过时的紧上界把新末页截断、算小总数。
+            hi += 40
+        else:
+            # 继承缓存：同分类已探测末页作更紧上界（筛选结果是子集）
+            tighter = None
+            for ck, (pc, tt) in self._pagecount_cache.items():
+                if ck.startswith("%s|" % tid):
+                    ph = (tt + LABEL_PAGE_SIZE - 1) // LABEL_PAGE_SIZE + 2
+                    if ph < hi:
+                        tighter = ph if tighter is None else min(tighter, ph)
+            if tighter and tighter > 2:
+                hi = tighter
+
+        # 【真机空白根因修复】纯串行二分，禁用并发：真机 fetch 非线程安全，子线程静默返回空
+        # 会让中点探测全失败、误判末页算小总数（如电视剧2026 算成 24）。内嵌快照已让绝大多数
+        # 筛选零探测秒回，这里只在表外新组合兜底，串行慢一点但结果正确、真机稳定。
         while lo + 1 < hi:
             mid = (lo + hi) // 2
-            if has(mid) > 0:
-                lo = mid
+            v = has(mid)
+            if v < 0:
+                break                      # 网络抖动，保守停在已知区间
+            if v > 0:
+                lo = mid                   # 中点有数据→末页在右半区间
             else:
-                hi = mid
-        lastn = has(lo) if lo >= 1 else 0
+                hi = mid                   # 中点空页→末页在左半区间
+        lastn = has(lo)
+        if lastn < 0:
+            lastn = 0
         # total = (末页-1)*12 + 末页实际条数（label 每页 12 条）
         total = (lo - 1) * LABEL_PAGE_SIZE + lastn
+        if total <= 0:  # 探测完全失败，兜底分类上界，绝不给0条
+            total = cat_total
         # pagecount 按客户端 limit=24 折算，保证翻页步调与展示一致
         pagecount = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
         result = (pagecount, max(1, total))
         self._pagecount_cache[key] = result
         return result
+
+    def _spawn_probe(self, extend, tid, page, key):
+        """后台线程精确探测筛选总数，探测完写入缓存（BOSS 终结：筛选秒回不阻塞）。
+        首次筛选先用 SITE_STATS 上界秒回，后台算好精确值，用户翻到时已是精确总数。
+        真机线程不可用时静默降级——筛选仍秒出，只是 total 保持上界，不影响看片。"""
+        def _worker():
+            try:
+                pc, total = self._exact_total(extend, tid, page)
+                self._pagecount_cache[key] = (pc, total)
+            except Exception:
+                pass
+            finally:
+                try:
+                    self._probe_pending.discard(key)
+                except Exception:
+                    pass
+        try:
+            import threading
+            t = threading.Thread(target=_worker, daemon=True)
+            t.start()
+        except Exception:
+            # 真机无 threading：放弃后台探测，保持上界值（不影响看片）
+            try:
+                self._probe_pending.discard(key)
+            except Exception:
+                pass
 
     # ---------- 验证码：纯标准库位图识别（真机无需 PIL/tesseract）+ 兜底 ----------
     def _solve_verify(self, vtarget, page_url, try_count=60):
@@ -771,16 +1147,23 @@ class Spider(Spider):
         h = self._fetch(u, headers={"Referer": self.site_url + "/"})
         return self._extract_videos(h) if h and not self._is_verify(h) else []
 
+    def _label_videos_2page(self, tid, p1, p2, extend):
+        """串行取 label 相邻两页（12+12=24）。
+        【真机空白根因修复】真机 base.spider.fetch 基于 WebView/JNI/共享 Handler，非线程安全，
+        在 ThreadPoolExecutor 子线程里调用会静默返回空（不抛异常、try 捕获不到），导致筛选全空。
+        改为纯串行，真机零并发；多花约 1 个 RTT，换来"点开必出片"。"""
+        return self._label_videos(tid, p1, extend) + self._label_videos(tid, p2, extend)
+
     def categoryContent(self, tid, pg, filter, extend):
         page = int(pg) if str(pg).isdigit() else 1
         extend = extend or {}
         has_filter = any(v for v in extend.values())
         videos = []
+        eff_extend = dict(extend)  # 实际生效的筛选条件（多维判空降级后会被改写）
         if has_filter:
             # 筛选：走网站 AJAX 的 label 接口（无验证码，逐条与网站一致）。
             # label 每页 12 条，客户端 limit=24：合并两页凑满 24，翻页步调一致。
-            videos = self._label_videos(tid, 2 * page - 1, extend)
-            videos += self._label_videos(tid, 2 * page, extend)
+            videos = self._label_videos_2page(tid, 2 * page - 1, 2 * page, extend)
             # 网站不支持多维叠加：组合返回空时逐单维降级，确保"选后有影片"。
             if not videos:
                 for k, v in extend.items():
@@ -791,6 +1174,7 @@ class Spider(Spider):
                         got = self._label_videos(tid, 1, {k: v})
                     if got:
                         videos = got
+                        eff_extend = {k: v}  # 探测条件跟着降级，避免多维空集把 total 算成 0
                         break
         elif page == 1:
             # 无筛选第 1 页走 type 静态页：真机零验证码、稳定出 24 条。
@@ -799,8 +1183,7 @@ class Spider(Spider):
             videos = self._extract_videos(html) if html and not self._is_verify(html) else []
         else:
             # 无筛选翻页：走 label（无验证码），每页 12 条合并成 24。
-            videos = self._label_videos(tid, 2 * page - 1, {})
-            videos += self._label_videos(tid, 2 * page, {})
+            videos = self._label_videos_2page(tid, 2 * page - 1, 2 * page, {})
 
         if not videos:
             videos = self._fallback_category(tid, page)
@@ -809,12 +1192,51 @@ class Spider(Spider):
         # 避免 by=time 下 label 分页异常导致总数翻倍（实测 time 排序二分会虚高）。
         real_filters = {k: v for k, v in extend.items() if k != "by" and v}
         if not real_filters and str(tid) in SITE_STATS:
-            # 无实质筛选（空 或 仅排序）：秒回分类总数，无需探测
-            pagecount, lastn, total = SITE_STATS[str(tid)]
-        elif real_filters:
-            pagecount, total = self._exact_total(extend, tid, page)
+            # 无实质筛选（空 或 仅排序）：分类总数。live_sync 时用末页指纹校验同步网站增片。
+            _key0 = "%s|" % tid
+            _cached0 = self._pagecount_cache.get(_key0) or SITE_STATS[str(tid)][0:3:2]
+            if self.live_sync:
+                pagecount, total = self._verify_and_refresh(_key0, tid, {}, _cached0)
+            else:
+                pagecount, total = _cached0
+        elif not has_filter:
+            # 无筛选翻页也走这里：分类总数（同样纳入指纹自愈）
+            _key0 = "%s|" % tid
+            _cached0 = self._pagecount_cache.get(_key0) or SITE_STATS.get(str(tid), (1, 24, 24))[0:3:2]
+            if self.live_sync:
+                pagecount, total = self._verify_and_refresh(_key0, tid, {}, _cached0)
+            else:
+                pagecount, total = _cached0
         else:
-            pagecount, total = self._exact_total({}, tid, page)
+            # === 首屏精确（用户要求）：同步二分探测 label 末页 ===
+            # 实测：label 无验证码，连发 67 次请求零次触发验证码；"慢才出 BOSS"的锅
+            # 在 show 验证码页，不在 label 探测。故同步探测不会招来验证码，只是首次多等几秒。
+            # 缓存命中则秒回；未命中则同步算精确值并写入缓存，同一筛选条件后续翻页全部精确。
+            # 关键：by 排序不改变影片数量，构造 key 时剔除 by，让"大陆+任意排序"都能命中
+            # 同一个快照 key（快照由 refresh_totals.py 生成，也不含 by）。
+            key_ext = {k: v for k, v in eff_extend.items() if k != "by"}
+            key = "%s|%s" % (tid, "|".join("%s=%s" % (k, v) for k, v in sorted(key_ext.items())))
+            if key in self._pagecount_cache:
+                if self.live_sync:
+                    # 命中快照：先做末页指纹校验（通常仅1请求），网站变了就现场自愈重探
+                    pagecount, total = self._verify_and_refresh(key, tid, eff_extend, self._pagecount_cache[key])
+                else:
+                    pagecount, total = self._pagecount_cache[key]
+            elif self.sync_exact:
+                # 精确优先：阻塞探测，首屏即返回真实 total/pagecount
+                try:
+                    pagecount, total = self._exact_total(eff_extend, tid, page)
+                except Exception:
+                    # 探测异常兜底上界，不影响出片
+                    pc0, lastn0, total0 = SITE_STATS.get(str(tid), (1, 24, 24))
+                    pagecount, total = pc0, total0
+            else:
+                # 秒出模式（开关关闭时）：上界先回 + 后台探测，下次同条件才精确
+                pc0, lastn0, total0 = SITE_STATS.get(str(tid), (1, 24, 24))
+                pagecount, total = pc0, total0
+                if key not in self._probe_pending:
+                    self._probe_pending.add(key)
+                    self._spawn_probe(eff_extend, tid, page, key)
         return {
             "list": videos, "page": page, "pagecount": max(1, pagecount),
             "limit": PAGE_SIZE, "total": total,
