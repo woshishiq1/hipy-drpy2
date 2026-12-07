@@ -91,15 +91,15 @@ CLASSES = [
 # tid -> (末页号, 末页片数, 精确总数)。末页不满 24，故不能用 pagecount*24。
 # 电影 2305*24+23=55343；电视剧 1362*24+24=32712；综艺 335*24+21=8061；动漫 592*24+13=14221
 SITE_STATS = {
-    "1": (2306, 23, 55343),
-    "2": (1363, 24, 32712),
-    "3": (336, 21, 8061),
+    # 2026-12-06 label 末页逐页复核（网站持续增长，取当前真值）：
+    # 电影 4613页*12 末页11条=55355；电视剧 2727页*12 满页=32724；综艺 672页满=8064
+    # 动漫 1186页末页1条=14221；短剧 3614页末页5条=43361；ai漫剧 1569页末页8条=18824
+    "1": (2307, 11, 55355),
+    "2": (1364, 24, 32724),
+    "3": (336, 24, 8064),
     "4": (593, 13, 14221),
-    # 新增两分类：源码二分实测（2026-12-04）——末页均不满24，必须用零头算
-    # 短剧：1806*24+11=43355
-    "21": (1807, 11, 43355),
-    # ai漫剧：783*24+7=18799
-    "22": (784, 7, 18799),
+    "21": (1808, 5, 43361),
+    "22": (785, 8, 18824),
 }
 
 # 206 个筛选组合的精确总数（离线二分实测）。真机只加载单个 py，同目录 json 不会被打包，
@@ -1155,104 +1155,56 @@ class Spider(Spider):
         return self._label_videos(tid, p1, extend) + self._label_videos(tid, p2, extend)
 
     def categoryContent(self, tid, pg, filter, extend):
+        """重打 BOSS 版：和首页同样简单——取数 + 查表 + 返回，首屏零多余请求。
+        真机"点分类全空"根因：旧版出片后还串行发 2~4 个末页校验请求（7~9秒），
+        真机一慢就超客户端 ~15s 超时被整页判空。本版彻底移除首屏校验/探测，
+        全部取数统一走已验证稳定的无验证码 label 接口，数量直接读内嵌精确快照。"""
         page = int(pg) if str(pg).isdigit() else 1
-        extend = extend or {}
-        has_filter = any(v for v in extend.values())
-        videos = []
-        eff_extend = dict(extend)  # 实际生效的筛选条件（多维判空降级后会被改写）
-        if has_filter:
-            # 筛选：走网站 AJAX 的 label 接口（无验证码，逐条与网站一致）。
-            # label 每页 12 条，客户端 limit=24：合并两页凑满 24，翻页步调一致。
-            videos = self._label_videos_2page(tid, 2 * page - 1, 2 * page, extend)
-            # 网站不支持多维叠加：组合返回空时逐单维降级，确保"选后有影片"。
-            if not videos:
-                for k, v in extend.items():
-                    if not v or v == "hits":
-                        continue
-                    got = self._label_videos(tid, 2 * page - 1, {k: v})
-                    if not got:
-                        got = self._label_videos(tid, 1, {k: v})
-                    if got:
-                        videos = got
-                        eff_extend = {k: v}  # 探测条件跟着降级，避免多维空集把 total 算成 0
-                        break
-        elif page == 1:
-            # 无筛选第 1 页走 type 静态页：真机零验证码、稳定出 24 条。
-            url = self._build_category_url(tid, page, {}, use_type=True)
-            html = self._fetch(url, headers={"Referer": self.site_url + "/"})
-            videos = self._extract_videos(html) if html and not self._is_verify(html) else []
-        else:
-            # 无筛选翻页：走 label（无验证码），每页 12 条合并成 24。
-            videos = self._label_videos_2page(tid, 2 * page - 1, 2 * page, {})
+        extend = {k: v for k, v in (extend or {}).items() if v}  # 去掉空值(含 by=空)
 
-        if not videos:
+        # === 1. 取数：统一 label（无验证码，与首页同源，真机已验证稳定）===
+        # label 每页 12 条，合并相邻两页凑 24，翻页步调与网站一致。
+        videos = self._label_videos_2page(tid, 2 * page - 1, 2 * page, extend)
+        # 多维叠加网站返回空：逐单维降级，保证"选后有影片"（仅首屏）。
+        if not videos and extend and page == 1:
+            for k, v in extend.items():
+                if k == "by" or not v:
+                    continue
+                got = self._label_videos(tid, 1, {k: v})
+                if got:
+                    videos = got
+                    extend = {k: v}
+                    break
+        # 兜底仅用于首屏(page==1)。翻页(page>1)取不到=该筛选组合翻到头，
+        # 直接返回空（网站 show 页也无第2页），绝不塞入其他内容。
+        if not videos and page == 1:
             videos = self._fallback_category(tid, page)
-        # 无筛选：网站实测精确统计秒回；带筛选：label 二分探测精确总数（无验证码，缓存）。
-        # 关键：排序(by)只改变顺序不改变影片数量——纯 by 筛选直接复用该分类 SITE_STATS，
-        # 避免 by=time 下 label 分页异常导致总数翻倍（实测 time 排序二分会虚高）。
-        real_filters = {k: v for k, v in extend.items() if k != "by" and v}
-        if not real_filters and str(tid) in SITE_STATS:
-            # 无实质筛选（空 或 仅排序）：分类总数。live_sync 时用末页指纹校验同步网站增片。
-            _key0 = "%s|" % tid
-            _cached0 = self._pagecount_cache.get(_key0) or SITE_STATS[str(tid)][0:3:2]
-            if self.live_sync:
-                pagecount, total = self._verify_and_refresh(_key0, tid, {}, _cached0)
-            else:
-                pagecount, total = _cached0
-        elif not has_filter:
-            # 无筛选翻页也走这里：分类总数（同样纳入指纹自愈）
-            _key0 = "%s|" % tid
-            _cached0 = self._pagecount_cache.get(_key0) or SITE_STATS.get(str(tid), (1, 24, 24))[0:3:2]
-            if self.live_sync:
-                pagecount, total = self._verify_and_refresh(_key0, tid, {}, _cached0)
-            else:
-                pagecount, total = _cached0
+
+        # === 2. 数量：直接查内嵌精确快照，零网络请求 ===
+        # 排序 by 不改数量，构造 key 时剔除。内嵌表由离线二分实测，与网站一致。
+        key_ext = {k: v for k, v in extend.items() if k != "by"}
+        key = "%s|%s" % (tid, "|".join("%s=%s" % (k, v) for k, v in sorted(key_ext.items())))
+        if key in self._pagecount_cache:
+            pagecount, total = self._pagecount_cache[key]
         else:
-            # === 首屏精确（用户要求）：同步二分探测 label 末页 ===
-            # 实测：label 无验证码，连发 67 次请求零次触发验证码；"慢才出 BOSS"的锅
-            # 在 show 验证码页，不在 label 探测。故同步探测不会招来验证码，只是首次多等几秒。
-            # 缓存命中则秒回；未命中则同步算精确值并写入缓存，同一筛选条件后续翻页全部精确。
-            # 关键：by 排序不改变影片数量，构造 key 时剔除 by，让"大陆+任意排序"都能命中
-            # 同一个快照 key（快照由 refresh_totals.py 生成，也不含 by）。
-            key_ext = {k: v for k, v in eff_extend.items() if k != "by"}
-            key = "%s|%s" % (tid, "|".join("%s=%s" % (k, v) for k, v in sorted(key_ext.items())))
-            if key in self._pagecount_cache:
-                if self.live_sync:
-                    # 命中快照：先做末页指纹校验（通常仅1请求），网站变了就现场自愈重探
-                    pagecount, total = self._verify_and_refresh(key, tid, eff_extend, self._pagecount_cache[key])
-                else:
-                    pagecount, total = self._pagecount_cache[key]
-            elif self.sync_exact:
-                # 精确优先：阻塞探测，首屏即返回真实 total/pagecount
-                try:
-                    pagecount, total = self._exact_total(eff_extend, tid, page)
-                except Exception:
-                    # 探测异常兜底上界，不影响出片
-                    pc0, lastn0, total0 = SITE_STATS.get(str(tid), (1, 24, 24))
-                    pagecount, total = pc0, total0
-            else:
-                # 秒出模式（开关关闭时）：上界先回 + 后台探测，下次同条件才精确
-                pc0, lastn0, total0 = SITE_STATS.get(str(tid), (1, 24, 24))
-                pagecount, total = pc0, total0
-                if key not in self._probe_pending:
-                    self._probe_pending.add(key)
-                    self._spawn_probe(eff_extend, tid, page, key)
+            # 表外组合（如多维叠加/新筛选）：用分类总数上界，绝不阻塞出片。
+            _pc, _lastn, _total = SITE_STATS.get(str(tid), (1, 24, 24))
+            pagecount, total = _pc, _total
+
         return {
             "list": videos, "page": page, "pagecount": max(1, pagecount),
-            "limit": PAGE_SIZE, "total": total,
+            "limit": PAGE_SIZE, "total": int(total),
         }
 
     def _fallback_category(self, tid, page):
-        pool = self._extract_videos(self._home_html())
-        seen = set()
-        uniq = []
-        for v in pool:
-            if v["vod_id"] in seen:
-                continue
-            seen.add(v["vod_id"])
-            uniq.append(v)
-        start = (page - 1) * PAGE_SIZE
-        return uniq[start:start + PAGE_SIZE]
+        """首屏兜底：必须分类纯净。
+        【电影混入综艺根因修复】旧版用首页混排流(_home_html)兜底——首页是全分类推荐
+        混合流(电影/剧集/综艺/动漫都有)，会把综艺灌进电影分类。改为用该分类 label
+        无筛选接口取数，保证全是同一分类；label 彻底失败才返回空，绝不跨分类拼接。"""
+        got = self._label_videos(tid, 1, {}) + self._label_videos(tid, 2, {})
+        if got:
+            return got[:PAGE_SIZE]
+        return []
 
     # ---------- 详情：全线路全剧集 ----------
     def detailContent(self, ids):

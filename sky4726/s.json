@@ -25,15 +25,6 @@
             }
         },
         {
-            "key": "橘汁视频py",
-            "name": "橘汁视频py",
-            "type": 3,
-            "api": "https://cdn09022024.gitlink.org.cn/api/v1/repos/sky4726/sk/raw/橘汁视频.py",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1
-        },
-        {
             "key": "热播影视",
             "name": "热播 • APP",
             "type": 3,
@@ -44,6 +35,25 @@
             "ext": {
                 "url": "http://v.rbotv.cn"
             }
+        },
+        {
+            "key": "未来",
+            "name": "未来 • APP",
+            "type": 3,
+            "api": "csp_AppWL",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 0
+        },
+        {
+            "key": "快映fox",
+            "name": "快映 • APP",
+            "type": 3,
+            "api": "csp_AppFox",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 0,
+            "ext": "https://www.pjb777.top/ky4kbgq7b273.json"
         },
         {
             "key": "一起影视",
@@ -81,26 +91,29 @@
             }
         },
         {
-            "key": "马猴影视",
-            "name": "马猴 • APP",
-            "type": 3,
-            "api": "csp_App3Q",
-            "ext": {
-                "host": "https://45.150.167.18:8000",
-                "finger": "SF-A962FEC75DA28D7514F2A16580334272A78AC0A8429F10C94F47C1BAFC876E3F",
-                "updateId": "43c1ef69-3748-aaeb-317f-c621c77653ee",
-                "deviceBrand": "vivo",
-                "deviceModel": "V2309A",
-                "pkg": "com.damahou.tv",
-                "sk": "SK-woniu-thanks",
-                "ver": "1"
-            }
-        },
-        {
             "key": "韩圈",
             "name": "韩圈 • APP",
             "type": 3,
             "api": "csp_Hxq"
+        },
+        {
+            "key": "师兄",
+            "name": "师兄 • APP",
+            "type": 3,
+            "api": "csp_AppV7",
+            "ext": {
+                "host": "http://app2.dsx.ac/ndsx.php",
+                "version": "4.0.6",
+                "version_number": "4006",
+                "pk_id": "com.qdsj.zxt.hzjc",
+                "build_time": "1790053427039",
+                "sign_md5": "56a4bb80bd67422e9c5b48f003d445c8",
+                "apk_length": "59954699",
+                "platform": "",
+                "platform_version": "TP1A.220624.014",
+                "user_agent": "Dart/3.11 (dart:io)",
+                "private_key": "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAO9omsi+ys7fmBH3w1d0DfvRAQlj0wLB1BI3Xsb9WSiu4lEc1Me+XubnzTxaQPCBbnuZURerRrO981n9GhsQkDcWmtW+X1mpCllOWt8bbnWwKPsHqemRFxncDWE/d0nA9yrZn6nLVy/J7DJ3cVJlIs9bNLArqEiR8KVrAf1PNSLXAgMBAAECgYBGPn3z2q8s5cP7uaOSHFYiBZ/1PlniXDa6JY7ked9YJX/35qqz9LJps6evRpf5OTDOiRyXAkUbZedqBu5K9KArSGVyxp/Vym4b0siEVeM8qq9Gbf74lHPH+L+X/NmXemydwZHR1lU9PiLJVMsh8o6aAazkB8ijZcsNMyYZUSH36QJBAPvHq511Uz45lx5BtVSZClcUnqPRFSmNnRdjATikDzFTObemnGJU3eL/7VIPWtjEj9LvGP/WyX6gyo1zKc8BRtUCQQDza9oFnSmMHPkvrll/zMxcy3FeOTW0hctBhdIMbBmjJJyhlfTmBOvxwm8I91F05ydkSZ1yLuLhAjLxbjqs2fD7AkB/KOHQvW+UTqu22ULGfiCNyFkyrSc9/EqphBQa0ijmJX1R9nCm7Ou/eLgYKK8eKW/l/WGn3IeZT4XdGJu185QdAkBthqmivQRktuSoP5qlllCdsCxiaPtxLoI2CTBpxnoCngab7g0zMiO3s/Sh5CYSo69lwHnHVrFe7M5fM2nTPHzhAkEAiJETUvYFwCVKNGTYMzUg7v3QblqYXB+IhzcU37sHZOn6a46V5eJDadavIvuEmoxJHWTybi+1ZkN7LeUUg4ylCw=="
+            }
         },
         {
             "key": "剧圈99",
@@ -171,6 +184,26 @@
             }
         },
         {
+            "key": "华谊",
+            "name": "华谊 • APP",
+            "type": 3,
+            "api": "csp_AppDrama",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "ext": {
+                "appName": "华谊",
+                "publicKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCr8SzZhjYy+rsya1K09t8d2K50pWFoBkgUqMpKOiW+3IEVKd4eTdvg9RSOjQ82kypL6R9BnsmrS1V8s4PVDwjQbUtYhTPPC9Hz16qY7rpD6m0d2vr09/UpWQ5uOy9PR0QTrsioveZ+DIe9jc3C+zBCu/kZSY/R8stwJoiitki3gwIDAQAB",
+                "dataKey": "V04XQZNYRWN6T0JODZFIAG5CTZB3PT0=",
+                "dataIv": "OC1A06E197EF10CF3F6058CA7A803B5E",
+                "pkg": "com.lxf.sncgtzxyx",
+                "host": "",
+                "site": "https://1851089669.cdn.123clouddisk.com/1851089669/44107727",
+                "version": "6.0.0.1",
+                "decrypt": "0"
+            }
+        },
+        {
             "key": "苹果",
             "name": "苹果 • APP",
             "type": 3,
@@ -221,16 +254,16 @@
             }
         },
         {
-            "key": "王子",
-            "name": "王子 • APP",
+            "key": "茉莉Get",
+            "name": "茉莉 • APP",
             "type": 3,
             "api": "csp_AppGet",
             "searchable": 1,
             "changeable": 1,
             "ext": {
-                "url": "https://app.95112475.xyz",
-                "dataKey": "5a9w6x58dsq6z3a6",
-                "dataIv": "5a9w6x58dsq6z3a6"
+                "site": "https://allinadmin.oss-cn-hangzhou.aliyuncs.com/bk/9.txt",
+                "dataKey": "88689667dce61725",
+                "dataIv": "88689667dce61725"
             }
         },
         {
@@ -279,6 +312,21 @@
             ]
         },
         {
+          "key": "极速采集",
+          "name": "极速 • 采集",
+          "type": 1,
+          "api": "https://jszyapi.com/api.php/provide/vod/from/jsm3u8",
+          "searchable": 1,
+          "quickSearch": 1,
+          "filterable": 0,
+          "unCategories": [
+            ""
+          ],
+     "header": {
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
+          }
+        },
+        {
             "key": "哔哩视频",
             "name": "哔哩 • 视频",
             "type": 3,
@@ -302,15 +350,6 @@
             "api": "https://cdn.gh-proxy.com/https://raw.githubusercontent.com/PizazzGY/NewTVBox/main/movie/py/XYDJ.py",
             "searchable": 1,
             "changeable": 1,
-            "quickSearch": 1,
-            "filterable": 1
-        },
-        {
-            "key": "红果短剧py",
-            "name": "红果短剧py",
-            "type": 3,
-            "api": "https://cdn09022024.gitlink.org.cn/api/v1/repos/sky4726/sk/raw/红果短剧.py",
-            "searchable": 1,
             "quickSearch": 1,
             "filterable": 1
         },
@@ -362,6 +401,30 @@
             }
         },
         {
+            "key": "看剧",
+            "name": "看剧 • 影视",
+            "type": 3,
+            "api": "csp_KanJuAI"
+        },
+        {
+            "key": "懂片",
+            "name": "懂片 • 影视",
+            "type": 3,
+            "api": "csp_DongPian"
+        },
+        {
+            "key": "星辰影视",
+            "name": "星辰 • 影视",
+            "type": 3,
+            "api": "csp_XingChen"
+        },
+        {
+            "key": "飞娱影视",
+            "name": "飞娱 • 影视",
+            "type": 3,
+            "api": "csp_Feiyu"
+        },
+        {
             "key": "旺旺影视",
             "name": "旺旺 • 影视",
             "type": 3,
@@ -379,6 +442,16 @@
             "name": "瓜子 • 影视",
             "type": 3,
             "api": "csp_Gz360"
+        },
+        {
+            "key": "厂长影视",
+            "name": "厂长 • 影视",
+            "type": 3,
+            "api": "csp_Czsapp",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "ext": "https://cz01.vip"
         },
         {
             "key": "金牌影视",
@@ -422,29 +495,28 @@
             }
         },
         {
+            "key": "赏月",
+            "name": "赏月 • 动漫",
+            "type": 3,
+            "api": "csp_AnimeTsukimi"
+        },
+        {
+            "key": "稀饭",
+            "name": "稀饭 • 动漫",
+            "type": 3,
+            "api": "csp_AnimeXifan"
+        },
+        {
             "key": "巴士动漫",
             "name": "巴士 • 动漫",
             "type": 3,
-            "api": "csp_XBPQ",
-            "ext": {
-                "请求头": "User-Agent$MOBILE_UA#Accept$text/html#accept-language$zh-CN,zh;q=0.8",
-                "分类url": "https://dmbus.cc/show-{cateId}--{by}-{class}--{year}-{catePg}.html",
-                "分类": "国漫$1#日漫$2#欧美动漫$3#电影$4",
-                "数组": "class=\"item\">&&</li>",
-                "简介": "剧情：&&</p>",
-                "标题": "title=\"&&在线观看\"",
-                "副标题": "desc\">&&</span>",
-                "图片": "data-bg=\"&&\"",
-                "搜索url": "https://dmbus.cc/s----------.html?wd={wd}",
-                "倒序": "1"
-            }
+            "api": "csp_AnimeBashi"
         },
         {
-            "key": "路漫漫",
-            "name": "路漫漫 • 动漫",
+            "key": "吉里动漫",
+            "name": "吉里 • 动漫",
             "type": 3,
-            "api": "https://cnb.cool/sky4726.pp.ua/sk/-/releases/download/20250811/drpy2.min.js",
-            "ext": "https://cdn.gh-proxy.com/https://raw.githubusercontent.com/sky4726/sk/refs/heads/master/js/路漫漫.js"
+            "api": "csp_AnimeGiri"
         },
         {
             "key": "去看吧",
@@ -458,12 +530,6 @@
             "name": "网络 • 直播",
             "type": 3,
             "api": "https://cdn.gh-proxy.com/https://raw.githubusercontent.com/sky4726/sk/refs/heads/master/js/网络直播.py"
-        },
-        {
-            "key": "哔哩直播",
-            "name": "哔哩 • 直播",
-            "type": 3,
-            "api": "https://cdn.gh-proxy.com/https://raw.githubusercontent.com/sky4726/sk/refs/heads/master/js/哔哩直播.py"
         },
         {
             "key": "蜻蜓FM",
@@ -505,6 +571,18 @@
             "style": {
                 "type": "rect",
                 "ratio": 1.618
+            }
+        },
+        {
+            "key": "听友听书",
+            "name": "听友 • 听书",
+            "type": 3,
+            "api": "csp_TingTingyou",
+            "searchable": 1,
+            "quickSearch": 0,
+            "changeable": 0,
+            "style": {
+                "type": "list"
             }
         },
         {
@@ -564,6 +642,20 @@
             "api": "csp_AppLY",
             "style": {
                 "type": "list"
+            }
+        },
+        {
+            "key": "ACFun",
+            "name": "ACFun • 合集",
+            "type": 3,
+            "api": "csp_ACFun",
+            "searchable": 1,
+            "quickSearch": 0,
+            "filterable": 0,
+            "changeable": 0,
+            "style": {
+                "type": "rect",
+                "ratio": 1.433
             }
         },
         {
@@ -763,6 +855,15 @@
             }
         },
         {
+            "key": "1905",
+            "name": "1905 • 影视",
+            "type": 3,
+            "api": "csp_Web1905",
+            "searchable": 1,
+            "quickSearch": 0,
+            "filterable": 0
+        },
+        {
             "key": "wv_yszb",
             "name": "wv • 央视直播",
             "api": "csp_WvSpider",
@@ -886,19 +987,10 @@
             "epg": "http://iptv.52sw.top:668/?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
         },
-		    {
-            "name": "央视",
-            "type": 0,
-            "url": "http://sky4726.pp.ua:8767/all.m3u",
-            "playerType": 2,
-            "ua": "okhttp/3.15",
-            "epg": "http://iptv.52sw.top:668/?ch={name}&date={date}",
-            "logo": "https://epg.112114.xyz/logo/{name}.png"
-        },
         {
-            "name": "ysp-yang",
+            "name": "migu",
             "type": 0,
-            "url": "http://sky4726.pp.ua:19980/list.m3u",
+            "url": "http://sky4726.pp.ua:1234",
             "playerType": 2,
             "ua": "okhttp/3.15",
             "epg": "http://iptv.52sw.top:668/?ch={name}&date={date}",
@@ -938,7 +1030,13 @@
             "ua": "okHttp/Mod-1.5.0.0"
         },
         {
-            "name": "秘密花园",
+            "name": "秘密花园1",
+            "url": "https://l.gmbbk.com/upload/0387387.txt",
+            "epg": "http://diyp5.112114.xyz/?ch={name}&date={date}",
+            "logo": "https://epg.112114.xyz/logo/{name}.png"
+        },
+        {
+            "name": "秘密花园2",
             "url": "https://gitee.com/sji820/des/raw/master/0.jpg",
             "epg": "http://diyp5.112114.xyz/?ch={name}&date={date}",
             "logo": "https://epg.112114.xyz/logo/{name}.png"
