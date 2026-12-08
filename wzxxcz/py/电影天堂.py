@@ -75,6 +75,57 @@ _TPL_B64 = {"0":["D/j/AfgDwA4AMADBAgwYMGDBBgwYMEHABwA8Afgf8f8=","D8H8A8AHABgAYAG
 
 _TPL = None
 
+# 模块级验证码态缓存: 真机每次 new Spider 时复用已攻破的 PHPSESSID, 跳过重复过码(筛选提速)
+# 结构: {"show": "phpSessionId", "search": "phpSessionId"}
+_VERIFIED_SESSION = {}
+
+# 【跨进程持久化】把已过码的 PHPSESSID 存文件, 真机每次冷启动/新进程也能复用,
+# 像浏览器 cookie 一样长期直通。网站 cookie 有效期 4 小时, 故缓存 3.5 小时后失效重过。
+_SESS_FILE = None
+def _sess_file():
+    global _SESS_FILE
+    if _SESS_FILE is not None:
+        return _SESS_FILE
+    import os as _os
+    cands = []
+    try: cands.append(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".dyttmo_sess.json"))
+    except Exception: pass
+    cands += ["/tmp/.dyttmo_sess.json", "/sdcard/.dyttmo_sess.json"]
+    for p in cands:
+        try:
+            d = _os.path.dirname(p) or "."
+            if _os.path.isdir(d) and _os.access(d, _os.W_OK):
+                _SESS_FILE = p
+                return p
+        except Exception:
+            continue
+    _SESS_FILE = ""
+    return ""
+
+def _load_sess_file():
+    import os as _os, json as _js, time as _t
+    try:
+        p = _sess_file()
+        if not p or not _os.path.isfile(p): return {}
+        d = _js.load(open(p, "r", encoding="utf-8"))
+        out = {}
+        for k, rec in d.items():
+            if isinstance(rec, dict) and rec.get("sid") and (_t.time() - rec.get("ts", 0) < 12600):
+                out[k] = rec["sid"]
+        return out
+    except Exception:
+        return {}
+
+def _save_sess_file(sess):
+    import json as _js, time as _t
+    try:
+        p = _sess_file()
+        if not p: return
+        d = {k: {"sid": v, "ts": _t.time()} for k, v in sess.items() if v}
+        _js.dump(d, open(p, "w", encoding="utf-8"))
+    except Exception:
+        pass
+
 # 主分类（网站导航实测：电影1/电视剧2/综艺3/动漫4/短剧35）
 CLASSES = [
     {"type_id": "1",  "type_name": "电影"},
@@ -91,7 +142,7 @@ _SUBTYPE_MAP = {
     "2": [("国产剧","13"),("香港剧","14"),("台湾剧","15"),("欧美剧","16"),("韩国剧","23"),
           ("日本剧","24"),("泰国剧","25"),("海外剧","26")],
     "3": [("大陆综艺","27"),("港台综艺","28"),("日韩综艺","29"),("欧美综艺","30")],
-    "4": [("国产动漫","62"),("日本动漫","65"),("欧美动漫","68"),("其它动漫","70")],
+    "4": [("国产动漫","31"),("日本动漫","32"),("欧美动漫","33"),("其它动漫","34")],
     "35":[("现代都市","36"),("言情总裁","37"),("反转爽剧","38"),("现代穿越","39"),
           ("重生民国","40"),("古装仙侠","41"),("悬疑烧脑","42")],
 }
@@ -101,7 +152,7 @@ _CLASS_MAP = {
           "冒险","枪战","悬疑","惊悚","经典","青春","文艺","微电影","古装","历史","运动","农村","儿童","网络电影"],
     "2": ["古装","动作","武侠","战争","喜剧","科幻","家庭","犯罪","奇幻","剧情","历史","爱情","悬疑"],
     "3": ["选秀","情感","访谈","播报","旅游","音乐","美食","纪实","曲艺","生活","游戏互动","财经","求职"],
-    "4": ["情感","科幻","热血","推理","搞笑","冒险","萝莉","校园","动作","机战","运动","治愈","恋爱","古代"],
+    "4": ["情感","科幻","热血","推理","搞笑","冒险","萝莉","校园","动作","机战","运动","战争","少年","少女","社会","原创","亲子","益智","励志","其他"],
     "35":["古装","重生","穿越","反转","言情","都市","悬疑","总裁","喜剧","家庭","剧情","热血"],
 }
 # 各分类地区(area)选项
@@ -150,7 +201,10 @@ for _c in CLASSES:
 # ===================== 正则 =====================
 _RE_CARD = re.compile(r'href="(/voddetail/\d+\.html)"[^>]*title="([^"]*)"', re.I)
 _RE_CARD_IMG = re.compile(r'data-original="([^"]+)"', re.I)
-_RE_CARD_TAG = re.compile(r'pic-text[^>]*>\s*<b>([^<]+)</b>', re.I)
+# banner/推荐位卡片: 图片写在 style="background: url(...)" 而非 data-original
+_RE_CARD_BG = re.compile(r'background\s*:\s*url\(["\']?([^"\')]+)["\']?\)', re.I)
+# 精确匹配状态角标 pic-text(更新至第X集), 排除分类角标 pic-text1(国产剧等)
+_RE_CARD_TAG = re.compile(r'class="pic-text\s[^"]*"><b>([^<]+)</b>', re.I)
 _RE_TOTAL = re.compile(r'共检索到.{0,3}?(\d+).{0,3}?条结果', re.S)
 _RE_PAGECUR = re.compile(r'<a>(\d+)/(\d+)</a>')
 _RE_H1 = re.compile(r'<h1[^>]*>([\s\S]*?)</h1>', re.I)
@@ -159,6 +213,7 @@ _RE_DIRECTOR = re.compile(r'导演：([\s\S]*?)</p>', re.S)
 _RE_ACTOR = re.compile(r'主演：([\s\S]*?)</p>', re.S)
 _RE_STATUS = re.compile(r'状态：<span[^>]*>([^<]+)</span>', re.S)
 _RE_TYPES = re.compile(r'类型：([^<]*)</p>', re.S)
+_RE_UPDATE = re.compile(r'更新：([^<]*)</p>', re.S)
 _RE_SKETCH = re.compile(r'class="detail-sketch">([\s\S]*?)</span>', re.S)
 _RE_FULLINTRO = re.compile(r'class="detail-content"[^>]*>([\s\S]*?)</span>', re.S)
 _RE_PLAYER = re.compile(r'var\s+player_aaaa\s*=\s*(\{[\s\S]*?\})\s*;', re.S)
@@ -194,62 +249,111 @@ class Spider(Spider):
         }
         self.default_pic = DEFAULT_PIC
         self._play_cache = {}
-        self._verify_ok = {}          # vtarget -> True (过码后长期直通)
         self._session_ready = False
         self._cat_cache = {}          # 分类总数/尾页缓存
         self._verify_lock_retries = 120
         self._last_search = 0
-        self.log("init: site=%s" % self.site_url)
+        # 验证码绑定 PHPSESSID: 真机基类 fetch 每次新连接不保持 cookie,
+        # 必须手动捕获 Set-Cookie 并在后续每个请求显式带上, 否则筛选/翻页永远过不了验证码。
+        self._phpsessid = ""
+        # 复用已过码会话: 先读文件缓存(跨进程/冷启动), 再并入模块级缓存(跨 new Spider)。
+        # 真机每次点筛选常是独立调用, 文件缓存让"过一次码"像浏览器 cookie 一样长期直通。
+        _disk = _load_sess_file()
+        if _disk:
+            _VERIFIED_SESSION.update(_disk)
+        self._verify_ok = {}
+        for _v, _sid in _VERIFIED_SESSION.items():
+            if _sid:
+                self._verify_ok[_v] = True
+        if len(self._verify_ok) >= 1:
+            # 取任一已过码会话的 PHPSESSID 作为起点(同站 session 通用)
+            self._phpsessid = next(iter(_VERIFIED_SESSION.values()))
+        self.log("init: site=%s reuse=%s" % (self.site_url, list(self._verify_ok.keys())))
+
+    # ---------- 会话 Cookie: 跨请求保持 PHPSESSID (真机筛选无影片的根因修复) ----------
+    def _hdr(self, headers=None):
+        h = dict(self.headers)
+        if headers: h.update(headers)
+        if self._phpsessid:
+            h["Cookie"] = "PHPSESSID=" + self._phpsessid
+        return h
+
+    def _grab_cookie(self, rsp):
+        try:
+            hd = getattr(rsp, "headers", None)
+            sc = None
+            if hasattr(hd, "get"):
+                sc = hd.get("Set-Cookie") or hd.get("set-cookie")
+            if sc:
+                m = re.search(r'PHPSESSID=([^;\s,]+)', sc)
+                if m: self._phpsessid = m.group(1)
+        except Exception:
+            pass
 
     # ---------- 网络层: session 复用 PHPSESSID (过验证码后必须保持同一 session) ----------
     def _fetch(self, url, headers=None, timeout=20, method="GET", data=None, redirects=True):
-        h = dict(self.headers)
-        if headers:
-            h.update(headers)
+        h = self._hdr(headers)
+        rsp = None
         try:
             rsp = self.fetch(url, headers=h, timeout=timeout, method=method,
                              data=data, allow_redirects=redirects)
-            if hasattr(rsp, "text"):
-                return rsp.text or ""
-            if hasattr(rsp, "content"):
-                return rsp.content.decode("utf-8", "ignore")
-            return str(rsp)
         except TypeError:
             # 真机精简 fetch 只收 (url, headers) 或 (url)
             for _try in (lambda: self.fetch(url, headers=h),
                          lambda: self.fetch(url)):
                 try:
                     rsp = _try()
-                    if hasattr(rsp, "text"): return rsp.text or ""
-                    if hasattr(rsp, "content"): return rsp.content.decode("utf-8", "ignore")
-                    return str(rsp)
+                    break
                 except TypeError:
                     continue
-            return ""
         except Exception as e:
             self.log("fetch FAIL %s -> %s" % (url[:80], str(e)[:80]))
             return ""
+        if rsp is None:
+            return ""
+        self._grab_cookie(rsp)  # 捕获 PHPSESSID, 供后续请求显式携带
+        if hasattr(rsp, "text"):
+            return rsp.text or ""
+        if hasattr(rsp, "content"):
+            return rsp.content.decode("utf-8", "ignore")
+        return str(rsp)
 
     def _fetch_bytes(self, url, headers=None, timeout=15):
-        h = dict(self.headers)
-        if headers: h.update(headers)
+        h = self._hdr(headers)
+        rsp = None
         try:
             rsp = self.fetch(url, headers=h, timeout=timeout)
-            if hasattr(rsp, "content"): return rsp.content
-            if hasattr(rsp, "text"): return (rsp.text or "").encode("utf-8")
         except TypeError:
-            try:
-                rsp = self.fetch(url, headers=h)
-                if hasattr(rsp, "content"): return rsp.content
-            except Exception:
-                pass
+            try: rsp = self.fetch(url, headers=h)
+            except Exception: pass
         except Exception:
             pass
+        if rsp is None: return b""
+        self._grab_cookie(rsp)
+        c = getattr(rsp, "content", None)
+        if c: return c if isinstance(c, bytes) else str(c).encode("utf-8")
+        t = getattr(rsp, "text", None)
+        if t: return t.encode("utf-8") if isinstance(t, str) else bytes(t)
+        if isinstance(rsp, bytes): return rsp
+        if isinstance(rsp, str): return rsp.encode("utf-8")
+        # 某些壳子返回带 read() 的类文件对象
+        rd = getattr(rsp, "read", None)
+        if callable(rd):
+            try:
+                b = rd()
+                return b if isinstance(b, bytes) else str(b).encode("utf-8")
+            except Exception:
+                pass
         return b""
 
     def _fix_url(self, url):
+        """返回图片/资源 URL。网站无海报时 data-original 是 "/" 或 load.jpg,
+        这类不是真图, 返回 "" 让调用方回退默认占位图, 避免拼出 https://站点/ 这种无效图片地址。"""
         if not url: return ""
         url = url.strip().replace("\\/", "/")
+        # 网站"无图"占位标记: 根路径 / 、默认加载图、空白
+        if url in ("/", "./", "") or "load.jpg" in url or "nopic" in url.lower():
+            return ""
         if url.startswith("//"): return "https:" + url
         if url.startswith("http"): return url
         if url.startswith("/"): return self.site_url + url
@@ -545,9 +649,49 @@ class Spider(Spider):
 
     # ---------- 验证码攻克: 一次过码, session 长期直通 ----------
     def _verify_post(self, endpoint, params, referer):
+        """提交验证码校验。verify_check 把参数放 query, body 为空。
+        【真机兼容】优先走 self.fetch(SDK 网络层, 真机唯一保证可用的通道),
+        再降级 urllib+SSL豁免, 最后 requests。任何一路成功即返回。"""
         url = self.site_url + endpoint + "?" + urllib.parse.urlencode(params)
-        return self._fetch(url, headers={"Referer": referer, "X-Requested-With": "XMLHttpRequest"},
-                           timeout=10, method="POST")
+        h = self._hdr()  # 关键: 带 PHPSESSID, 校验与后续抓取同一会话
+        h["X-Requested-With"] = "XMLHttpRequest"
+        h["Referer"] = referer
+        h["Content-Type"] = "application/x-www-form-urlencoded"
+        # 1) SDK fetch (真机必经通道)
+        try:
+            rsp = self.fetch(url, headers=h, method="POST", data=b"", timeout=10)
+            self._grab_cookie(rsp)
+            if hasattr(rsp, "text") and rsp.text: return rsp.text
+            if hasattr(rsp, "content") and rsp.content: return rsp.content.decode("utf-8", "ignore")
+            if isinstance(rsp, str) and rsp: return rsp
+        except TypeError:
+            try:
+                rsp = self.fetch(url, headers=h)
+                self._grab_cookie(rsp)
+                if hasattr(rsp, "text") and rsp.text: return rsp.text
+                if hasattr(rsp, "content") and rsp.content: return rsp.content.decode("utf-8", "ignore")
+            except Exception:
+                pass
+        except Exception:
+            pass
+        # 2) urllib + SSL 豁免 (真机无 requests 也能跑)
+        try:
+            import urllib.request as _ur
+            import ssl as _ssl
+            req = _ur.Request(url, data=b"", headers=h, method="POST")
+            resp = _ur.urlopen(req, timeout=10, context=_ssl._create_unverified_context())
+            self._grab_cookie(resp)
+            return resp.read().decode("utf-8", "ignore")
+        except Exception:
+            pass
+        # 3) requests 兜底 (同样显式带 PHPSESSID)
+        try:
+            import requests as _rq
+            r = _rq.post(url, headers=h, timeout=10, verify=False)
+            self._grab_cookie(r)
+            return r.text if hasattr(r, "text") else r.read().decode("utf-8", "ignore")
+        except Exception:
+            return ""
 
     def _solve_verify(self, vtarget, page_url):
         """攻验证码: 循环取图->模板OCR->提交 verify_check, code=1 即通过。
@@ -569,6 +713,9 @@ class Spider(Spider):
                 if json.loads(resp).get("code") == 1:
                     self.log("验证码攻破 type=%s code=%s" % (vtarget, code))
                     self._verify_ok[vtarget] = True
+                    if self._phpsessid:
+                        _VERIFIED_SESSION[vtarget] = self._phpsessid  # 缓存供跨实例复用, 提速
+                        _save_sess_file(_VERIFIED_SESSION)  # 落盘: 跨进程/冷启动也能直通
                     return True
             except Exception:
                 pass
@@ -613,8 +760,23 @@ class Spider(Spider):
         url = self._build_show_url(tid, page, extend)
         html = self._fetch(url, headers={"Referer": self.site_url + "/"})
         if self._is_verify(html):
+            # 复用的会话可能已失效: 强制清除后重新攻码(自愈)
+            if self._verify_ok.get("show"):
+                self._verify_ok.pop("show", None)
+                _VERIFIED_SESSION.pop("show", None)
+                _save_sess_file(_VERIFIED_SESSION)  # 同步删除失效的文件缓存
             if self._solve_verify("show", url):
                 html = self._fetch(url, headers={"Referer": self.site_url + "/"})
+        if self._is_verify(html) or not html or "voddetail/" not in html:
+            # 【兜底】真机过码失败(超时/会话问题)时, 降级到无验证码的 vodtype 入口,
+            # 保证至少有影片(宁可筛选不精确, 也不能空页)。subtype 已替换 tid,
+            # 故走 vodtype/{tid} 能出该分类影片。
+            self.log("show 过码失败/空, 降级 vodtype/%s 兜底" % tid)
+            vurl = "%s/vodtype/%s%s.html" % (
+                self.site_url, tid, ("-%d" % page) if page and page > 1 else "")
+            fb = self._fetch(vurl, headers={"Referer": self.site_url + "/"})
+            if fb and not self._is_verify(fb) and "voddetail/" in fb:
+                return fb
         return html
 
     # ---------- 卡片解析 ----------
@@ -629,11 +791,17 @@ class Spider(Spider):
             if href in seen:
                 continue
             seen.add(href)
-            # 从该卡片往后找第一张 data-original
+            # 从该卡片往后找图片: 优先 data-original, 回退 style background:url(...)
+            # (banner 推荐位如"庇护之地/爸爸当家/南京照相馆"只有 background 图)
             pic, sub = "", ""
             seg = html[m.end():m.end() + 500]
             mp = _RE_CARD_IMG.search(seg)
-            if mp: pic = self._fix_url(mp.group(1))
+            if mp:
+                pic = self._fix_url(mp.group(1))
+            if not pic:
+                mb = _RE_CARD_BG.search(seg)
+                if mb: pic = self._fix_url(mb.group(1))
+            if not pic: pic = self.default_pic
             mt = _RE_CARD_TAG.search(seg)
             if mt: sub = self._clean(mt.group(1))
             videos.append({
@@ -676,25 +844,21 @@ class Spider(Spider):
         videos = self._extract_videos(html)
         total, pagecount = self._page_info(html)
         # 网站每页 12 条；show 明文 total 无筛选时精确，筛选时仍是分类总数(需修正)
-        key = "%s|%s" % (tid, urllib.parse.urlencode({k: v for k, v in extend.items() if k != "by"}))
         no_filter = not extend
         if not no_filter and pagecount > 1:
             # 带筛选: show 页"共检索到N条"是分类总数(非筛选结果), 不可用。
             # 真实总数 = (pagecount-1)*每页数 + 末页条数。
-            # 注意: 页面 DOM 有24张卡片, 但仅前12张带 title 属性, TVBox 列表为12条/页,
-            # 故分页口径按 12 计(与已验收的电影+喜剧15107等基线一致)。
+            # 口径按 12 计(与已验收的电影+喜剧基线一致)。
+            # 【同步性】绝不缓存数量: 网站片库实时更新, 缓存会让同一实例内返回旧总数,
+            #           每次都实时拉末页重算, 保证 "网站更新 -> 爬虫同步"。
             per = 12
-            if key in self._cat_cache:
-                total = self._cat_cache[key]
-            elif page == pagecount:
+            if page == pagecount:
                 total = (pagecount - 1) * per + len(videos)
-                self._cat_cache[key] = total
             else:
-                # 请求末页拿零头(仅1次, 结果缓存)
+                # 实时请求末页拿零头, 不缓存
                 last_html = self._show_html(tid, pagecount, extend)
                 last_videos = self._extract_videos(last_html)
                 total = (pagecount - 1) * per + len(last_videos)
-                self._cat_cache[key] = total
         elif total <= 0:
             total = len(videos) * max(1, page)
         self.log("category: tid=%s pg=%s total=%s pagecount=%s videos=%d" %
@@ -754,10 +918,17 @@ class Spider(Spider):
             name = self._clean(mt.group(1).split("_")[0].split("-")[0]) if mt else vid
         name = re.sub(r"\s*\(\d{4}\)\s*$", "", name).strip() or vid
 
-        # 封面
+        # 封面: 优先 data-original, 回退 style background:url(...); 无图则保留默认图
         pic = self.default_pic
         pm = _RE_DETAIL_PIC.search(html)
-        if pm: pic = self._fix_url(pm.group(1))
+        if pm:
+            got = self._fix_url(pm.group(1))
+            if got: pic = got
+        if pic == self.default_pic:
+            mb = _RE_CARD_BG.search(html)
+            if mb:
+                got = self._fix_url(mb.group(1))
+                if got: pic = got
 
         # 简介: 完整版优先(detail-content) > 截断版(detail-sketch)
         content = ""
@@ -781,7 +952,11 @@ class Spider(Spider):
         if ms: status = self._clean(ms.group(1))
         mtp = _RE_TYPES.search(html)
         if mtp: types = self._clean(mtp.group(1))
-        remarks = status or types or ""
+        mup = _RE_UPDATE.search(html)
+        update = self._clean(mup.group(1)) if mup else ""
+        # 副标题: 按网站信息区展示 状态/类型·地区·年份/更新 (简介保持原样不动)
+        _meta = [x for x in (status, types, ("更新:" + update) if update else "") if x]
+        remarks = " | ".join(_meta) if _meta else ""
 
         # 线路 + 剧集: 按 playlist DOM 顺序, 线路名取 nav tab
         line_names = [self._clean(x) for x in _RE_LINE_TAB.findall(html)]
