@@ -1,0 +1,8 @@
+
+{
+"urls":[
+        {"url":"https://gitlab.com/tenrecha/recha/-/raw/main/wang-movie.json","name":"老王_追劇專區"},
+        {"url":"https://gitlab.com/tenrecha/recha/-/raw/main/wang-recha.json","name":"老王_自用專區"},        
+        {"url":"https://gitlab.com/tenrecha/recha/-/raw/main/wang-sex.json","name":"老王_私密專區"}
+       ]
+}

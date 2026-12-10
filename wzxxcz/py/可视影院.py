@@ -1,13 +1,14 @@
 # coding=utf-8
 """
-可视影院 ketv.cc | TVBox Python 爬虫 
+可视影院 ketv.cc | TVBox Python 爬虫 (海洋CMS SEACMS conch 模板)
 关键:
   - 路由: 分类 /s/{tid}-----------.html(12段), 详情 /v_{id}.html, 播放 /p/{id}-{sid}-{nid}.html
   - /s/ 片库页必须带 Referer, 否则 403 (LiteSpeed + CF)
   - 12段: [0]tid [1]地区 [2]排序(time/hits/score) [5]字母 [8]页码 [11]年份
   - 分类维度是切换子分类 tid(如 Action/Funny/china/cn...), 各分类不同
-  - 数量实时读分页器"共有N页", 每页60部, 末页零头 SITE_LAST 精确表
+  - 数量实时: 直读页面内联 mac_total(网站"共有X个影片"实时精确值), 与网站逐字一致
   - 详情线路从网页 play_source_tab(alt=线路名) + content_playlist(DOM顺序) 取
+  - 详情类型/主演/导演从网页 li.data 提取, 空格分隔与网站一致; 补 type_name 别名
   - 副标题 vodlist_sub(别名/外文名), 详情用 API 补 vod_sub
   - 播放 var player_aaaa encrypt=2: base64decode -> unquote -> m3u8, master 选最高带宽
   - 简介添加 INTRO_PREFIX
@@ -104,14 +105,9 @@ SUBCATS = {
     "documentary": [],
 }
 
-# 地区维度: 只有 movie 和 documentary 有
-AREAS_MOVIE = [
-    ("全部", ""), ("大陆", "大陆"), ("香港", "香港"), ("台湾", "台湾"),
-    ("美国", "美国"), ("法国", "法国"), ("英国", "英国"), ("日本", "日本"),
-    ("韩国", "韩国"), ("德国", "德国"), ("泰国", "泰国"), ("印度", "印度"),
-    ("意大利", "意大利"), ("西班牙", "西班牙"), ("加拿大", "加拿大"),
-    ("其他", "其他"),
-]
+# 地区维度: 只有 documentary 有(与网站一致)
+# 注意: 电影不加地区行 —— 网站实际浏览路径 导航电影→聚合页(无面板)→子分类页
+# (分类/年份/字母/排序, 无地区行), 与网站子分类页无条件一致
 AREAS_DOC = [
     ("全部", ""), ("大陆", "大陆"), ("美国", "美国"), ("香港", "香港"),
     ("日本", "日本"), ("台湾", "台湾"), ("法国", "法国"), ("英国", "英国"),
@@ -120,7 +116,6 @@ AREAS_DOC = [
     ("其他", "其他"),
 ]
 AREAS = {
-    "movie": AREAS_MOVIE,
     "documentary": AREAS_DOC,
 }
 
@@ -128,10 +123,9 @@ YEARS = [("全部", "")] + [(str(y), str(y)) for y in range(2024, 2007, -1)]
 LETTERS = [("全部", "")] + [(chr(c), chr(c)) for c in range(ord('A'), ord('Z') + 1)] + [("0-9", "0-9")]
 SORTS = [("按最新", "time"), ("按最热", "hits"), ("按评分", "score")]
 
-# 每页60部; 末页零头(实时核对基准, sites更新时 categoryContent 会实时读分页覆盖 pagecount)
+# 每页60部; 数量/页数全部实时直读网站(mac_total+分页器), 无静态缓存
 PAGE_LIMIT = 60
-SITE_LAST = {"movie": 47, "series": 35, "skit": 21,
-             "variety": 23, "anime": 8, "documentary": 60}
+# 仅页面异常(无分页器且无mac_total)时的容错兜底, 正常请求不参与取值
 SITE_PAGES = {"movie": 1423, "series": 613, "skit": 209,
               "variety": 118, "anime": 216, "documentary": 106}
 
@@ -171,6 +165,8 @@ _RE_PIC_TEXT = re.compile(r'class="pic_text[^"]*">([^<]*)<', re.I)
 _RE_LIST_SUB = re.compile(r'class="vodlist_sub">([\s\S]*?)</p>', re.S | re.I)
 
 _RE_PAGECOUNT = re.compile(r'共有\s*(\d+)\s*页')
+# 页面内联实时精确总数: <script>$('.mac_total').html('14860');</script>
+_RE_MAC_TOTAL = re.compile(r"\$\('\.mac_total'\)\.html\('(\d+)'\)")
 _RE_PAGECNT2 = re.compile(r'第\s*(\d+)\s*页\s*/\s*共有\s*(\d+)\s*页')
 
 # 详情
@@ -188,6 +184,7 @@ _RE_AREA = re.compile(r'地区：[\s\S]*?target="_blank">([^<]+)</a>', re.S)
 _RE_STATUS = re.compile(r'状态：\s*<span[^>]*>([^<]+)</span>', re.S)
 _RE_ACTOR = re.compile(r'主演：([\s\S]*?)(?:</li>|$)', re.S)
 _RE_DIRECTOR = re.compile(r'导演：([\s\S]*?)(?:</li>|$)', re.S)
+_RE_TYPE = re.compile(r'类型：([\s\S]*?)(?:</li>|$)', re.S)
 _RE_A_HREF = re.compile(r'<a[^>]*>([^<]+)</a>', re.S)
 
 # 线路 tab + 剧集
@@ -395,11 +392,15 @@ class Spider(Spider):
         videos = self._extract_videos(html)
         pagecount = self._page_count(html, default=SITE_PAGES.get(tid, 1))
 
-        # 数量实时同步: pagecount 来自分页器; 末页零头用精确表(当前请求末页则实时取)
-        last = SITE_LAST.get(tid, PAGE_LIMIT)
-        if page == pagecount and videos:
-            last = len(videos)
-        total = max(0, (pagecount - 1) * PAGE_LIMIT + last)
+        # 数量实时同步: 网站页面内联 mac_total 即"共有X个影片"的精确实时总数,
+        # 与网站显示逐字一致(网站更新即变, 零缓存零静态表);
+        # 无该标记时也纯实时兜底: pagecount(实时分页器) + 当页实际条数推算
+        mtotal = _RE_MAC_TOTAL.search(html) if html else None
+        if mtotal:
+            total = int(mtotal.group(1))
+        else:
+            last = len(videos) if (page == pagecount and videos) else PAGE_LIMIT
+            total = max(0, (pagecount - 1) * PAGE_LIMIT + last)
 
         self.log("  -> %d 条, 共%d页, total=%d" % (len(videos), pagecount, total))
         return {
@@ -420,8 +421,10 @@ class Spider(Spider):
         videos = self._extract_videos(html)
         pg2 = _RE_PAGECNT2.search(html) if html else None
         pagecount = int(pg2.group(2)) if pg2 else self._page_count(html, 1)
+        mtotal = _RE_MAC_TOTAL.search(html) if html else None
+        total = int(mtotal.group(1)) if mtotal else pagecount * PAGE_LIMIT
         return {"list": videos, "page": page, "pagecount": pagecount,
-                "limit": PAGE_LIMIT, "total": pagecount * PAGE_LIMIT}
+                "limit": PAGE_LIMIT, "total": total}
 
     def searchContentPage(self, key, quick, pg="1"):
         return self.searchContent(key, quick, pg)
@@ -468,6 +471,7 @@ class Spider(Spider):
         director = ""
         status = ""
         score = ""
+        vclass = ""
         for li in _RE_DATA_LIS.finditer(html):
             blk = li.group(1)
             my = _RE_YEAR.search(blk)
@@ -476,14 +480,20 @@ class Spider(Spider):
             ma = _RE_AREA.search(blk)
             if ma and not area:
                 area = self._clean(ma.group(1))
+            if "类型：" in blk and not vclass:
+                mtp = _RE_TYPE.search(blk)
+                if mtp:
+                    # 网站类型多个 <a> 以空格分隔: 家长里短 家庭纠葛 ...
+                    vclass = " ".join(self._clean(x) for x in _RE_A_HREF.findall(mtp.group(1)))
             if "主演" in blk and not actor:
                 mact = _RE_ACTOR.search(blk)
                 if mact:
-                    actor = ", ".join(self._clean(x) for x in _RE_A_HREF.findall(mact.group(1)))
+                    # 网站主演/导演以空格分隔(非逗号), 与网站完全一致
+                    actor = " ".join(self._clean(x) for x in _RE_A_HREF.findall(mact.group(1)))
             if "导演" in blk and not director:
                 mdir = _RE_DIRECTOR.search(blk)
                 if mdir:
-                    director = ", ".join(self._clean(x) for x in _RE_A_HREF.findall(mdir.group(1)))
+                    director = " ".join(self._clean(x) for x in _RE_A_HREF.findall(mdir.group(1)))
             mst = _RE_STATUS.search(blk)
             if mst and not status:
                 status = self._clean(mst.group(1))
@@ -504,8 +514,9 @@ class Spider(Spider):
         if not score:
             score = str(api.get("vod_score", "") or "")
 
-        # 类型(分类) 从 API
-        vclass = api.get("vod_class", "") or ""
+        # 类型: 网页提取(空格分隔, 与网站一致), 兜底 API vod_class(逗号转空格)
+        if not vclass:
+            vclass = (api.get("vod_class", "") or "").replace(",", " ").replace("，", " ").strip()
 
         # 简介: 完整版优先(full_text > context), 兜底 API vod_content
         content = ""
@@ -566,6 +577,8 @@ class Spider(Spider):
             "vod_area": area,
             "vod_class": vclass,
             "vod_type": vclass,
+            "type": vclass,
+            "type_name": vclass,
             "vod_score": score,
             "vod_remarks": status or ("%d条线路" % len(play_from)),
             "vod_play_from": "$$$".join(play_from),

@@ -273,23 +273,6 @@
             }
         },
         {
-            "key": "央视频",
-            "name": "🍊小橙子央视频",
-            "type": 3,
-            "api": "./py/央视频.py"
-        },
-        {
-            "key": "hipy_js_好趣网",
-            "name": "🍊小橙子电视",
-            "type": 3,
-            "api": "https://gitee.com/wzbdyr/hqds/raw/master/lib/drpy_libs/drpy2.min.js",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "order_num": 87,
-            "ext": "https://gitee.com/wzbdyr/hqds/raw/master/zbjs/好趣网.js"
-        },
-        {
             "key": "lf_live10_min",
             "name": "📺︎可欣电视",
             "type": 3,
@@ -332,12 +315,6 @@
             "style": {
                 "type": "list"
             }
-        },
-        {
-            "key": "ytb",
-            "name": "🎵悦听吧",
-            "type": 3,
-            "api": "./py/悦听吧.py"
         },
         {
             "key": "听友听书",
@@ -392,10 +369,16 @@
             "api": "./py/酷我音乐.py"
         },
         {
-            "key": "djyy",
+            "key": "呦呦DJ",
             "name": "🎵呦呦DJ",
             "type": 3,
-            "api": "./py/DJ呦呦.py"
+            "api": "csp_Djuu",
+            "searchable": 1,
+            "quickSearch": 0,
+            "changeable": 0,
+            "style": {
+                "type": "list"
+            }
         },
         {
             "key": "戏曲多多",
@@ -417,12 +400,6 @@
             "quickSearch": 0,
             "changeable": 0,
             "api": "./py/爱听音乐.py"
-        },
-        {
-            "key": "枫叶音乐",
-            "name": "🎵枫叶音乐",
-            "type": 3,
-            "api": "./py/枫叶音乐.py"
         },
         {
             "key": "千千音乐",
@@ -844,16 +821,15 @@
             "type": 3,
             "ext": {
                 "site": [
-                    "https://www.whhyn.com",
                     "https://www.zxfmj.com"
                 ]
             }
         },
         {
-            "key": "荐片123",
+            "key": "荐片P2P",
             "name": "🥇荐片影视",
             "type": 3,
-            "api": "./js/荐片.js"
+            "api": "./py/荐片P2P.py"
         },
         {
             "key": "移动",

@@ -1,0 +1,330 @@
+{
+  "spider": "https://gitlab.com/tenrecha/recha/-/raw/main/jar/709654417_2_1791217713839.jar;md5;34b70c352eea95ed3ee262117e830f50",
+  "logo": "https://p3-pc.douyinpic.com/img/aweme-avatar/tos-cn-i-0813_6e2553f5708c414386eeca88b5f2674a~c5_300x300.jpeg?from=2956013662",
+  "notice": "不是每個人都能看，WebHtv版比較能看，隨緣的，不能看也別問，我也不知道！",
+  "danmaku": "http://127.0.0.1:5266/danmu/webhtv?name={name}&episode={episode}",
+  "sites": [
+    {
+      "key": "quanju_248_hongguo",
+      "name": "紅果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=hongguo",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_huangju",
+      "name": "黃劇",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=huangju",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_xifan",
+      "name": "西飯",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=xifan",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_maoguo",
+      "name": "貓果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=maoguo",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_fanguo",
+      "name": "飯果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=fanguo",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_heguo",
+      "name": "河果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=heguo",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_xingguo",
+      "name": "星果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=xingguo",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_niuguo",
+      "name": "牛果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=niuguo",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_yaguo",
+      "name": "芽果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=yaguo",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_yeguo",
+      "name": "野果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=yeguo",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_251_huangguo",
+      "name": "黃果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=huangguo-video",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_huangguoai",
+      "name": "黃果AI",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=huangguoai",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_250_diguo",
+      "name": "帝果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=dsd",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_huangdou",
+      "name": "黃豆",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=huangdou",
+      "playerType": 2,
+      "timeout": 360
+    },
+    {
+      "key": "quanju_248_huaguo",
+      "name": "花果",
+      "type": 3,
+      "api": "https://gitlab.com/tenrecha/recha/-/raw/main/py/quanjushijie.py",
+      "searchable": 1,
+      "quickSearch": 0,
+      "changeable": 0,
+      "ext": "nativeonly,source=huaguo",
+      "playerType": 2,
+      "timeout": 360
+    }
+  ],
+  "parses": [
+    {"name": "聚合1", "type": 3, "url": "Demo"},
+    {"name": "聚合0", "type": 3, "url": "Web"},
+    {"name": "ikun", "type": 0, "url": "https://jx.hls.one/?url="},
+    {"name": "77", "type": 0, "url": "https://jx.77flv.cc/?url="},
+    {
+      "name": "A6",
+      "type": 0,
+      "url" : "https://pl.a6club.com/player/analysis.php?v="
+    },
+    {"name": "8090", "type": 0, "url": "https://www.8090g.cn/?url="},
+    {"name": "M3u8TV", "type": 0, "url": "https://jx.m3u8.tv/jiexi/?url="},
+    {"name": "CK", "type": 0, "url": "https://www.ckplayer.vip/jiexi/?url="},
+    {"name": "冰豆", "type": 0, "url": "https://bd.jx.cn/?url="},
+    {"name": "XY", "type": 0, "url": "https://jx.xymp4.cc/?url="},
+    {
+      "name": "推荐",
+      "type": 1,
+      "url" : "https://zy.qiaoji8.com/gouzi.php?url=94b07e0b2c0e8244&url="
+    },
+    {
+      "name": "臻享",
+      "type": 1,
+      "url" : "https://150.138.78.37:4399/api?key=94b07e0b2c0e8244&url="
+    },
+    {
+      "name": "优选",
+      "type": 1,
+      "url" : "http://1.94.221.189:88/algorithm.php?url="
+    }
+  ],
+  "doh": [
+    {
+      "name": "阿里",
+      "url" : "https://dns.alidns.com/dns-query",
+      "ips" : ["223.5.5.5", "223.6.6.6", "2400:3200::1"]
+    },
+    {
+      "name": "腾讯",
+      "url" : "https://doh.pub/dns-query",
+      "ips" : ["119.29.29.29", "119.28.28.28", "2402:4e00::"]
+    },
+    {
+      "name": "360",
+      "url" : "https://doh.360.cn/dns-query",
+      "ips" : ["101.226.4.6", "218.30.118.6"]
+    },
+    {
+      "name": "OneDNS",
+      "url" : "https://doh-pure.onedns.net/dns-query",
+      "ips" : ["117.50.10.10", "52.80.52.52"]
+    },
+    {
+      "name": "Cloudflare",
+      "url" : "https://cloudflare-dns.com/dns-query",
+      "ips" : [
+        "1.1.1.1",              "1.0.0.1",              "2606:4700:4700::1111",
+        "2606:4700:4700::1001"
+      ]
+    },
+    {
+      "name": "Google",
+      "url" : "https://dns.google/dns-query",
+      "ips" : ["8.8.8.8", "8.8.4.4"]
+    },
+    {
+      "name": "Quad9",
+      "url" : "https://dns.quad9.net/dns-query",
+      "ips" : ["9.9.9.9", "149.112.112.112"]
+    },
+    {
+      "name": "AdGuard",
+      "url" : "https://dns.adguard-dns.com/dns-query",
+      "ips" : ["94.140.14.14", "94.140.15.15"]
+    },
+    {
+      "name": "DNSWatch",
+      "url" : "https://resolver2.dns.watch/dns-query",
+      "ips" : ["84.200.69.80", "84.200.70.40"]
+    },
+    {
+      "name": "NextDNS",
+      "url" : "https://dns.nextdns.io/your_profile_id",
+      "ips" : ["45.90.28.0", "45.90.30.0"]
+    },
+    {
+      "name": "ControlD",
+      "url" : "https://freedns.controld.com/p0",
+      "ips" : ["76.76.2.0", "76.76.10.0"]
+    }
+  ],
+  "flags": [],
+  "ijk": [
+    {
+      "group"  : "软解码",
+      "options": [
+        {"category": 4, "name": "opensles", "value": "0"},
+        {"category": 4, "name": "overlay-format", "value": "842225234"},
+        {"category": 4, "name": "framedrop", "value": "1"},
+        {"category": 4, "name": "soundtouch", "value": "1"},
+        {"category": 4, "name": "start-on-prepared", "value": "1"},
+        {"category": 1, "name": "http-detect-range-support", "value": "0"},
+        {"category": 1, "name": "fflags", "value": "fastseek"},
+        {"category": 2, "name": "skip_loop_filter", "value": "48"},
+        {"category": 4, "name": "reconnect", "value": "1"},
+        {"category": 4, "name": "enable-accurate-seek", "value": "0"},
+        {"category": 4, "name": "mediacodec", "value": "0"},
+        {"category": 4, "name": "mediacodec-auto-rotate", "value": "0"},
+        {
+          "category": 4,
+          "name"    : "mediacodec-handle-resolution-change",
+          "value"   : "0"
+        },
+        {"category": 4, "name": "mediacodec-hevc", "value": "0"},
+        {"category": 1, "name": "dns_cache_timeout", "value": "600000000"}
+      ]
+    },
+    {
+      "group"  : "硬解码",
+      "options": [
+        {"category": 4, "name": "opensles", "value": "0"},
+        {"category": 4, "name": "overlay-format", "value": "842225234"},
+        {"category": 4, "name": "framedrop", "value": "1"},
+        {"category": 4, "name": "soundtouch", "value": "1"},
+        {"category": 4, "name": "start-on-prepared", "value": "1"},
+        {"category": 1, "name": "http-detect-range-support", "value": "0"},
+        {"category": 1, "name": "fflags", "value": "fastseek"},
+        {"category": 2, "name": "skip_loop_filter", "value": "48"},
+        {"category": 4, "name": "reconnect", "value": "1"},
+        {"category": 4, "name": "enable-accurate-seek", "value": "0"},
+        {"category": 4, "name": "mediacodec", "value": "1"},
+        {"category": 4, "name": "mediacodec-auto-rotate", "value": "1"},
+        {
+          "category": 4,
+          "name"    : "mediacodec-handle-resolution-change",
+          "value"   : "1"
+        },
+        {"category": 4, "name": "mediacodec-hevc", "value": "1"},
+        {"category": 1, "name": "dns_cache_timeout", "value": "600000000"}
+      ]
+    }
+  ]
+}
