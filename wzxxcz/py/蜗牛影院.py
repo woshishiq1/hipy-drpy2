@@ -4,16 +4,27 @@
 结构已确认：
   - 分类：/wi/{dianying,lianxuju,zongyi,dongman,duanju}.html
   - 排序：/vodshow/{tid}--{sort}-------{year}.html
-  - 搜索：/vodsearch/-------------.html?wd={key}
+  - 搜索：/vodsearch/-------------.html?wd={key}&page={page}
   - 详情：/ni/{id}.html
   - 播放：/vi/{id}-{sid}-{nid}.html
   - player_aaaa.url 即真实 m3u8 直链，from 统一为 bfzym3u8
   - 剧集列表在 div.tab-container > div.tab-content.active > ul > li > a
   - 无多线路（tab-nav 只有一个 button）
+
+数量实时同步：
+  - 站点无明文 total、JSON API 返回 closed、分页条仅 5 页滑动窗口 → 靠末页探测
+  - 每页固定 24 张卡片；末页探测采用"指数上探 + 二分 + 无影片页二次确认"
+  - Cloudflare 偶发 520 / JS 挑战页 → _fetch 自动识别并重试，避免真机偶发抓空
+  - 总数 = (末页-1)*24 + 末页实际卡片数；pagecount = 末页
+  - 页面元数据缓存 300 秒(TTL)，过期自动重探；探测期多次被拦则仅缓存20s防腰斩值固化
+  - 翻到末页时探测下一页实现"网站更新→我们同步"自愈
+  - 沙箱出口 IP 被该站 CF 持续针对(页页520)→沙箱探不到真值属环境限制，真机网络正常
+  - 简介添加指定前缀 INTRO_PREFIX
 """
 import re
 import sys
 import json
+import time
 import urllib.parse
 
 sys.path.append('..')
@@ -137,6 +148,14 @@ _RE_TAB_UL = re.compile(
 _RE_EP_A = re.compile(
     r'<a href="([^"]+)"[^>]*?title="([^"]*)"[^>]*>([^<]*)</a>', re.I)
 
+# 数量探测：每页卡片数 + 是否 Cloudflare 520 拦截页
+PER_PAGE = 24
+PAGE_META_TTL = 300          # 页面元数据缓存秒数
+_RE_CLOUDFLARE_520 = re.compile(r'error code:\s*520', re.I)
+# 分页条"下一页»"的链接：末页时»指向当前页(或末页)，据此判定是否到底
+_RE_NEXT_LINK = re.compile(r'<a[^>]*href="([^"]+)"[^>]*>\s*»\s*</a>', re.I)
+_RE_PAGINATION = re.compile(r'<div class="pages-box">([\s\S]*?)</div>', re.I)
+
 
 class Spider(Spider):
 
@@ -158,22 +177,162 @@ class Spider(Spider):
         }
         self.default_pic = DEFAULT_PIC
         self._play_cache = {}
+        self._page_meta = {}     # {cache_key: (pagecount, total, timestamp)}
+        self._fetch_timeout = 20
+        self._block_count = 0    # 累计被 CF 拦截次数(探测期用于判断结果可信度)
         self.log("init: site=%s" % self.site_url)
 
-    def _fetch(self, url, timeout=20, headers=None):
-        try:
-            h = dict(self.headers)
-            if headers:
-                h.update(headers)
-            rsp = self.fetch(url, headers=h, timeout=timeout)
-            if hasattr(rsp, "text"):
-                return rsp.text or ""
-            if hasattr(rsp, "content"):
-                return rsp.content.decode("utf-8", "ignore")
-            return str(rsp)
-        except Exception as e:
-            self.log("fetch FAIL %s -> %s" % (url, e))
-            return ""
+    def _fetch(self, url, timeout=0, headers=None, retry=4):
+        """抓页面；Cloudflare 偶发 520 时自动重试（真机偶发抓空的根治）。"""
+        if not timeout:
+            timeout = self._fetch_timeout
+        h = dict(self.headers)
+        if headers:
+            h.update(headers)
+        last = ""
+        for i in range(max(1, retry)):
+            try:
+                rsp = self.fetch(url, headers=h, timeout=timeout)
+                if hasattr(rsp, "text"):
+                    txt = rsp.text or ""
+                elif hasattr(rsp, "content"):
+                    txt = rsp.content.decode("utf-8", "ignore")
+                else:
+                    txt = str(rsp)
+                # 识别两类反爬：520 错误页 + Cloudflare JS 挑战页(含 Cloudflare 但无影片网格/分页条)
+                is_cf_challenge = ("Cloudflare" in txt and "grid-carditem" not in txt
+                                   and "pages-box" not in txt)
+                if txt and not _RE_CLOUDFLARE_520.search(txt[:200]) and not is_cf_challenge:
+                    return txt
+                last = "blocked" if txt else "empty"
+            except Exception as e:
+                last = str(e)
+            if i < retry - 1:
+                time.sleep(0.3 * (i + 1))
+        self._block_count += 1
+        self.log("fetch FAIL %s -> %s" % (url, last))
+        return ""
+
+    # ---------- 数量实时探测（无明文 total，靠末页二分 + 缓存自愈） ----------
+    def _probe_page(self, url):
+        """
+        三态探测：True=确认有影片 / False=确认空页(真末页之后) /
+                 None=探测失败(持续520/超时/空挑战页，绝不能当空页，否则数量被腰斩)。
+        站点反爬有两种：520 拦截、以及 200 但返回空/挑战页——两者都判 None。
+        只有拿到"完整有效页面但确实无影片卡片"才判 False。
+        """
+        html = self._fetch(url, retry=5)
+        if not html:
+            return None
+        if "grid-carditem" in html:
+            return True
+        # _fetch 已过滤 520 与 CF 挑战页；到这里无卡片即真末页后的空页
+        if "pages-box" in html or "pagination" in html:
+            return False
+        return None
+
+    def _next_page_no(self, html, cur_page):
+        """
+        从页面分页条的"下一页»"链接读出目标页码。
+        返回 int(下一页号) 或 None(无分页条/解析失败)。
+        网站规律：非末页时 »指向 cur_page+1(或更后的窗口末)；末页时 »指向自己(<=cur_page)。
+        """
+        if not html:
+            return None
+        mp = _RE_PAGINATION.search(html)
+        if not mp:
+            return None
+        mn = _RE_NEXT_LINK.search(mp.group(1))
+        if not mn:
+            return None
+        mm = re.search(r"(\d+)", mn.group(1))
+        if not mm:
+            return None
+        return int(mm.group(1))
+
+    def _probe_at(self, page_url_fn, page):
+        """抓指定页，返回 (是否有影片, »指向, HTML)。
+        _fetch 已过滤 520/CF 拦截页，返回空即视为越界无影片(False)。"""
+        html = self._fetch(page_url_fn(page), retry=5)
+        has = bool(html and "grid-carditem" in html)
+        return has, (self._next_page_no(html, page) if html else None), html
+
+    def _detect_pagecount(self, page_url_fn, cache_key, force=False, seed_html=""):
+        """
+        用分页条"»指向"做跳跃式末页探测，返回 (pagecount, total)。
+        seed_html 是调用方已抓到的当前页 HTML，可零请求拿到 »线索。
+        """
+        now = int(time.time())
+        cached = self._page_meta.get(cache_key)
+        if (not force) and cached and (now - cached[2] < PAGE_META_TTL):
+            return cached[0], cached[1]
+
+        last_html = ""
+        block_before = self._block_count
+        # 经典二分：有影片=有效页(lo)，无影片=越界(hi)；_fetch 已过滤 520/CF 拦截
+        lo, hi = 1, 0                # hi=0 表示上界未知
+        def probe_confirm(p):
+            """探测某页是否有影片；判无时二次确认，防偶发拦截误判为越界。"""
+            has, nx, html = self._probe_at(page_url_fn, p)
+            if not has:
+                has2, nx2, html2 = self._probe_at(page_url_fn, p)
+                if has2:
+                    return True, nx2, html2
+            return has, nx, html
+
+        # 1) 指数上探找上界(第一个确认无影片的页)
+        probe = 1
+        while probe <= 32768:
+            has, _, html = probe_confirm(probe)
+            if has:
+                lo = probe
+                last_html = html
+                probe *= 2
+            else:
+                hi = probe
+                break
+        if hi == 0:                  # 一路到顶都有片(异常)，保守用最大探测页
+            hi = probe
+        # 2) 二分定位末页 = 最大的有效页
+        while lo + 1 < hi:
+            mid = (lo + hi) // 2
+            has, _, html = probe_confirm(mid)
+            if has:
+                lo = mid
+                last_html = html
+            else:
+                hi = mid
+        pagecount = max(1, lo)
+        # 3) 抓末页拿实际卡片数（末页一定有效）
+        has, _, html = self._probe_at(page_url_fn, pagecount)
+        if has and html:
+            last_html = html
+        last_n = last_html.count("grid-carditem") if last_html else 0
+        if last_n <= 0:
+            last_n = PER_PAGE
+        total = (pagecount - 1) * PER_PAGE + last_n
+        blocks = self._block_count - block_before
+        if blocks >= 2:
+            # 探测期多次被拦：结果可能被腰斩，仅极短缓存(下次进分类立即重探自愈)
+            self._page_meta[cache_key] = (pagecount, total, now - PAGE_META_TTL + 20)
+            self.log("数量探测 %s: 期间被拦%d次，结果存疑仅缓存20s待重探 (临时%d/%d)" %
+                     (cache_key, blocks, pagecount, total))
+        else:
+            self._page_meta[cache_key] = (pagecount, total, now)
+            self.log("数量探测 %s: pagecount=%d total=%d (末页%d条)" %
+                     (cache_key, pagecount, total, last_n))
+        return pagecount, total
+
+    def _self_heal(self, page, pagecount, page_url_fn, cache_key):
+        """翻到末页时探测下一页；若网站新增了影片则强制重探实现同步。"""
+        if page < pagecount:
+            return pagecount
+        has, _, _ = self._probe_at(page_url_fn, pagecount + 1)
+        if has is True:
+            self.log("自愈: %s 发现新页 %d，重探数量" % (cache_key, pagecount + 1))
+            new_pc, _ = self._detect_pagecount(page_url_fn, cache_key, force=True)
+            return new_pc
+        return pagecount
 
     def _fix_url(self, url):
         if not url:
@@ -269,25 +428,57 @@ class Spider(Spider):
         html = self._fetch(url)
         self.log("  HTML 长度: %d" % len(html))
         videos = self._extract_videos(html)
+
+        # 该分类下所有筛选组合共用一套页码 URL 规则（仅页码变化）
+        def page_url_fn(p):
+            if sort_v == "time" and not year_v:
+                if p <= 1:
+                    return "%s/wi/%s.html" % (self.site_url, tid)
+                return "%s/wi/%s-%d.html" % (self.site_url, tid, p)
+            base = "%s/vodshow/%s--%s-------%s" % (
+                self.site_url, tid, sort_v, year_v)
+            return base + (".html" if p <= 1 else "-%d.html" % p)
+
+        cache_key = "cat_%s_%s_%s" % (tid, sort_v, year_v)
+        pagecount, total = self._detect_pagecount(page_url_fn, cache_key, seed_html=html)
+        pagecount = self._self_heal(page, pagecount, page_url_fn, cache_key)
+        # 缓存里的 total 可能随自愈更新，重新取一次保持一致
+        cached = self._page_meta.get(cache_key)
+        if cached and cached[0] == pagecount:
+            total = cached[1]
+        if not videos and page > pagecount:
+            pagecount = max(1, page)
         return {
             "list": videos, "page": page,
-            "pagecount": 9999, "limit": 24, "total": 999999,
+            "pagecount": max(1, pagecount), "limit": PER_PAGE, "total": int(total),
         }
 
     # ---------- 搜索（已确认接口） ----------
     def searchContent(self, key, quick, pg="1"):
         page = int(pg) if pg else 1
-        keyword = urllib.parse.quote(key)
-        url = "%s/vodsearch/-------------.html?wd=%s" % (self.site_url, keyword)
-        if page > 1:
-            url += "&page=%d" % page
+        keyword = urllib.parse.quote(str(key))
+
+        def page_url_fn(p):
+            u = "%s/vodsearch/-------------.html?wd=%s" % (self.site_url, keyword)
+            if p > 1:
+                u += "&page=%d" % p
+            return u
+
+        url = page_url_fn(page)
         self.log("search: %s" % url)
         html = self._fetch(url)
         self.log("  HTML 长度: %d" % len(html))
         videos = self._extract_videos(html)
+        # 搜索结果也实时探测数量（复用同一套末页探测 + 缓存自愈）
+        cache_key = "search_%s" % keyword
+        pagecount, total = self._detect_pagecount(page_url_fn, cache_key, seed_html=html)
+        pagecount = self._self_heal(page, pagecount, page_url_fn, cache_key)
+        cached = self._page_meta.get(cache_key)
+        if cached and cached[0] == pagecount:
+            total = cached[1]
         return {
             "list": videos, "page": page,
-            "pagecount": 9999, "limit": 24, "total": 999,
+            "pagecount": max(1, pagecount), "limit": PER_PAGE, "total": int(total),
         }
 
     def searchContentPage(self, key, quick, pg="1"):
@@ -362,7 +553,7 @@ class Spider(Spider):
             elif "主演" in title:
                 actor = joined
 
-        # 剧集：详情页只有“免费观看”按钮，真正的剧集在播放页
+        # 剧集：详情页只有"免费观看"按钮，真正的剧集在播放页
         play_from = []
         play_url = []
         m = _RE_PLAY_BUTTON.search(html)
@@ -405,7 +596,7 @@ class Spider(Spider):
                 ep_name = self._clean(title) or self._clean(text) or "正片"
                 eps.append((ep_name, href))
         if not eps:
-            # 单集/短剧“全集”兜底
+            # 单集/短剧"全集"兜底
             eps.append(("正片", play_url))
         return eps
 

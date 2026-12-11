@@ -143,7 +143,7 @@ _RE_CARD_IMG = re.compile(r'data-original="([^"]+)"', re.I)
 _RE_CARD_TAG = re.compile(r'class="pic-text\s[^"]*"><b>([^<]+)</b>', re.I)
 _RE_TOTAL = re.compile(r'共检索到.{0,5}?(\d+).{0,5}?条结果', re.S)
 _RE_PAGECUR = re.compile(r'<a>(\d+)/(\d+)</a>')
-_RE_PAGEURL = re.compile(r'/vodshow/[^"]*?/page/(\d+)\.html|page=(\d+)', re.I)
+_RE_PAGEURL = re.compile(r'/vodshow/[^"]*?/page/(\d+)\.html|page=(\d+)|/list/\d+-(\d+)\.html', re.I)  # 兜底兼容 list/{tid}-{总页数}.html
 _RE_H1 = re.compile(r'<h1[^>]*>([\s\S]*?)</h1>', re.I)
 _RE_LINE_TAB = re.compile(r'href="#(playlist\d+)"[^>]*>([^<]+)</a>', re.I)
 _RE_PLAYLIST = re.compile(r'id="(playlist\d+)"[^>]*>\s*<ul[^>]*>([\s\S]*?)</ul>', re.I)

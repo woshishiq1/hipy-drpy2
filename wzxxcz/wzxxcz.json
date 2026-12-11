@@ -247,13 +247,6 @@
             "ext": "./json/market.json"
         },
         {
-            "key": "预告",
-            "name": "🍊小橙子新片预告",
-            "type": 3,
-            "api": "csp_YGP",
-            "searchable": 0
-        },
-        {
             "key": "本地",
             "name": "🍊我的本地",
             "type": 3,
@@ -856,6 +849,24 @@
             "timeout": 60
         },
         {
+            "key": "泡沫",
+            "name": "💡泡沫4K",
+            "type": 3,
+            "api": "csp_Pomo",
+            "searchable": 1,
+            "quickSearch": 1,
+            "ext": {
+                "site": [
+                    "https://pomo.mom",
+                    "https://pomo4k.mom",
+                    "https://www.omo1.cc",
+                    "https://www.omo2.cc",
+                    "https://www.omo3.cc"
+                ]
+            },
+            "timeout": 60
+        },
+        {
             "key": "爱盼",
             "name": "💡爱盼4K",
             "type": 3,
@@ -893,19 +904,6 @@
                 "type": "list"
             },
             "timeout": 60
-        },
-        {
-            "key": "咕噜画",
-            "name": "🌾咕噜影视",
-            "type": 3,
-            "changeable": 0,
-            "api": "./js/Appfox.min.js",
-            "ext": {
-                "host": "http://www.yingsw.top",
-                "timeout": 8,
-                "key": "guluyinghua_123",
-                "sign": "679543610991810f19698c187e5e106e"
-            }
         },
         {
             "key": "New6v",
@@ -946,15 +944,10 @@
             "filterable": 1
         },
         {
-            "key": "py_xiongdi",
+            "key": "兄弟影视",
             "name": "👨兄弟影视",
             "type": 3,
-            "api": "./py/兄弟影视.py",
-            "searchable": 1,
-            "quickSearch": 0,
-            "changeable": 0,
-            "filterable": 0,
-            "timeout": 60
+            "api": "./py/兄弟影视.py"
         },
         {
             "key": "大米电影网",
@@ -1188,36 +1181,8 @@
             }
         },
         {
-            "key": "还行",
-            "name": "🍊小橙子自营",
-            "type": 3,
-            "api": "csp_AppYs",
-            "searchable": 1,
-            "quickSearch": 1,
-            "ext": "http://m51.gotto.top/api.php/v1.vod"
-        },
-        {
-            "key": "老丫",
-            "name": "🍞老雅影视",
-            "type": 3,
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "changeable": 1,
-            "api": "./js/lyys.js",
-            "ext": {
-                "host": "https://app2512.ystva.com"
-            }
-        },
-        {
-            "key": "GZ",
+            "key": "瓜子影视",
             "name": "🍉瓜子影视",
-            "type": 3,
-            "api": "./py/瓜子APP.py"
-        },
-        {
-            "key": "瓜子1影视",
-            "name": "🍉瓜子影视备",
             "type": 3,
             "api": "csp_Gz360"
         },
@@ -10361,13 +10326,6 @@
             "type": 3,
             "api": "https://cdn.jsdmirror.com/gh/wzxxcz/tvbox@main/js/drpy2.min.js",
             "ext": "https://cdn.jsdmirror.com/gh/wzxxcz/tvbox@main/js/采集之王.js?type=url&params=https://cdn.jsdmirror.com/gh/wzxxcz/tvbox@main/json/采集静态.json$1$1"
-        },
-        {
-            "key": "骚火影视",
-            "name": "🔥骚火影视",
-            "type": 3,
-            "api": "csp_SaoHuo",
-            "ext": "https://shdy5.us"
         },
         {
             "key": "骚火电影",
@@ -35102,19 +35060,6 @@
                 "n": "哔哩戏曲",
                 "cookie": "http://127.0.0.1:9978/file/TVBox/bili_cookie.txt"
             },
-            "style": {
-                "type": "rect",
-                "ratio": 1.618
-            }
-        },
-        {
-            "key": "童趣",
-            "name": "📚童趣儿童",
-            "type": 3,
-            "api": "csp_TongQu",
-            "searchable": 1,
-            "quickSearch": 0,
-            "changeable": 0,
             "style": {
                 "type": "rect",
                 "ratio": 1.618
