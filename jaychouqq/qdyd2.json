@@ -356,6 +356,10 @@
     "name": "📺光速",
     "api": "https://api.guangsuapi.com/api.php/provide/vod/from/gsm3u8/"
   },
+{
+    "name": "📺荐片",
+    "api": "http://192.129.140.23:5757/api/荐片[优]?pwd=dzyyds"
+  },
   {
     "name": "📺索尼",
     "api": "https://suoniapi.com/api.php/provide/vod/from/snm3u8/"
@@ -375,6 +379,10 @@
   {
     "name": "📺鲨鱼2",
     "api": "https://shayuzy5.com/api.php/provide/vod/"
+  },
+  {
+    "name": "📺无限",
+    "api": "http://api.wujinwszy.net/api.php/provide/vod/"
   },
   {
     "name": "📺鲨鱼1",
@@ -429,6 +437,10 @@
     "api": "https://cj.ffzyapi.com/api.php/provide/vod/"
   },
   {
+    "name": "📺好看",
+    "api": "http://hkzyw.com/api.php/provide/vod/"
+  },
+  {
     "name": "📺牛牛",
     "api": "https://api.niuniuzy.me/api.php/provide/vod/from/nnm3u8/",
     "searchable": false
@@ -443,6 +455,7 @@
     "api": "https://m3u8.apiyhzy.com/api.php/provide/vod/from/yhm3u8/",
     "searchable": false
   },
+
   {
     "name": "📺快车",
     "api": "https://caiji.kuaichezy.org/api.php/provide/vod/from/kcm3u8/",
@@ -456,6 +469,10 @@
   {
     "name": "🎬香蕉",
     "api": "https://www.xiangjiaozyw.com/api.php/provide/vod/"
+  },
+  {
+    "name": "🎬维密",
+    "api": "https://api.weimi11.xyz/api.php/provide/vod/"
   },
   {
     "name": "💧番茄",

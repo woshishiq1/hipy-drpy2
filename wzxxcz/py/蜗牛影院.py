@@ -155,6 +155,9 @@ _RE_CLOUDFLARE_520 = re.compile(r'error code:\s*520', re.I)
 # 分页条"下一页»"的链接：末页时»指向当前页(或末页)，据此判定是否到底
 _RE_NEXT_LINK = re.compile(r'<a[^>]*href="([^"]+)"[^>]*>\s*»\s*</a>', re.I)
 _RE_PAGINATION = re.compile(r'<div class="pages-box">([\s\S]*?)</div>', re.I)
+# 越界页(超出末页)仍带末页窗口分页条，»与页码链接里最大值即末页
+_RE_LASTPAGE = re.compile(r'href="[^"]*?(\d+)\.html"[^>]*>\s*»\s*</a>', re.I)
+_RE_ALLPAGE = re.compile(r'href="[^"]*?(\d+)\.html"[^>]*>\s*\d+\s*</a>', re.I)
 
 
 class Spider(Spider):
@@ -250,62 +253,139 @@ class Spider(Spider):
             return None
         return int(mm.group(1))
 
+    # 三态探测：VALID=有效影片页 / OOB=越界空页(带末页窗口) / BLOCKED=被拦截(不可当越界)
+    def _get_state(self, url, retry=4):
+        """抓指定页并判定三态，返回 (state, html, lastpage_hint)。
+        关键：520/空挑战页=BLOCKED，绝不能当 OOB，否则数量被腰斩。"""
+        for i in range(max(1, retry)):
+            try:
+                rsp = self.fetch(url, headers=self.headers, timeout=self._fetch_timeout)
+                if hasattr(rsp, "text"):
+                    txt = rsp.text or ""
+                elif hasattr(rsp, "content"):
+                    txt = rsp.content.decode("utf-8", "ignore")
+                else:
+                    txt = str(rsp)
+                code = getattr(rsp, "status_code", 200)
+                # 520 / CF 挑战页 → 拦截，重试
+                if code == 520 or _RE_CLOUDFLARE_520.search(txt[:2000]):
+                    pass
+                elif "grid-carditem" in txt:
+                    return "VALID", txt, None
+                elif "pages-box" in txt or "pagination" in txt:
+                    # 越界页：从分页条读出末页线索(»指向或最大页码)
+                    hint = None
+                    mn = _RE_LASTPAGE.search(txt)
+                    if mn:
+                        hint = int(mn.group(1))
+                    if not hint:
+                        nums = [int(x) for x in _RE_ALLPAGE.findall(txt)]
+                        hint = max(nums) if nums else None
+                    return "OOB", txt, hint
+                else:
+                    # 200但空内容(未知结构) → 当无可判定，重试
+                    pass
+            except Exception:
+                pass
+            if i < retry - 1:
+                time.sleep(0.2 * (i + 1))
+        self._block_count += 1
+        return "BLOCKED", "", None
+
     def _probe_at(self, page_url_fn, page):
-        """抓指定页，返回 (是否有影片, »指向, HTML)。
-        _fetch 已过滤 520/CF 拦截页，返回空即视为越界无影片(False)。"""
-        html = self._fetch(page_url_fn(page), retry=5)
-        has = bool(html and "grid-carditem" in html)
-        return has, (self._next_page_no(html, page) if html else None), html
+        """兼容旧调用：抓指定页，返回 (是否有影片, »指向, HTML)。
+        BLOCKED 时 has=False 但由 _detect 里的二次确认兜底。"""
+        st, html, hint = self._get_state(page_url_fn(page), retry=4)
+        return st == "VALID", (self._next_page_no(html, page) if html else None), html
 
     def _detect_pagecount(self, page_url_fn, cache_key, force=False, seed_html=""):
         """
-        用分页条"»指向"做跳跃式末页探测，返回 (pagecount, total)。
-        seed_html 是调用方已抓到的当前页 HTML，可零请求拿到 »线索。
+        实时探测末页数，返回 (pagecount, total)。核心提速(真机首屏不超时)：
+          - 低并发指数上探找第一个越界页(OOB)
+          - 越界页分页条直接暴露末页(»指向/最大页码) → 一次定位，无需几十次二分
+          - 三态判别：520/挑战页=BLOCKED，绝不当越界(防数量腰斩)
+          - 每页二次确认 + 拦截计数短TTL，偶发拦截不固化假值
         """
         now = int(time.time())
         cached = self._page_meta.get(cache_key)
         if (not force) and cached and (now - cached[2] < PAGE_META_TTL):
             return cached[0], cached[1]
 
-        last_html = ""
         block_before = self._block_count
-        # 经典二分：有影片=有效页(lo)，无影片=越界(hi)；_fetch 已过滤 520/CF 拦截
-        lo, hi = 1, 0                # hi=0 表示上界未知
-        def probe_confirm(p):
-            """探测某页是否有影片；判无时二次确认，防偶发拦截误判为越界。"""
-            has, nx, html = self._probe_at(page_url_fn, p)
-            if not has:
-                has2, nx2, html2 = self._probe_at(page_url_fn, p)
-                if has2:
-                    return True, nx2, html2
-            return has, nx, html
+        last_html = ""
+        pagecount = 0
 
-        # 1) 指数上探找上界(第一个确认无影片的页)
-        probe = 1
-        while probe <= 32768:
-            has, _, html = probe_confirm(probe)
-            if has:
-                lo = probe
-                last_html = html
-                probe *= 2
-            else:
-                hi = probe
-                break
-        if hi == 0:                  # 一路到顶都有片(异常)，保守用最大探测页
-            hi = probe
-        # 2) 二分定位末页 = 最大的有效页
-        while lo + 1 < hi:
-            mid = (lo + hi) // 2
-            has, _, html = probe_confirm(mid)
-            if has:
-                lo = mid
-                last_html = html
-            else:
-                hi = mid
-        pagecount = max(1, lo)
-        # 3) 抓末页拿实际卡片数（末页一定有效）
-        has, _, html = self._probe_at(page_url_fn, pagecount)
-        if has and html:
+        def confirm(p, fast=False):
+            """探测页 p，BLOCKED/OOB 时二次确认，返回 (state, html, hint)。
+            fast=True 用于上探阶段，减少重试次数以便快速定位。"""
+            r = 2 if fast else 4
+            st, html, hint = self._get_state(page_url_fn(p), retry=r)
+            if st in ("BLOCKED", "OOB"):
+                st2, html2, hint2 = self._get_state(page_url_fn(p), retry=r)
+                # 二次拿到更可信的结果则采用
+                if st2 == "VALID" or (st == "BLOCKED" and st2 == "OOB"):
+                    st, html, hint = st2, html2, hint2
+            return st, html, hint
+
+        # 1) 低并发指数上探：找第一个 OOB 页，并从其分页条读末页
+        pts = [2 ** i for i in range(1, 14)]   # 2..8192
+        hint = None
+        lo, hi = 1, None
+        try:
+            from concurrent.futures import ThreadPoolExecutor, as_completed
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                fut_map = {ex.submit(confirm, p, True): p for p in pts}
+                # 按页号从小到大处理，保证 lo 单调；命中 OOB 立即取消剩余的远端探测
+                for fu in as_completed(fut_map):
+                    p = fut_map[fu]
+                    st, html, h = fu.result()
+                    if st == "VALID":
+                        if p > lo:
+                            lo = p
+                            last_html = html
+                    elif st == "OOB":
+                        if hi is None or p < hi:
+                            hi = p
+                            hint = h
+            # 取消尚未完成的更大页探测(已拿到上界)
+            for fu in fut_map:
+                fu.cancel()
+        except Exception:
+            # 并发不可用时退化为串行
+            for p in pts:
+                st, html, h = confirm(p)
+                if st == "VALID":
+                    lo = p
+                    last_html = html
+                elif st == "OOB":
+                    hi = p
+                    hint = h
+                    break
+
+        if hint and hint > 0:
+            pagecount = hint                      # 越界页一次读出末页
+        elif hi is not None:
+            # 有 OOB 但没读到末页线索 → 经典二分定位最大有效页
+            while lo + 1 < hi:
+                mid = (lo + hi) // 2
+                st, html, h = confirm(mid)
+                if st == "VALID":
+                    lo = mid
+                    last_html = html
+                elif st == "OOB":
+                    if h and h > 0:
+                        lo = h
+                        break
+                    hi = mid
+                # BLOCKED：忽略，继续二分（上界不变）
+            pagecount = max(1, lo)
+        else:
+            # 全程无 OOB（都被拦或末页极大）：用已知最大有效页，短TTL待重探
+            pagecount = max(1, lo)
+
+        # 2) 抓末页拿实际卡片数（末页有效）
+        st, html, _ = self._get_state(page_url_fn(pagecount), retry=4)
+        if st == "VALID" and html:
             last_html = html
         last_n = last_html.count("grid-carditem") if last_html else 0
         if last_n <= 0:
@@ -313,9 +393,9 @@ class Spider(Spider):
         total = (pagecount - 1) * PER_PAGE + last_n
         blocks = self._block_count - block_before
         if blocks >= 2:
-            # 探测期多次被拦：结果可能被腰斩，仅极短缓存(下次进分类立即重探自愈)
+            # 探测期多次被拦：结果存疑，仅极短缓存(下次进分类立即重探自愈)
             self._page_meta[cache_key] = (pagecount, total, now - PAGE_META_TTL + 20)
-            self.log("数量探测 %s: 期间被拦%d次，结果存疑仅缓存20s待重探 (临时%d/%d)" %
+            self.log("数量探测 %s: 被拦%d次存疑，仅缓存20s待重探 (临时%d/%d)" %
                      (cache_key, blocks, pagecount, total))
         else:
             self._page_meta[cache_key] = (pagecount, total, now)

@@ -1,11 +1,11 @@
 [
-{"name":"电影","url":"https://py.nxog.eu.org/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/电影.txt"},
-{"name":"MTV","url":"https://py.nxog.eu.org/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/16万MV.txt"},
-{"name":"歌曲","url":"https://py.nxog.eu.org/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/歌曲.txt"},
-{"name":"电台","url":"https://py.nxog.eu.org/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/电台.txt"},
-{"name":"午夜频道","url":"https://py.nxog.eu.org/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/午夜频道.txt"},
-{"name":"欧美","url":"https://py.nxog.eu.org/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/欧美.txt"},
-{"name":"stream.ads.ottera.tv","url":"https://py.nxog.eu.org/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/stream.ads.ottera.tv.txt"}
-
+{"name":"电影","url":"https://gh-proxy.com/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/电影.txt"},
+{"name":"午夜频道","url":"https://gh-proxy.com/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/午夜频道.txt"},
+{"name":"stream.ads.ottera.tv","url":"https://gh-proxy.com/https://raw.githubusercontent.com/zheng197600/tvbox/main/tv/stream.ads.ottera.tv.txt"},
+{"name":"国际直播","url":"http://tv123.vvvv.ee/tv.m3u&&&http://api.btstu.cn/sjbz/"},
+{"name":"易发","url":"https://down.nigx.cn/raw.githubusercontent.com/fafa002/yf2025/refs/heads/main/yiyifafa.txt&&&http://api.btstu.cn/sjbz/"},
+{"name":"Jsnzkpg","url":"https://gh-proxy.org/https://raw.githubusercontent.com/mhmdxahmd/mafly/refs/heads/main/MAfly1/mafly.m3u&&&http://api.btstu.cn/sjbz/"},
+{"name":"色播聚合","url":"https://gh-proxy.com/https://raw.githubusercontent.com/wliqi495-create/jaychouqq/refs/heads/main/色播聚合.m3u&&&http://api.btstu.cn/sjbz/"},
+{"name":"韩国18","url":"https://gh-proxy.com/https://raw.githubusercontent.com/wliqi495-create/jaychouqq/refs/heads/main/hgll1.m3u&&&http://api.btstu.cn/sjbz/"}
 
 ]

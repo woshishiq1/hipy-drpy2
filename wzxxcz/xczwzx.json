@@ -718,7 +718,20 @@
             "key": "瓜子影视",
             "name": "🍉瓜子影视",
             "type": 3,
-            "api": "csp_Gz360"
+            "api": "csp_Gz360",
+            "ext": {
+                "site": [
+                    "https://sdapi.wjwyms.com",
+                    "https://apinew.uozvr.com",
+                    "https://api.w32z7vtd.com",
+                    "https://apinew.qksov.com",
+                    "https://apinew.qwepe.com",
+                    "https://gzapi.45366fut.com",
+                    "https://gzapi.n55zw7th.com",
+                    "https://gzapi.tt9butrf.com",
+                    "https://gzapi.unggfd5u.com"
+                ]
+            }
         },
         {
             "key": "66影视",
