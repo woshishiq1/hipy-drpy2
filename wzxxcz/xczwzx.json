@@ -1410,7 +1410,7 @@
             "type": 3,
             "api": "csp_AppV7",
             "ext": {
-                "host": "http://app2.dsx.ac/ndsx.php",
+                "host": "http://appp.dsx.ac/ndsx.php",
                 "version": "4.0.6",
                 "version_number": "4006",
                 "pk_id": "com.qdsj.zxt.hzjc",

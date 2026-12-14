@@ -1,55 +1,9 @@
 {
-  "spider": "./jar/fish-1151202.jar;md5;3e4d620625267af60d6c19f03c953a74",
+  "spider": "./jar/fish-1151213.jar;md5;886af355b675c7ee47db5336a90ad2f0",
   "logo": "https://p3-pc.douyinpic.com/img/aweme-avatar/tos-cn-i-0813_6e2553f5708c414386eeca88b5f2674a~c5_300x300.jpeg?from=2956013662",
-  "notice": "115.12.09 搬回gitlab",
+  "notice": "115.12.13 更新魚跟嗷嗚源",
   "danmaku": "http://127.0.0.1:5266/danmu/webhtv?name={name}&episode={episode}",
   "sites": [
-
-
-        {
-            "key": "嗷-AppPtbJuzhi",
-            "name": "🍿┃橘汁┃4 K",
-            "type": 3,
-            "api": "csp_AppPtbAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1,
-            "ext": "Juzhi"
-        },
-        {
-            "key": "嗷-AppMq",
-            "name": "🍿┃梦栖┃4 K",
-            "type": 3,
-            "api": "csp_AppMqAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1
-        },
-        {
-            "key": "嗷-NewGrV2",
-            "name": "🚀┃冬天┃秒播",
-            "type": 3,
-            "api": "csp_NewGrV2Amns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1,
-            "ext": "NewGrV2"
-        },
-        {
-            "key": "嗷-AppPtbXpguo",
-            "name": "🔆┃雪梨┃快速",
-            "type": 3,
-            "api": "csp_AppPtbAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1,
-            "ext": "Xpguo"
-        },
-
 
 
 
@@ -82,23 +36,23 @@
       "searchable" : 1,
       "quickSearch": 1,
       "filterable" : 1
-    },  
+    },
     {
       "key" : "FishConfig",
       "name": "[系統]摸魚設置中心",
       "type": 3,
       "api" : "csp_FishConfig"
     },
-        {
-            "key": "MyConfig",
-            "name": "[系統]️嗷嗚配置中心",
-            "type": 3,
-            "api": "csp_AAConfigAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 0,
-            "quickSearch": 0,
-            "changeable": 0
-        },    
+    {
+      "key": "MyConfig",
+      "name": "[系統]️嗷嗚配置中心",
+      "type": 3,
+      "api": "csp_AAConfigAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 0,
+      "quickSearch": 0,
+      "changeable": 0
+    },
     {
       "key"       : "Local",
       "name"      : "[系統]文件瀏覽",
@@ -129,122 +83,132 @@
       "quickSearch": 1,
       "filterable" : 1,
       "style"      : {"ratio": 1.7}
-    },   
-        {
-            "key": "魚-jz",
-            "name": "[藍光]煮雪(4K)",
-            "type": 3,
-            "api": "csp_App88",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AUeoWDxT/Sza6llGoZlPCelc2ZgSZNx8QBoJAONichQm4mIf8nslnxOIU1wrq2vvzWouK156R9sXK/CRGs6G6fc="
-        },
-        {
-            "key": "魚-FaDai",
-            "name": "[藍光]發呆(4K)",
-            "type": 3,
-            "api": "csp_FaDai",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AbjGNiFc0jaPCvOXj2edU7/DIRsvVxb1/2tyMFgaoT8L4eZNchAll5NXn7xBXvEwQvvJ55Odg+IugUeNvfYtPT0="
-        },
-        {
-            "key": "魚-SuiYuan",
-            "name": "[藍光]随缘(4K)",
-            "type": 3,
-            "api": "csp_SuiYuan",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AVjYSEtEaHF+eS3NOrCubcE3f755psW6EFCg2THWgHt0uWkH1CXlE/UJ2zqohcEULrn/AlZOVuzN4V4Wt0EY3bY="
-        },
-        {
-            "key": "魚-ZhiWo",
-            "name": "[藍光]知我(4K)",
-            "type": 3,
-            "api": "csp_ZhiWo",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AX1Vvf8Pdib7pGaiG52YtJfoH7J54wUt+/pfCo7QJrhIKMK6XXxVbbJG3pw3yHdOUVcBrTyo1EmM8M91pY30AUE="
-        },    
-        {
-            "key": "魚-xiaozuo",
-            "name": "[藍光]等風(4K)",
-            "type": 3,
-            "api": "csp_DengFeng",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "ARRavWPOi7W2Usqhe54R+NW2sQ6CCBOYajU9bIz/WVyF75mrlP6UsAbts+o//eKOpDWbngYFUGIJGTa56hr3Hk0="
-        },
-   
-        {
-            "key": "魚-KaiFan",
-            "name": "[藍光]開飯(4K)",
-            "type": 3,
-            "api": "csp_KaiFan",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AfLGR2SW/7tjQA3K8Qgg5u7AG1NNWsCVAVxfMv/V44kP5aqzon5weT9IvX2w2KtBeMpAxc+Y0yRLN0eXf6oiuLw="
-        },   
-        {
-            "key": "魚-mandian",
-            "name": "[藍光]慢点(4K)",
-            "type": 3,
-            "api": "csp_ManDian",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AU08qHcswQQ9GUNUYMdLgyq8HzPCy1gUxku0nrQgOwfSJrT0LgwdrXoWPVK+x4n+QQ8KbuVPdzA5/U2YL7fQmH8="
-        },     
-        {
-            "key": "嗷-Juzhi",
-            "name": "[藍光]橘汁(4K)",
-            "type": 3,
-            "api": "csp_JuzhiAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1,
-            "ext": "Juzhi"
-        },            
+    },
+    {
+      "key": "嗷-AppPtbJuzhi",
+      "name": "[高清]橘汁(4K)",
+      "type": 3,
+      "api": "csp_AppPtbAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "Juzhi"
+    },
+    {
+      "key": "魚-jz",
+      "name": "[藍光]煮雪(4K)",
+      "type": 3,
+      "api": "csp_App88",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AdyiHfVZW5vz2z3fgTpQqZQxKLABbV63fZpTNnaOMLQ8PGMQLPhZLCroEVPN/6q0QSumdSQDTSQdm2LZvSvynFk="
+    },
+    {
+      "key": "魚-FaDai",
+      "name": "[藍光]發呆(4K)",
+      "type": 3,
+      "api": "csp_FaDai",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AbjGNiFc0jaPCvOXj2edU7/DIRsvVxb1/2tyMFgaoT8L4eZNchAll5NXn7xBXvEwQvvJ55Odg+IugUeNvfYtPT0="
+    },
+    {
+      "key": "魚-SuiYuan",
+      "name": "[藍光]随缘(4K)",
+      "type": 3,
+      "api": "csp_SuiYuan",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AVjYSEtEaHF+eS3NOrCubcE3f755psW6EFCg2THWgHt0uWkH1CXlE/UJ2zqohcEULrn/AlZOVuzN4V4Wt0EY3bY="
+    },
+    {
+      "key": "魚-ZhiWo",
+      "name": "[藍光]知我(4K)",
+      "type": 3,
+      "api": "csp_ZhiWo",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AX1Vvf8Pdib7pGaiG52YtJfoH7J54wUt+/pfCo7QJrhIKMK6XXxVbbJG3pw3yHdOUVcBrTyo1EmM8M91pY30AUE="
+    },
+    {
+      "key": "魚-xiaozuo",
+      "name": "[藍光]等風(4K)",
+      "type": 3,
+      "api": "csp_DengFeng",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AVFajDdoXBlHfCE8c4buB6vfUJ0r4ldjBpDb2ZBvOtkiMtYb0vN24/JsLIpwY2PYGxQOWTUQea5b3mhnbMJmAoQ="
+    },
+    {
+      "key": "魚-KaiFan",
+      "name": "[藍光]開飯(4K)",
+      "type": 3,
+      "api": "csp_KaiFan",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "Ae2KaGrZp917fFdgK7DzmPkO0EuptK+x3AX/duxxQa6iuJ4owFap9l0XsV+q7Vbt1cP2vPtslYM/g18oWS6OmpI="
+    },
+    {
+      "key": "魚-mandian",
+      "name": "[藍光]慢点(4K)",
+      "type": 3,
+      "api": "csp_ManDian",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AU08qHcswQQ9GUNUYMdLgyq8HzPCy1gUxku0nrQgOwfSJrT0LgwdrXoWPVK+x4n+QQ8KbuVPdzA5/U2YL7fQmH8="
+    },
+    {
+      "key": "嗷-Juzhi",
+      "name": "[藍光]橘汁(4K)",
+      "type": 3,
+      "api": "csp_JuzhiAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "Juzhi"
+    },
     {
       "key": "嗷-AppV7Fz",
       "name": "[藍光]浮舟(4K)",
       "type": 3,
       "api": "csp_AppV7Amns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0,
       "ext": "AppV7Fz"
-    },         
+    },
     {
       "key": "嗷-AppV7Mtq",
       "name": "[藍光]鳴泉(4K)",
       "type": 3,
       "api": "csp_AppV7Amns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
       "ext": "AppV7Mtq"
-    },           
+    },
     {
       "key": "嗷-AppV7Xy",
       "name": "[藍光]星野(4K)",
       "type": 3,
       "api": "csp_AppV7Amns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
       "ext": "AppV7Xy"
-    },    
+    },
     {
       "key": "飯-Woshinidie",
       "name": "[藍光]橘汁(4K)",
@@ -263,7 +227,7 @@
       "searchable": 1,
       "quickSearch": 1,
       "filterable": 1,
-      "ext": "Acf4n+FgSJlps29HFqyt+ECG19M+iLto9fxzwikME3YOnRFfaIWR3C9CZF+/o2jh4T6D4bOxYn8j775k1TLOsSHsG7tlKBqeENs8VhcKgZS5u7Gb8/LXYDutl7a21jsXLw=="
+      "ext": "AUOyHczQGonJ7u/J/cvTCvsBAi753PRmFiI1cXlwtuB98gse5gpTrl8S5rVYHbc2HLrl2b96Sbj04stmBrgYp2OjQl88wEnxryLqTgVxayX9stW6PWJGFAueGwszvL5raw=="
     },
     {
       "key"        : "魚-KanJu",
@@ -281,8 +245,8 @@
       "name": "[藍光]疏影(4K)",
       "api": "csp_AppUn",
       "type": 3,
-      "ext": "AcWh+ygRkvJAOf11TNsY/RqlWx9GJlpo3j4tzpUl+u3fVki/utnqUPm2SGUaMOiuwO9ab8dc4NOr/Kone+3t4Pvvqo19sUMAcLVWyXq8gKIr"
-    },    
+      "ext": "AeTkKgo1oCBg71QMfUfz8HmrTezVeMpXRFQWMbcVYKH2+2mM5e6fTn2yfspwpwJ3s/Kp8ydFdaElpQm+C8mbI4/C3EuxwGJWFOfkxZeMwQcq"
+    },
     {
       "key": "魚-香篆",
       "name": "[藍光]香篆(4K)",
@@ -291,8 +255,8 @@
       "searchable": 1,
       "filterable": 1,
       "changeable": 0,
-      "ext": "AYVQFckfgSMV740pmmoXzEeC6ljk5SNI/vhWnsIgCUWttSOCyil7DK8MLbeYpwWSgUvM0jcGIDuwi43iiO0FSFX1ofrxXH3IU944OtJbNlpMo9hvLoJTJ2RQVjWu3HU58w=="
-    },    
+      "ext": "ARuAiiQmlRphg5NApJnkqHw58p86qQ0aXTjC5uOW+McxGZfo5+FD++Vlf3vI4T3xdWeVBCdu1jAC75f1/ZBLa19hhci7L4q55+TQK/ZYDpdqKu4PeZer68FAnqHWulqS/g=="
+    },
     {
       "key": "魚-Luck",
       "name": "[藍光]青禾(4K)",
@@ -318,7 +282,7 @@
       "name": "[藍光]長澤(4K)",
       "type": 3,
       "api": "csp_App88",
-      "ext": "AbUqYzi9KxmcqEBrph2PStNUDPxq/XlzxDHJ/Ho29gXr8NgMOEJGFKBsrdYb5xNb+w+Xaj3203DI9YWo5wBv6zGULMNZneW1yESyfC1/S1BM"
+      "ext": "AYjLijq6Iw9TrjQJi8/j1v+YBlyQabeiQYaXQjXIt1GkL5GqD6f6QX5fnqkA9Pll6qTG2FV20Z61zeiptzlH00/BgT9JYup7LnRwg5rsfvad"
     },
     {
       "key": "魚-云岫",
@@ -328,7 +292,7 @@
       "searchable": 1,
       "filterable": 1,
       "changeable": 0,
-      "ext": "Af9dBxsQCjGtIKQ47cJEAnzHtmsGI04C7DCRpNBZk7hshaMWsb76puB4aGapQk4JgYpBV2BKnAQ6GRcUI+/vzYduXc8ItUUvkHR/+LR3Y+NT"
+      "ext": "AbUdOHO0/FwNUT1oLFDxkg8em5u5vecnExPH0oxblPs7gYcb/wP7HhYlw6t/I3GADr+9DMVOy2SGCU9q6VRZgG2IdL2F4qgbFBKPnemv9pu4"
     },
     {
       "key": "魚-zhiqiu",
@@ -354,16 +318,16 @@
         ]
       }
     },
-        {
-            "key": "魚-bandeng",
-            "name": "[藍光]板凳(4K)",
-            "type": 3,
-            "api": "csp_BanDeng",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "ASH3HkV5cxNhNR9+uQe0sWYxUWHzEywHT3rcYOx+wsK4Jx+sBd0qMO9kFic1Rc1osAMsAsTlMgabd1Ky2kmzQ/Y="
-        },    
+    {
+      "key": "魚-bandeng",
+      "name": "[藍光]板凳(4K)",
+      "type": 3,
+      "api": "csp_BanDeng",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AR02ylZN5Zg4+wZ9ozf4TY9gYIlRulspRpnMOL7IjuBteF28B2fs/k96HiraTmA+Cr0JzK16OwuwVW+wfoyviMo="
+    },
     {
       "key": "瀟-咕噜",
       "name": "[藍光]咕嚕(4K)",
@@ -403,7 +367,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key": "瀟-蓝鹰",
       "name": "[藍光]藍鷹(4K)",
@@ -437,6 +401,16 @@
       }
     },
     {
+      "key": "魚-TangPing",
+      "name": "[高清]躺平(4K)",
+      "type": 3,
+      "api": "csp_TangPing",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AWDhbWz6wW1X+XkZpL+oN0gooD6VYUohq7+32PfM0JXQQala3fUGH4UADEGrckRqPZRqsn7Sh79MVhn/eRT0S9I="
+    },
+    {
       "key": "New6v",
       "name": "[藍光]New6V(4K)",
       "type": 3,
@@ -447,85 +421,97 @@
       "filterable": 1,
       "ext": "https://www.xb6v.com"
     },
-        {
-            "key": "嗷-Guazi",
-            "name": "[APP]瓜子(1080P)",
-            "type": 3,
-            "api": "csp_GuaziAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1,
-            "ext": "Guazi"
-        },       
-        {
-            "key": "嗷-AppV7Dsx",
-            "name": "[APP]師兄(1080P)",
-            "type": 3,
-            "api": "csp_AppV7Amns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1,
-            "ext": "AppV7Dsx"
-        },             
-        {
-            "key": "魚-hy",
-            "name": "[高清]棠梨(1080P)",
-            "type": 3,
-            "api": "csp_App88",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "Ae8DpdkJGH5s9XIrvlLd8DvpiYdkSSaoIDmmvofda4Gpr9yX8k0a4w1wNmnu4CZ4Nnh03XkYIwooJ+psbf6P8ZY="
-        },
-        
-        {
-            "key": "魚-HuangYou",
-            "name": "[高清]晃悠(1080P)",
-            "type": 3,
-            "api": "csp_HuangYou",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AVVlrRajtr+i42Q1MBwsMRSoNuckBLnPEocZVkZik+88465w0JZsKWJodTFxYL+RSsAVU8X8lJ4M8E2Xfw0GLYA="
-        },
-        
-        {
-            "key": "魚-LaiChuang",
-            "name": "[高清]賴床(1080P)",
-            "type": 3,
-            "api": "csp_LaiChuang",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AVlJ4J+D/3DMzdKAQnig/9ckDSQU7H+PyPyOE/q+m7eGkaZ9YjDkVXgq17TjYCHuvJa0UinsvgwPiAVd51fKuA0="
-        },
-
-        {
-            "key": "魚-fishhxq",
-            "name": "[高清]韓圈(1080P)",
-            "type": 3,
-            "api": "csp_FishHxq",
-            "searchable": 1,
-            "ext": "AfEuiKVYhFJoZfX14qKZ6B/GuVuuG1J+2u0TrTgQMlT+T6fw+zkIdP0NTr6BT3Oa5aQs8EIbxPwjpG7UH/U75WM="
-        },
-        {
-            "key": "魚-Libvio",
-            "name": "[高清]立播(1080P)",
-            "type": 3,
-            "api": "csp_Libvio",
-            "searchable": 1,
-            "changeable": 1,
-            "ext": {
-                "site": [
-                    "https://libviofabu.com",
-                    "https://libvio.app",
-                    "https://libfabu.com",
-                    "https://libviogroup.github.io"
-                ]
-            }
-        },    
+    {
+      "key"       : "魚-Guazi",
+      "name"      : "[APP]瓜子(1080P)",
+      "type"      : 3,
+      "api"       : "csp_Guazi",
+      "searchable": 1,
+      "ext"       : {
+        "site": [
+          "https://sdapi.wjwyms.com",
+          "https://apinew.uozvr.com",
+          "https://apinew.qksov.com",
+          "https://apinew.qwepe.com"
+        ]
+      }
+    },
+    {
+      "key": "嗷-Guazi",
+      "name": "[APP]瓜子(1080P)",
+      "type": 3,
+      "api": "csp_GuaziAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "Guazi"
+    },
+    {
+      "key": "嗷-AppV7Dsx",
+      "name": "[APP]師兄(1080P)",
+      "type": 3,
+      "api": "csp_AppV7Amns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "AppV7Dsx"
+    },
+    {
+      "key": "魚-hy",
+      "name": "[高清]棠梨(1080P)",
+      "type": 3,
+      "api": "csp_App88",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "ARjweoCpjUIdBrykiwKSk8EgbY6pI0i+aDamuMHwrNvJ6IFRFLV1XBJULfs5pz0mzmK4RRrBWtPZIWmNBhEkxIA="
+    },
+    {
+      "key": "魚-HuangYou",
+      "name": "[高清]晃悠(1080P)",
+      "type": 3,
+      "api": "csp_HuangYou",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AVVlrRajtr+i42Q1MBwsMRSoNuckBLnPEocZVkZik+88465w0JZsKWJodTFxYL+RSsAVU8X8lJ4M8E2Xfw0GLYA="
+    },
+    {
+      "key": "魚-LaiChuang",
+      "name": "[高清]賴床(1080P)",
+      "type": 3,
+      "api": "csp_LaiChuang",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AcRMLOkbSszFZcbXtk/8kcAiTOVDGD2UxZDfACqNidMMREoLgJlpkQZbmZ6jlyAL/bX6XyPbzNDgakv2QTO9ZRQ="
+    },
+    {
+      "key": "魚-fishhxq",
+      "name": "[高清]韓圈(1080P)",
+      "type": 3,
+      "api": "csp_FishHxq",
+      "searchable": 1,
+      "ext": "AfEuiKVYhFJoZfX14qKZ6B/GuVuuG1J+2u0TrTgQMlT+T6fw+zkIdP0NTr6BT3Oa5aQs8EIbxPwjpG7UH/U75WM="
+    },
+    {
+      "key"       : "魚-Libvio",
+      "name"      : "[高清]立播(1080P)",
+      "type"      : 3,
+      "api"       : "csp_Libvio",
+      "searchable": 1,
+      "changeable": 1,
+      "ext"       : {
+        "site": [
+          "https://libviofabu.com",
+          "https://libvio.app",
+          "https://libfabu.com",
+          "https://libviogroup.github.io"
+        ]
+      }
+    },
     {
       "key": "瀟-一起影视",
       "name": "[高清]一起(YZ=1080P)",
@@ -555,12 +541,12 @@
       }
     },
     {
-      "key": "瀟-剧圈99",
+      "key" : "瀟-剧圈99",
       "name": "[高清]劇圈(1080P)",
       "type": 3,
-      "api": "csp_App99",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
-      "ext": {
+      "api" : "csp_App99",
+      "jar" : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "ext" : {
         "host": "http://124.221.3.182:19987/app/bn",
         "versionName": "1.2.0",
         "name": "剧圈圈",
@@ -570,12 +556,12 @@
       }
     },
     {
-      "key": "瀟-半日99",
+      "key" : "瀟-半日99",
       "name": "[高清]半日(1080P)",
       "type": 3,
-      "api": "csp_App99",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
-      "ext": {
+      "api" : "csp_App99",
+      "jar" : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "ext" : {
         "host": "http://103.217.190.91:19987/app/bn",
         "versionName": "3.5.8",
         "name": "半日闲",
@@ -641,11 +627,11 @@
       }
     },
     {
-      "key": "瀟-飞娱影视",
+      "key" : "瀟-飞娱影视",
       "name": "[高清]飛娛(1080P)",
       "type": 3,
-      "api": "csp_Feiyu",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7"
+      "api" : "csp_Feiyu",
+      "jar" : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7"
     },
     {
       "key": "金牌影视",
@@ -660,7 +646,7 @@
       "name": "[高清]愛瓜(1080P)",
       "type": 3,
       "api": "csp_AiGuaAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1
@@ -723,7 +709,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key": "飯-比特",
       "name": "[高清]比特(1080P)",
@@ -740,7 +726,7 @@
       "name": "[高清]優視(1080P)",
       "type": 3,
       "api": "csp_YspAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1
@@ -795,7 +781,7 @@
       "name": "[高清]韓劇(1080P)",
       "type": 3,
       "api": "csp_HxqAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0
@@ -824,7 +810,7 @@
         "dataKey": "#getapp@TMD@2025",
         "dataIv" : "#getapp@TMD@2025"
       }
-    },    
+    },
     {
       "key": "世界影视",
       "name": "[點播]世界",
@@ -859,18 +845,18 @@
       "name": "[點播]獨播庫(720P)",
       "type": 3,
       "api": "csp_DubkAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
       "ext": "Dubk"
     },
     {
-      "key": "瀟-独播影视",
+      "key" : "瀟-独播影视",
       "name": "[點播]獨播庫(720P)",
       "type": 3,
-      "api": "csp_Duboku",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7"
+      "api" : "csp_Duboku",
+      "jar" : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7"
     },
     {
       "key"       : "py_独播库",
@@ -880,7 +866,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"        : "php_无水印资源",
       "name"       : "[點播]無水印資源",
@@ -899,17 +885,17 @@
       "name": "[點播]金牌",
       "type": 3,
       "api": "csp_JinPaiAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0
-    },  
+    },
     {
       "key": "嗷-AppV7Xyz",
       "name": "[高清]玄珠(1080P)",
       "type": 3,
       "api": "csp_AppV7Amns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -996,7 +982,7 @@
       "searchable": 1,
       "filterable": 1,
       "changeable": 0,
-      "ext": "AR1skS0Mq97cRrUjisQHhwxFfgXFonkw2eX4zfToon+DcScGRXGViBnNIsG5DYOtYkAp0CTia3vGvMluKl75/eMH49CGi2ZWYJa1wyldHjNH"
+      "ext": "Aa79cijJowIaFVQERW5SI4esN9GLmtF8rIBjYAgn8OeCP4d4aa13d9jyYU1tTOa1DG26nWRaZEFp/MBIXv7PUWfLCjmpj63FztlOGAo0oudr"
     },
     {
       "key": "魚-墨砚",
@@ -1013,7 +999,7 @@
       "name": "[廣告]枕霜(1080+全屏廣告)",
       "api": "csp_AppUn",
       "type": 3,
-      "ext": "Ae6vu7b7i5h70Oy94HyVp82ZDRF6HrMNdCYNTQ442xkG4kY88mkG1x34awtkrrUdk56x2qehUzy3YCLubZhewqD5a5lQeSsfcnYh8z8+qVVL"
+      "ext": "AeASErCSJMOF0Xw9PHcqtmQvxLPeMiNHsgYcOpoJv+QPkoHD5GuWi8qUxUoUCl2NSqJbO6K8lTKZy/cndbjKkRS76f938JemWIYW4wTrTb19"
     },
     {
       "key": "魚-观澜",
@@ -1027,14 +1013,14 @@
       "name": "[APP]南枝(1080P)",
       "api": "csp_AppUn",
       "type": 3,
-      "ext": "AUj9LzI2v0nALIaWIMvrw0mqpqAfYqjLEaEdBg2Kpjpynjba5tcMRsocodhKWXuxaxWXNQhmHVm/5ch0t87+Ck3kUcf8gS3HStDFKx/zWH77"
+      "ext": "AaV0cLMnU3HGZSme6WEChgCcRAduqLBXL70S/3d2CZU7Uodoldwt2LltPu5o9PW6OKS54EBz+1sKgNT27As8dz+m9Udp1BtYutGCiUzBnoh8"
     },
     {
       "key": "魚-沐辞",
       "name": "[高清]沐辭(1080P)",
       "api": "csp_AppUn",
       "type": 3,
-      "ext": "AYdXH70UMM8plqsXPmZuN9zEJQV/2vpn2nM5OAeVwvV966SO86n0qc/65IvyNOY7I8FscuN2i4tnXSoa2eVVhCbvIzsK+OAWQcMwpKHy1zZg"
+      "ext": "AZ+y7bFHCW6D6K/XNnZMxwLeiZcDWfkf/sjHjlUMzm47lBlSHZSwhdsor6Pv8hII3qCBjkl3aGbCmzxR5evblfqYmz2yEdUkva2HLPWGwUf0"
     },
     {
       "key": "苹果",
@@ -1057,117 +1043,117 @@
         "decrypt": "0"
       }
     },
-{
-  "key": "南瓜视频APP",
-  "name": "[高清]南瓜视频ᵃᵖᵖ(1080P)",
-  "type": 3,
-  "api": "./js/llsp.min.js",
-  "ext": {
-    "appId": "10003",
-    "verCode": 58,
-    "verName": "1.0.0",
-    "pkg": "com.dongyu.movies",
-    "appKey": "00823f50736454de37cfef8b260c9e35",
-    "appSecret": "aca767d257733a3d97fe125bb9150feb",
-    "soMd5": "28922fee11cea66d7e9f2b5c02151b44",
-    "apkMd5": "415705b07be237654f9a760306f01c9f",
-    "pkgMd5": "725e9c0fda0e0925e234d8256dc08b07",
-    "signMd5": "d97197f84e41b05941688809857e0685",
-    "host": ["./json/nannan07124.json"],
-    "newHost": "http://134.175.188.60:4491",
-    "bizHost": "http://134.175.188.60:2025",
-    "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsfgFYt5LTHeDslGbyQb836pa/f9FaJa20ZvU3rq2TaT4QxbhzMz0QlXhxyJA78VEooiFzNsOKJDFZAvAYGHid1BvTkqEmwaUD38WN/gOXWPevX20X13kbKlKctbTzqB6CsKLdxYyjB4awtF6o66cVFwLAjPmeePSxiSIoMKaO8jZakhHlPMhIgztAgd09eX+bSM6pve35k9CV5X2GSey7Dtth4DQz/NZVc8HGb79uhyrwH1h6IV3BKgOoqcpsHUcggoV1bJ3IIT0+WUMM8S9Yo2dh9T2EXc+gmIH0UAIxwKxmO1jTNzTDR7BvOCMnJQs5DIUx409BPdLdg4zg0SbmQIDAQAB",
-    "privateKey": "MIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQCN9LrnN2+FFW9oTw5ySIQxClbNZyPQyXyueQmsJw9PELWamIvyrVDhsi2862Da83nXRwjzcBsuT3fSq4BETKfRpsOrI3xprN6HyB+aALoYJbdMt5p3liUeyaw9WNxGZ2VhJ+st6ThGNikKRinFgPkOKaocZgefK7MuKI/EJKrj/FFB1WUE1I1/TT5bkIFMmjc8dszKyqxNdDaRgNTNP1Xou0s/tRCgKpmc503wf2h46F94YK6tpbHvYKouCCKps5ieUu+eWsXZmLRfiM0iZQcD0K5wcbrMvWcS/KmElkWPsCOwErpd/EDgeIbVKtsoHPewG8fOta75iCcb8/J56VbZAgMBAAECggEBAI2+8WIvWIvq+3OMfUBgaJ8PU92GP50blAQjmCTuW7r3VF8qM5P+u+ShpkoePnhi5iawJ5/tMTbs4xjZZxrL8EbH3lnk9TYQB6RNkECWuTujbYSNURBYPHihp/sZ39ntJK3+zjbpyedR7Wj05oDwZ8BcmiABQVsOp7xPhD623m0G3wSYtv1bIeCc+vP8pc1kauCPXl5ZyNCUN6XZKH1mvRkGd+VP9hCYr5LOsPVvn3JM8yF5HUJbxltzZVU/m9WcN9D3lcJ9pqpKBd99G1l5zsN+U23+4VvwX8Qhj4ZkNlMCaNndj+6PvhPGMp4+cCpt94I3xh/OqjdrUAd6jnZpioECgYEA709jQ+yFCobRPKzT/PT6KsqVIJJn0FTMXVc1VP5Sn3t5NTQ+iLzOxQRcO1aTNFVgNKhIgsVnVlGh+1Oa2Zor3vXr1eQBjHCZ2zOH+2QdZbRk4GXoOsZ0d203H189SBCTVj20Zd8mL5csBvihIsMjKZ6R62k/mEyOLD+IVuh+axMCgYEAl9sxrVbU1bvGYgHkGWV7BkqYsezOXR65F3eRq8jbNV0YdYN7rnFCStllIJsMCzJBSs2rBD3lcY6/Tk2ThlFIVHVEhgjjRAUIrLHQBJrFKCSusDMGX39Ekk5DZa+5JNak5J7Ikon6klYtDa1G8PFQTJDKTDfQLm/NgryVFS4Np+MCgYEAljLAfcg8NEAroSZkIvbq8OKXOItLRxGB9u+eVIsO9nP7vi3dNdsy96rl7IRI/ea77DDW2eTmF+JChUiS/xJpiJXXADcL1cZyeobcSScr4EKZsdGkMQeP38kXeMRA5TMqFk3CJNIq2GHMS0/Pas8JCb0xnow/UupxrUnu24UumysCgYBKjYuLDVk6gZC45zLEISVQBmmG2LrLztySH9q9msO8JDNw5hdfoi0osChM5LH6ATc68VQnpfeyU6GqYL2vsNIw3M3CfDSPXWVP25BD4nQu7CtzR+m2ErZomdHO54GfC14y+51/DAyfsX02/L4aZm7E2ETpPHGRisQ7jjgnCNAdfwKBgQDSVzfLvsDi2UqbTjyEIeVYPfgm3Owo0fh79rKvinAainQHabVkAezx+RwiJdWeor/08WiyDjFZC86hJOH8gSMLZ2yJw6EVgHqLTvJ+nkYbk0LzvS2gS2h9lDnqOkkKGZBc5l8k/ScCytcDz3WUFEC2TV2CXDj89H14699s1SjpSw=="
-  }
-},      
-        {
-            "key": "FourK",
-            "name": "[高清]望舒(1080P)",
-            "type": 3,
-            "api": "csp_App88",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AV3cDzESDsTIWJ1e0GZQUmOQKfNDMpFhWqSa4cvJKZlVZDKPOBzRbNq+YsDIeVJfxJIlcvy9/9MMJLQR9Yn4P+ABIUU4LXEL+WXhRFcPEDBpGlxkMDqSvKpFJvmPoKC/IA=="
-        },
-        {
-            "key": "shangtou",
-            "name": "[高清]上头(1080P)",
-            "type": 3,
-            "api": "csp_ShangTou",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "Ab723PUSGcnjpXT6567J5El7ZP+7lqBKJnQzkeqdAaVU29VedG35Y36vvAZWXOyL7tUL38RB0IWmvwZj4wWtuwyEOmAg2Nbpi1z46QBiBTmY"
-        },        
-        {
-            "key": "嗑剧",
-            "name": "[高清]嗑剧(1080P)",
-            "type": 3,
-            "api": "csp_NiuLai",
-            "searchable": 1,
-            "filterable": 1,
-            "changeable": 0,
-            "ext": "Ab6RU4ow2BTC3y169gXHkoGyOzagKI89ksf5hxcm0/J5a7/pusSapfK8Oy6MtmlqAq8DsECmgbQ377MzwhHsU61D51ptVLqXXNu87y1TOl17"
-        },
-        {
-            "key": "凝光",
-            "name": "[點播]凝光(1080P)",
-            "type": 3,
-            "api": "csp_NiuLai",
-            "searchable": 1,
-            "filterable": 1,
-            "changeable": 0,
-            "ext": "AbHckdJkP3IQGfQAetQhutxB3VjOrW67VMoOo8mAdc9grkAgbVv7bUgWbHKHHabksz8nJklfQrFKo56OYXkhQ936PGDo/33ZU4cnkGGALgUlbfxoJoT/TJ/KZwRlYHiajg=="
-        },        
-  {
-    "key": "py_绿色影视",
-    "name": "[點播]綠色影視(720P)",
-    "type": 3,
-    "api": "./py/绿色影视.py",
-    "searchable": 1,
-    "filterable": 0,
-    "changeable": 1
-  },   
-        {
-            "key": "嗷-NewGrV2",
-            "name": "[APP]秋天(720P)",
-            "type": 3,
-            "api": "csp_NewGrV2Amns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1,
-            "ext": "NewGrV2"
-        },
-        {
-            "key": "夜猫",
-            "name": "[點播]夜猫(720P)",
-            "type": 3,
-            "api": "csp_App88",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "changeable": 0,
-            "ext": "AR/RtwIvqcmx6ZGW8sbi7eFkPpUl48Y1f1lgZfeNDxJrNKwGVF/fADYHz0psPEF7KvDaccyt60bwK9lzVNUIhPUxyKFOo7u9iPyZxUTbxyAZ"
-        },
-        {
-            "key": "拼图",
-            "name": "[點播]拼圖(720P)",
-            "type": 3,
-            "api": "csp_NiuLai",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "changeable": 0,
-            "ext": "Ad2ohQzN3yKRQEHDYDkK1JK8CL3Se9zIBI5Q4VBRKeR6pIWjoaXOktd6l4RWPQi46M/xcnQCEN8R1PIqXGBDZPds5tolkQ4pUoWAaOKxXmPk"
-        },   
-      {
+    {
+      "key" : "南瓜视频APP",
+      "name": "[高清]南瓜视频ᵃᵖᵖ(1080P)",
+      "type": 3,
+      "api" : "./js/llsp.min.js",
+      "ext" : {
+        "appId": "10003",
+        "verCode": 58,
+        "verName": "1.0.0",
+        "pkg": "com.dongyu.movies",
+        "appKey": "00823f50736454de37cfef8b260c9e35",
+        "appSecret": "aca767d257733a3d97fe125bb9150feb",
+        "soMd5": "28922fee11cea66d7e9f2b5c02151b44",
+        "apkMd5": "415705b07be237654f9a760306f01c9f",
+        "pkgMd5": "725e9c0fda0e0925e234d8256dc08b07",
+        "signMd5": "d97197f84e41b05941688809857e0685",
+        "host": ["./json/nannan07124.json"],
+        "newHost": "http://134.175.188.60:4491",
+        "bizHost": "http://134.175.188.60:2025",
+        "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsfgFYt5LTHeDslGbyQb836pa/f9FaJa20ZvU3rq2TaT4QxbhzMz0QlXhxyJA78VEooiFzNsOKJDFZAvAYGHid1BvTkqEmwaUD38WN/gOXWPevX20X13kbKlKctbTzqB6CsKLdxYyjB4awtF6o66cVFwLAjPmeePSxiSIoMKaO8jZakhHlPMhIgztAgd09eX+bSM6pve35k9CV5X2GSey7Dtth4DQz/NZVc8HGb79uhyrwH1h6IV3BKgOoqcpsHUcggoV1bJ3IIT0+WUMM8S9Yo2dh9T2EXc+gmIH0UAIxwKxmO1jTNzTDR7BvOCMnJQs5DIUx409BPdLdg4zg0SbmQIDAQAB",
+        "privateKey": "MIIEvwIBADANBgkqhkiG9w0BAQEFAASCBKkwggSlAgEAAoIBAQCN9LrnN2+FFW9oTw5ySIQxClbNZyPQyXyueQmsJw9PELWamIvyrVDhsi2862Da83nXRwjzcBsuT3fSq4BETKfRpsOrI3xprN6HyB+aALoYJbdMt5p3liUeyaw9WNxGZ2VhJ+st6ThGNikKRinFgPkOKaocZgefK7MuKI/EJKrj/FFB1WUE1I1/TT5bkIFMmjc8dszKyqxNdDaRgNTNP1Xou0s/tRCgKpmc503wf2h46F94YK6tpbHvYKouCCKps5ieUu+eWsXZmLRfiM0iZQcD0K5wcbrMvWcS/KmElkWPsCOwErpd/EDgeIbVKtsoHPewG8fOta75iCcb8/J56VbZAgMBAAECggEBAI2+8WIvWIvq+3OMfUBgaJ8PU92GP50blAQjmCTuW7r3VF8qM5P+u+ShpkoePnhi5iawJ5/tMTbs4xjZZxrL8EbH3lnk9TYQB6RNkECWuTujbYSNURBYPHihp/sZ39ntJK3+zjbpyedR7Wj05oDwZ8BcmiABQVsOp7xPhD623m0G3wSYtv1bIeCc+vP8pc1kauCPXl5ZyNCUN6XZKH1mvRkGd+VP9hCYr5LOsPVvn3JM8yF5HUJbxltzZVU/m9WcN9D3lcJ9pqpKBd99G1l5zsN+U23+4VvwX8Qhj4ZkNlMCaNndj+6PvhPGMp4+cCpt94I3xh/OqjdrUAd6jnZpioECgYEA709jQ+yFCobRPKzT/PT6KsqVIJJn0FTMXVc1VP5Sn3t5NTQ+iLzOxQRcO1aTNFVgNKhIgsVnVlGh+1Oa2Zor3vXr1eQBjHCZ2zOH+2QdZbRk4GXoOsZ0d203H189SBCTVj20Zd8mL5csBvihIsMjKZ6R62k/mEyOLD+IVuh+axMCgYEAl9sxrVbU1bvGYgHkGWV7BkqYsezOXR65F3eRq8jbNV0YdYN7rnFCStllIJsMCzJBSs2rBD3lcY6/Tk2ThlFIVHVEhgjjRAUIrLHQBJrFKCSusDMGX39Ekk5DZa+5JNak5J7Ikon6klYtDa1G8PFQTJDKTDfQLm/NgryVFS4Np+MCgYEAljLAfcg8NEAroSZkIvbq8OKXOItLRxGB9u+eVIsO9nP7vi3dNdsy96rl7IRI/ea77DDW2eTmF+JChUiS/xJpiJXXADcL1cZyeobcSScr4EKZsdGkMQeP38kXeMRA5TMqFk3CJNIq2GHMS0/Pas8JCb0xnow/UupxrUnu24UumysCgYBKjYuLDVk6gZC45zLEISVQBmmG2LrLztySH9q9msO8JDNw5hdfoi0osChM5LH6ATc68VQnpfeyU6GqYL2vsNIw3M3CfDSPXWVP25BD4nQu7CtzR+m2ErZomdHO54GfC14y+51/DAyfsX02/L4aZm7E2ETpPHGRisQ7jjgnCNAdfwKBgQDSVzfLvsDi2UqbTjyEIeVYPfgm3Owo0fh79rKvinAainQHabVkAezx+RwiJdWeor/08WiyDjFZC86hJOH8gSMLZ2yJw6EVgHqLTvJ+nkYbk0LzvS2gS2h9lDnqOkkKGZBc5l8k/ScCytcDz3WUFEC2TV2CXDj89H14699s1SjpSw=="
+      }
+    },
+    {
+      "key": "FourK",
+      "name": "[高清]望舒(1080P)",
+      "type": 3,
+      "api": "csp_App88",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AV3cDzESDsTIWJ1e0GZQUmOQKfNDMpFhWqSa4cvJKZlVZDKPOBzRbNq+YsDIeVJfxJIlcvy9/9MMJLQR9Yn4P+ABIUU4LXEL+WXhRFcPEDBpGlxkMDqSvKpFJvmPoKC/IA=="
+    },
+    {
+      "key": "魚-shangtou",
+      "name": "[高清]上頭(1080P)",
+      "type": 3,
+      "api": "csp_ShangTou",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AS6CG3e6+PZDJZA3K9cL6qsYWi0cvd2RNJE59TbwNwF89iOAP9GnrS3A9hNRtjegGX64hy4JbRXrJSmx2hnMhxlQEu1IvvMnlNR+wYD26b22"
+    },
+    {
+      "key": "魚-嗑剧",
+      "name": "[高清]嗑剧(1080P)",
+      "type": 3,
+      "api": "csp_NiuLai",
+      "searchable": 1,
+      "filterable": 1,
+      "changeable": 0,
+      "ext": "AZBoM77+RGJmbpxUEbgaZZyGV1wB+tNpE6BB5X235zokQKOVzoS2fwYe6Itt5kQh1cdQtU7GDcur9XBtEdU9IgGtU2IOUx3MMpFbegjzQVqn"
+    },
+    {
+      "key": "魚-凝光",
+      "name": "[點播]凝光(1080P)",
+      "type": 3,
+      "api": "csp_NiuLai",
+      "searchable": 1,
+      "filterable": 1,
+      "changeable": 0,
+      "ext": "ATAbXJB1jetzuf6LLL3U/6rkkLeXB/R13wZHyAZpDHFL8K1E1VSV3g2x+Soh1fqbQvkJF+7No+FcJtn8RcQOqgIwheOyXdRlJwXxMrO+wBv7qQlqmnbJiylTm1EEzBjzTg=="
+    },
+    {
+      "key"       : "py_绿色影视",
+      "name"      : "[點播]綠色影視(720P)",
+      "type"      : 3,
+      "api"       : "./py/绿色影视.py",
+      "searchable": 1,
+      "filterable": 0,
+      "changeable": 1
+    },
+    {
+      "key": "嗷-NewGrV2",
+      "name": "[APP]秋天(720P)",
+      "type": 3,
+      "api": "csp_NewGrV2Amns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "NewGrV2"
+    },
+    {
+      "key": "夜猫",
+      "name": "[點播]夜猫(720P)",
+      "type": 3,
+      "api": "csp_App88",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 0,
+      "ext": "AWS/L1k8iPiAzdRKKQb6us+q6QUJMN3e6g3yAUtrmO9OCmVNl1aJ32XDM/xwkS4dDoq+H7veui8C/5ngJ4v/uQMmJ4+VcZQ7a1DSgF4LkdN/"
+    },
+    {
+      "key": "拼图",
+      "name": "[點播]拼圖(720P)",
+      "type": 3,
+      "api": "csp_NiuLai",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "changeable": 0,
+      "ext": "AU5j98LuGTTk/miqU53XOVxR+mb0VqtIjtdq2ciqFlsI8wNVK74CL3RY5XttZtFjfG8BLN2mIQYw7Y53j0D0fZTSisVAFf0yEusNniGto062"
+    },
+    {
       "key": "YIys",
       "name": "[點播]雅思",
       "type": 3,
       "api": "csp_YIysAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1
@@ -1177,7 +1163,7 @@
       "name": "[點播]織錦(720P)",
       "type": 3,
       "api": "csp_AppV7Amns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -1192,13 +1178,24 @@
       "filterable": 1,
       "changeable": 0,
       "ext": "Af1RcEZ9vfQpZ5Ib5RWesjmyo2oaK9tP/4YYaPatEOn5T8+ue0nhZc2CbgOPi64vzvV7qLn5w47/MlcswCIdm7D0ye2x1TJuqbkTT0pvHvfwMtHcr/PkQ9l3cetXU2TU2g=="
-    },    
+    },
+    {
+      "key": "嗷-AppPtbXpguo",
+      "name": "[點播]雪梨(720P)",
+      "type": 3,
+      "api": "csp_AppPtbAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "Xpguo"
+    },
     {
       "key": "AppV7Xnm",
       "name": "[點播]銜夢❌",
       "type": 3,
       "api": "csp_AppV7Amns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -1209,18 +1206,18 @@
       "name": "[點播]銜石❌",
       "type": 3,
       "api": "csp_AppV7Amns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
       "ext": "AppV7Xsz"
-    },    
+    },
     {
       "key": "AppV7Xhr",
       "name": "[點播]星海(720P)",
       "type": 3,
       "api": "csp_AppV7Amns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
@@ -1281,12 +1278,12 @@
       "name": "[高清]琳瑯(1080P)",
       "type": 3,
       "api": "csp_AppV7Amns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
       "ext": "AppV7Llq"
-    },    
+    },
     {
       "key"       : "py_6v影视_2",
       "name"      : "[點播]6v影视_2",
@@ -1304,7 +1301,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_123TV",
       "name"      : "[點播]123TV(1080P)",
@@ -1322,7 +1319,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },     
+    },
     {
       "key"       : "py_456听书网",
       "name"      : "[音樂]456听书网",
@@ -1394,7 +1391,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_EcoHub 線路多廣告多",
       "name"      : "[廣告]EcoHub 線路多廣告多",
@@ -1547,7 +1544,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_低端影视",
       "name"      : "[高清]低端(1080P)",
@@ -1718,7 +1715,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_悦听吧",
       "name"      : "[音樂]悦听吧",
@@ -1887,7 +1884,7 @@
       "quickSearch": 1,
       "filterable" : 1,
       "ext"        : {"site": "https://cqzuoer.com"}
-    },    
+    },
     {
       "key": "bili",
       "name": "[官源]bilbil合集",
@@ -1997,7 +1994,7 @@
       "changeable": 0,
       "style": {"type": "rect", "ratio": 1.433},
       "ext": {"cookie": "http://127.0.0.1:9978/file/TVBox/bili_cookie.txt"}
-    },    
+    },
     {
       "key"       : "魚-Wwys",
       "name"      : "[點播]農民(720P)",
@@ -2040,7 +2037,7 @@
       "quickSearch": 1,
       "filterable": 1,
       "ext": "https://cz01.vip"
-    },    
+    },
     {
       "key"       : "魚-TvDy",
       "name"      : "[點播]天堂(720P)",
@@ -2076,7 +2073,7 @@
       "name": "[點播]歐樂(1080P+會卡)",
       "type": 3,
       "api": "csp_OlyyAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1
@@ -2086,12 +2083,12 @@
       "name": "[高清]荐片(1080P)",
       "type": 3,
       "api": "csp_JPianAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1,
       "ext": "JPian"
-    },    
+    },
     {
       "key"       : "py_4k影视",
       "name"      : "[高清]4k影视(1080P)",
@@ -2109,7 +2106,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_农民影视",
       "name"      : "[高清]農民(1080)",
@@ -2118,7 +2115,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_嘀嗒影视",
       "name"      : "[高清]嘀嗒影视(1080P)",
@@ -2127,7 +2124,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_电影侠",
       "name"      : "[高清]电影俠(1080P)",
@@ -2145,7 +2142,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_袋鼠影视",
       "name"      : "[高清]袋鼠影视(1080P)",
@@ -2163,7 +2160,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_飞快",
       "name"      : "[高清]飞快(1080P)",
@@ -2190,39 +2187,39 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
-{
-  "key": "懒懒视频APP",
-  "name": "[高清]懒懒(1080P)",
-  "type": 3,
-  "api": "./js/llsp.min.js",
-  "ext": {
-    "appId": "522",
-    "verCode": 58,
-    "verName": "2.4.21",
-    "pkg": "com.lanlanys.app",
-    "appKey": "dec99f2e3071ece8c7aa5b2fd5800a6f",
-    "appSecret": "d686e49b39c996326bfe7b5f28846bb8",
-    "soMd5": "99b9e59d555d4bdb5c7adf14c7f901e6",
-    "apkMd5": "78c25ff2caeb04f9199303e01d039eb6",
-    "pkgMd5": "4f7f5abdc826f5e62164fb0d0af1a9b1",
-    "signMd5": "9007968b9871d31ce96ed812d1128f0d",
-    "host": ["./json/llsp20250605.json"],
-    "newHost": "http://118.31.73.148:9981",
-    "bizHost": "http://llsp3.terribly.cn",
-    "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqAp1r0KfdEbfAATZXqWMQdEHCfeMdsI7gegO2CtQgzJ5UcXHtdnRUnWd8uKHd5p1jB8ndpTmZEv6BpODgYVLOqAjpO44Z1j6WJVXZ0h19zdjyzzOqhBkEmmKPcQiF+LYqjE/0t0xdNoxgxDBQXyK1PPfmQzfmhhlacQnStL181oCRimZhwEjjha4sqnjmMJTg6JBf6zj5o2btutVT8NUMMZRSmLXqMoDj6oTJapkStlRynihNKn9AiCyozUa6VOmrlZZEnL4yjIgBqYCIS7UAyWE38HeBj7OAEAn7IBrnn1Qrw9u0J2L3Fd40zdHcmBYZa6OF05GNpR1SVlmQtL/QwIDAQAB"
-  }
-},    
+    },
+    {
+      "key" : "懒懒视频APP",
+      "name": "[高清]懒懒(1080P)",
+      "type": 3,
+      "api" : "./js/llsp.min.js",
+      "ext" : {
+        "appId": "522",
+        "verCode": 58,
+        "verName": "2.4.21",
+        "pkg": "com.lanlanys.app",
+        "appKey": "dec99f2e3071ece8c7aa5b2fd5800a6f",
+        "appSecret": "d686e49b39c996326bfe7b5f28846bb8",
+        "soMd5": "99b9e59d555d4bdb5c7adf14c7f901e6",
+        "apkMd5": "78c25ff2caeb04f9199303e01d039eb6",
+        "pkgMd5": "4f7f5abdc826f5e62164fb0d0af1a9b1",
+        "signMd5": "9007968b9871d31ce96ed812d1128f0d",
+        "host": ["./json/llsp20250605.json"],
+        "newHost": "http://118.31.73.148:9981",
+        "bizHost": "http://llsp3.terribly.cn",
+        "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqAp1r0KfdEbfAATZXqWMQdEHCfeMdsI7gegO2CtQgzJ5UcXHtdnRUnWd8uKHd5p1jB8ndpTmZEv6BpODgYVLOqAjpO44Z1j6WJVXZ0h19zdjyzzOqhBkEmmKPcQiF+LYqjE/0t0xdNoxgxDBQXyK1PPfmQzfmhhlacQnStL181oCRimZhwEjjha4sqnjmMJTg6JBf6zj5o2btutVT8NUMMZRSmLXqMoDj6oTJapkStlRynihNKn9AiCyozUa6VOmrlZZEnL4yjIgBqYCIS7UAyWE38HeBj7OAEAn7IBrnn1Qrw9u0J2L3Fd40zdHcmBYZa6OF05GNpR1SVlmQtL/QwIDAQAB"
+      }
+    },
     {
       "key": "Aiyf",
       "name": "[APP]愛壹帆(720P)",
       "type": 3,
       "api": "csp_AiyfAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 1
-    },    
+    },
     {
       "key": "魚-三秋影视",
       "name": "[APP]三秋(720P)",
@@ -2232,21 +2229,21 @@
       "quickSearch": 1,
       "filterable": 0,
       "ext": "AWbn5kTXI16R4Cr+RX4aHt0T+030j7BuQXZ0VHk8l3hKv+5UxjC4Ssjj/nyFAW+NCs8Pu72w7WrsQ1hQduHbfNE="
-    },    
+    },
     {
       "key": "魚-孟葭",
       "name": "[APP]孟葭",
       "api": "csp_AppUn",
       "type": 3,
       "ext": "AUGjHXVq+vxRJ+qgE4Hsi3sV94g5u8cFfUgjY4diiOxY3cUhBhbqUlPOKbfo6yzjh2BrmyNZGnV3r5j/VfAvnDP1bmLlrwPQ1H2o6cF9VjrH"
-    },    
+    },
     {
-      "key": "剧圈99",
+      "key" : "剧圈99",
       "name": "[APP]劇圈",
       "type": 3,
-      "api": "csp_App99",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
-      "ext": {
+      "api" : "csp_App99",
+      "jar" : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "ext" : {
         "host": "http://124.221.3.182:19987/app/bn",
         "appkey": "d1f0c269eab74d93821fffc9befdbbba",
         "versionName": "1.2.0",
@@ -2257,12 +2254,12 @@
       }
     },
     {
-      "key": "半日99",
+      "key" : "半日99",
       "name": "[APP]半日",
       "type": 3,
-      "api": "csp_App99",
-      "jar": "./jar/xiaosa-0831.jar;md5;16f95e95a047cf1d6226864450c3d392",
-      "ext": {
+      "api" : "csp_App99",
+      "jar" : "./jar/xiaosa-0831.jar;md5;16f95e95a047cf1d6226864450c3d392",
+      "ext" : {
         "host": "http://103.217.190.91:19987/app/bn",
         "versionName": "3.5.8",
         "name": "半日闲",
@@ -2356,12 +2353,12 @@
       }
     },
     {
-      "key": "云朵影视",
+      "key" : "云朵影视",
       "name": "[APP]雲朵",
       "type": 3,
-      "api": "csp_App3Q",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
-      "ext": {
+      "api" : "csp_App3Q",
+      "jar" : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "ext" : {
         "host": "https://ds3xy2yunsa.xyz",
         "finger": "SF-F5F11CB15897115AE6BCFE063C288F730CA865588F572C780A3E8477D0DD3776",
         "updateId": "175070c3-075c-468b-950a-bf575769f4f1",
@@ -2393,35 +2390,45 @@
         "decrypt": "1"
       }
     },
-
-        {
-            "key": "DJHub",
-            "name": "[短劇]聚合✅",
-            "type": 3,
-            "api": "csp_DJHub",
-            "searchable": 1,
-            "quickSearch": 1,
-            "genre": "shortdrama",
-            "filterable": 1,
-            "changeable": 1
-        },    
-        {
-            "key": "嗷-Xydj",
-            "name": "[短劇]星星✅",
-            "type": 3,
-            "api": "csp_XydjAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1,
-            "genre": "shortdrama"
-        },    
     {
-      "key": "瀟-河马短剧",
-      "name": "[短劇]河馬✅",
+      "key": "嗷-NewGrV2",
+      "name": "[點播]冬天(720P)",
       "type": 3,
-      "api": "csp_ShortHema",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "api": "csp_NewGrV2Amns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "ext": "NewGrV2"
+    },
+    {
+      "key"        : "DJHub",
+      "name"       : "[短劇]聚合✅",
+      "type"       : 3,
+      "api"        : "csp_DJHub",
+      "searchable" : 1,
+      "quickSearch": 1,
+      "genre"      : "shortdrama",
+      "filterable" : 1,
+      "changeable" : 1
+    },
+    {
+      "key": "嗷-Xydj",
+      "name": "[短劇]星星✅",
+      "type": 3,
+      "api": "csp_XydjAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "genre": "shortdrama"
+    },
+    {
+      "key"  : "瀟-河马短剧",
+      "name" : "[短劇]河馬✅",
+      "type" : 3,
+      "api"  : "csp_ShortHema",
+      "jar"  : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
       "genre": "shortdrama"
     },
     {
@@ -2441,7 +2448,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"        : "魚-DJHub",
       "name"       : "[短劇]短剧聚合✅",
@@ -2453,24 +2460,24 @@
       "filterable" : 1,
       "changeable" : 1
     },
-        {
-            "key": "Wgdj",
-            "name": "[短劇]圍觀",
-            "type": 3,
-            "api": "csp_WgdjAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1,
-            "genre": "shortdrama"
-        },
     {
-      "key": "瀟-果果短剧",
-      "name": "[短劇]果果✅",
+      "key": "Wgdj",
+      "name": "[短劇]圍觀",
       "type": 3,
-      "api": "csp_XBPQ",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
-      "ext": {
+      "api": "csp_WgdjAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "genre": "shortdrama"
+    },
+    {
+      "key"  : "瀟-果果短剧",
+      "name" : "[短劇]果果✅",
+      "type" : 3,
+      "api"  : "csp_XBPQ",
+      "jar"  : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "ext"  : {
         "请求头"  : "User-Agent$MOBILE_UA",
         "编码"   : "UTF-8",
         "分类"   : "重生$1#穿越$2#爽剧$3#言情$4#都市$5#古装$6#悬疑$7#剧情$8",
@@ -2489,19 +2496,19 @@
       "filterable" : 1
     },
     {
-      "key": "瀟-星芽短剧",
-      "name": "[短劇]星芽✅",
-      "type": 3,
-      "api": "csp_ShortXingya",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "key"  : "瀟-星芽短剧",
+      "name" : "[短劇]星芽✅",
+      "type" : 3,
+      "api"  : "csp_ShortXingya",
+      "jar"  : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
       "genre": "shortdrama"
     },
     {
-      "key": "瀟-好看短剧",
-      "name": "[短劇]好看✅",
-      "type": 3,
-      "api": "csp_ShortHaokan",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "key"  : "瀟-好看短剧",
+      "name" : "[短劇]好看✅",
+      "type" : 3,
+      "api"  : "csp_ShortHaokan",
+      "jar"  : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
       "genre": "shortdrama"
     },
     {
@@ -2509,7 +2516,7 @@
       "name": "[短劇]好看",
       "type": 3,
       "api": "csp_HHkkAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0,
@@ -2520,18 +2527,18 @@
       "name": "[短劇]拜拜",
       "type": 3,
       "api": "csp_BddjAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0,
       "genre": "shortdrama"
     },
     {
-      "key": "瀟-七猫短剧",
-      "name": "[短劇]七猫",
-      "type": 3,
-      "api": "csp_ShortQimao",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "key"  : "瀟-七猫短剧",
+      "name" : "[短劇]七猫",
+      "type" : 3,
+      "api"  : "csp_ShortQimao",
+      "jar"  : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
       "genre": "shortdrama"
     },
     {
@@ -2539,7 +2546,7 @@
       "name": "[短劇]七猫",
       "type": 3,
       "api": "csp_QmdjAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0,
@@ -2553,13 +2560,13 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key": "嗷-Xydj",
       "name": "[短劇]星星短剧",
       "type": 3,
       "api": "csp_XydjAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0,
@@ -2609,77 +2616,77 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },  
-        {
-            "key": "DMxifan",
-            "name": "[動漫]新帆",
-            "type": 3,
-            "api": "csp_DMxifanAmns",
-            "jar":"./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1
-        },
-        {
-            "key": "DMbus",
-            "name": "[動漫]貝斯",
-            "type": 3,
-            "api": "csp_DMbusAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1
-        },        
-        {
-            "name": "[動漫]冬瓜",
-            "key": "DMxigua",
-            "type": 3,
-            "api": "csp_DMxiguaAmns",
-            "jar":"./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1
-        },
-        {
-            "key": "AppGhg_ghg",
-            "name": "[動漫]纸鸢",
-            "type": 3,
-            "api": "csp_AppGhg",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AYr9F7AdUNpxxaMgCJt9gAPT8QvrTqyZsZ/xpbyT3J0nHUzUdZ2B+yBSi22lsd4bvtxMgZD1L6+vSvAGsQknqmmjJrYKpVx/HEqmS1KsH554"
-        },    
-        {
-            "key": "嗷-DMlmm",
-            "name": "[動漫]快快",
-            "type": 3,
-            "api": "csp_DMlmmAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1
-        },
-        {
-            "key": "嗷-DMxigua",
-            "name": "[動漫]冬瓜",
-            "type": 3,
-            "api": "csp_DMxiguaAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1
-        },            
-        {
-            "key": "魚-dadun",
-            "name": "[動漫]打盹",
-            "type": 3,
-            "api": "csp_DaDun",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "AfCX4sFyDgfHnSLJWpjt1MhGM5IXEedNZfnttre6SML2iKsHtTs9bImgNSCyhOVdiFfFQEtkTtLKBE1jHKB54K5If+HC5ogqbIKmQp/pC3aY"
-        },      
+    },
+    {
+      "key": "DMxifan",
+      "name": "[動漫]新帆",
+      "type": 3,
+      "api": "csp_DMxifanAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "key": "DMbus",
+      "name": "[動漫]貝斯",
+      "type": 3,
+      "api": "csp_DMbusAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "name": "[動漫]冬瓜",
+      "key": "DMxigua",
+      "type": 3,
+      "api": "csp_DMxiguaAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "key": "魚-AppGhg_ghg",
+      "name": "[動漫]纸鸢",
+      "type": 3,
+      "api": "csp_AppGhg",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "ATBG41W1m2mRDLr9fzdIKfRVpmAYL+mbD/mGUj3XeoPVt89Wl5ElboadA0GsT43i+IvMc21xkgbwmIQN8itgqYIOrYvlfEfdmqTRM8X/qtsI"
+    },
+    {
+      "key": "嗷-DMlmm",
+      "name": "[動漫]快快",
+      "type": 3,
+      "api": "csp_DMlmmAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "key": "嗷-DMxigua",
+      "name": "[動漫]冬瓜",
+      "type": 3,
+      "api": "csp_DMxiguaAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "key": "魚-dadun",
+      "name": "[動漫]打盹",
+      "type": 3,
+      "api": "csp_DaDun",
+      "searchable": 1,
+      "quickSearch": 1,
+      "filterable": 1,
+      "ext": "AVXGF7sYabpzwMej4jC8b/yC2IK3u+wPzCK998gFsVYw5GbJrXIs/Yr5yvfeX3nslGiWF3/+30M8vCzUQ2pTwR3+5gEk1Vz+Q+aBu0u7wQmj"
+    },
     {
       "key"       : "py_樱之空动漫",
       "name"      : "[動漫]樱之空动漫",
@@ -2715,7 +2722,7 @@
       "searchable": 1,
       "filterable": 0,
       "changeable": 1
-    },    
+    },
     {
       "key"       : "py_动漫巴士",
       "name"      : "[動漫]動漫巴士",
@@ -2726,12 +2733,12 @@
       "changeable": 1
     },
     {
-      "key": "瀟-巴士动漫",
+      "key" : "瀟-巴士动漫",
       "name": "[動漫]動漫巴士",
       "type": 3,
-      "api": "csp_XBPQ",
-      "jar": "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
-      "ext": {
+      "api" : "csp_XBPQ",
+      "jar" : "./jar/xiaosa-1151029.jar;md5;b69e830cebc11a74b928007241531ff7",
+      "ext" : {
         "请求头": "User-Agent$MOBILE_UA#Accept$text/html#accept-language$zh-CN,zh;q=0.8",
         "分类url": "https://dmbus.cc/show-{cateId}--{by}-{class}--{year}-{catePg}.html",
         "分类": "国漫$1#日漫$2#欧美动漫$3#电影$4",
@@ -2774,7 +2781,7 @@
       "key": "DMox",
       "type": 3,
       "api": "csp_DMoxAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0
@@ -2784,7 +2791,7 @@
       "key": "DMqingk",
       "type": 3,
       "api": "csp_DMqingkAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0
@@ -2821,7 +2828,7 @@
       "name": "[動漫]番薯",
       "type": 3,
       "api": "csp_DMfansAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0
@@ -2839,7 +2846,7 @@
       "name": "[動漫]喵嗚",
       "type": 3,
       "api": "csp_AowuDmAmns",
-      "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
       "searchable": 1,
       "quickSearch": 1,
       "changeable": 0,
@@ -2857,34 +2864,34 @@
       "changeable": 1
     },
     {
-      "key": "csp_動漫巴士",
-      "name": "[動漫]動漫巴士",
-      "type": 3,
-      "api": "csp_XYQHiker",
-      "jar": "./jar/xyqxbpq.jar;md5;fd3cefc7302f3a39a442682f802b11e5",
-      "searchable": 1,
+      "key"        : "csp_動漫巴士",
+      "name"       : "[動漫]動漫巴士",
+      "type"       : 3,
+      "api"        : "csp_XYQHiker",
+      "jar"        : "./jar/xyqxbpq.jar;md5;fd3cefc7302f3a39a442682f802b11e5",
+      "searchable" : 1,
       "quickSearch": 1,
-      "filterable": 1,
-      "ext": "./json/動漫巴士.json"
+      "filterable" : 1,
+      "ext"        : "./json/動漫巴士.json"
     },
     {
-      "key": "巴士",
+      "key" : "巴士",
       "name": "[動漫]巴士",
       "type": 3,
-      "api": "csp_XYQHiker",
-      "jar": "./jar/xyqxbpq.jar;md5;fd3cefc7302f3a39a442682f802b11e5",
-      "ext": "./json/巴士.json"
+      "api" : "csp_XYQHiker",
+      "jar" : "./jar/xyqxbpq.jar;md5;fd3cefc7302f3a39a442682f802b11e5",
+      "ext" : "./json/巴士.json"
     },
     {
-      "key": "csp_天天動漫",
-      "name": "[動漫]天天",
-      "type": 3,
-      "api": "csp_XBPQ",
-      "jar": "./jar/xyqxbpq.jar;md5;fd3cefc7302f3a39a442682f802b11e5",
-      "searchable": 1,
+      "key"        : "csp_天天動漫",
+      "name"       : "[動漫]天天",
+      "type"       : 3,
+      "api"        : "csp_XBPQ",
+      "jar"        : "./jar/xyqxbpq.jar;md5;fd3cefc7302f3a39a442682f802b11e5",
+      "searchable" : 1,
       "quickSearch": 1,
-      "filterable": 1,
-      "ext": {
+      "filterable" : 1,
+      "ext"        : {
         "请求头": "User-Agent$MOBILE_UA",
         "编码": "UTF-8",
         "线路二次截取": "class=\"module-tab-items-box&&lass=\"swiper[替换:</div>>></a>]",
@@ -2915,15 +2922,15 @@
       "categories": ["国产", "日韩", "欧美", "港台", "电影", "里番"]
     },
     {
-      "key": "csp_AG動漫",
-      "name": "[動漫]AG動漫",
-      "type": 3,
-      "api": "csp_XBPQ",
-      "jar": "./jar/xyqxbpq.jar;md5;fd3cefc7302f3a39a442682f802b11e5",
-      "searchable": 1,
+      "key"        : "csp_AG動漫",
+      "name"       : "[動漫]AG動漫",
+      "type"       : 3,
+      "api"        : "csp_XBPQ",
+      "jar"        : "./jar/xyqxbpq.jar;md5;fd3cefc7302f3a39a442682f802b11e5",
+      "searchable" : 1,
       "quickSearch": 1,
-      "filterable": 1,
-      "ext": {
+      "filterable" : 1,
+      "ext"        : {
         "分类url": "https://agdm.tv/show/{cateId}/area/{area}/by/{by}/page/{catePg}/year/{year}.html",
         "分类": "日本$6#国产$7#欧美$8#海外$21#劇场版$9",
         "地区": "日本&大陆&美国"
@@ -2978,7 +2985,7 @@
       "quickSearch": 1,
       "changeable": 1,
       "filterable": 1,
-      "ext": "Add8krwC68v61DP+FKD6Jfku9NAYotb5APLK7YesWQ1matF4zi2Prh/3AY6D3ZeBGuxJg4SEuXY9n/vMa+B4fC0="
+      "ext": "AV/UygNtgwmTpZbIyKVEBdpJ4872Ccpxu/cZ2/maJ40kzFNmwRLYY1O27iGT9xQYtOU1sPTJCwvJ6l9TNbm/wPw="
     },
     {
       "key": "魚-FanShu",
@@ -2988,7 +2995,7 @@
       "searchable": 1,
       "quickSearch": 0,
       "filterable": 1,
-      "ext": "AfcrWiL6kOmzXnbqzxhVVO34r1aA/e0g4grwfsFA8V5EPAVy9WtRO4yVFf3aC5LmzKENIEFO9aA2BMklc+wOUy4="
+      "ext": "AWUs6bnw075XYHqnbbjApy8rhqGTdmiS/hsIMZ1B6dChtJmWedPYJlvSY6CkIYj79UbiO0OTA1bSYf0tTJjX1cg="
     },
     {
       "key": "魚-双星",
@@ -3026,36 +3033,36 @@
       "filterable": 1,
       "ext": "ARKK6LQnl4dB2QciLugEzZ8QD2WdbeK23tPAre1QOEbbL5BfB8cV39JNfSd2+Xhcqr/z+V5To0krLYHUX7NtRtwYBC44/9ayncZMomdbv4ZCBNOUsBEedUQx7SWf1J0pE0BsLG9QlR8tURwRwx/sqT0="
     },
-        {
-            "key": "嗷-TSaowu",
-            "name": "[聽書]嗷嗚",
-            "type": 3,
-            "api": "csp_TSaowuAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1
-        },
-        {
-            "key": "嗷-TSty",
-            "name": "[聽書]富强",
-            "type": 3,
-            "api": "csp_TStyAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1
-        },
-        {
-            "key": "嗷-TStzg",
-            "name": "[聽書]文明",
-            "type": 3,
-            "api": "csp_TStzgAmns",
-            "jar": "./jar/auwo-1151210.jar;md5;3e4d620625267af60d6c19f03c953a74",
-            "searchable": 1,
-            "quickSearch": 1,
-            "changeable": 1
-        },    
+    {
+      "key": "嗷-TSaowu",
+      "name": "[聽書]嗷嗚",
+      "type": 3,
+      "api": "csp_TSaowuAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "key": "嗷-TSty",
+      "name": "[聽書]富强",
+      "type": 3,
+      "api": "csp_TStyAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "key": "嗷-TStzg",
+      "name": "[聽書]文明",
+      "type": 3,
+      "api": "csp_TStzgAmns",
+      "jar": "./jar/auwo-1151214.jar;md5;0b3724abbc756b8911bf54d285818b65",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
     {
       "key": "堇夏听书",
       "name": "[聽書]堇夏",
@@ -3067,7 +3074,7 @@
       "changeable": 0,
       "ext": "https://m.ting15.com",
       "style": {"type": "list"}
-    },  
+    },
     {
       "key"       : "tufun采集",
       "name"      : "[採集]菠菜",
@@ -3084,7 +3091,7 @@
       "api"        : "http://www.mixuetv.top/api.php/provide/vod/at/xml",
       "categories" : [
         "国产剧",   "台灣剧",   "日本剧",   "美国剧",   "短剧",    "大陆综艺",  "日韩综艺",  "港台综艺",
-        "欧美综艺",  "国产",  "日韓",  "欧美",  "奈飞电视剧", "奈飞电影",  "動作片",   "韓國劇",
+        "欧美综艺",  "国产",    "日韓",    "欧美",    "奈飞电视剧", "奈飞电影",  "動作片",   "韓國劇",
         "海外劇",   "港劇",    "恐怖片",   "科幻片",   "劇情片",   "戰爭片",   "愛情片"
       ],
       "searchable" : 1,
@@ -3109,7 +3116,7 @@
       "categories": [
         "国产劇",  "短片",   "动画片",  "香港劇",  "韩国劇",  "欧美劇",  "动作片",  "喜劇片",  "爱情片",
         "科幻片",  "恐怖片",  "劇情片",  "战争片",  "NBA",  "惊悚片",  "家庭篇",  "古装片",  "历史片",
-        "悬疑片",  "犯罪片",  "纪录片",  "台湾劇",  "大陆综艺", "国产", "日韩", "西部片"
+        "悬疑片",  "犯罪片",  "纪录片",  "台湾劇",  "大陆综艺", "国产",   "日韩",   "西部片"
       ]
     },
     {
@@ -3131,7 +3138,7 @@
       "categories" : [
         "动作片",  "喜剧片",  "爱情片",  "科幻片",  "恐怖片",  "剧情片",  "战争片",  "国产剧",  "欧美剧",
         "韩国剧",  "日本剧",  "港台剧",  "台湾剧",  "泰国剧",  "纪录片",  "海外剧",  "大陆综艺", "日韩综艺",
-        "港台综艺", "欧美综艺", "国产", "日韩", "欧美", "动画片",  "港台", "女频恋爱", "反转爽剧",
+        "港台综艺", "欧美综艺", "国产",   "日韩",   "欧美",   "动画片",  "港台",   "女频恋爱", "反转爽剧",
         "古装仙侠", "年代穿越", "脑洞悬疑", "现代都市"
       ]
     },
@@ -3155,7 +3162,7 @@
       "categories" : [
         "内地劇",  "欧美劇",  "日劇",   "韩劇",   "台湾劇",  "香港劇",  "马泰劇",  "悬疑片",  "喜劇片",
         "动作片",  "爱情片",  "科幻片",  "恐怖片",  "劇情片",  "战争片",  "犯罪片",  "记录片",  "动画片",
-        "日本", "欧美", "中国", "大陆综艺", "日韩综艺", "港台综艺", "欧美综艺", "体育赛事"
+        "日本",   "欧美",   "中国",   "大陆综艺", "日韩综艺", "港台综艺", "欧美综艺", "体育赛事"
       ]
     },
     {
@@ -3169,7 +3176,7 @@
       "categories" : [
         "动作片",  "喜劇片",  "爱情片",  "科幻片",  "恐怖片",  "劇情片",  "战争片",  "悬疑片",  "犯罪片",
         "奇幻片",  "记录片",  "动画片",  "内地劇",  "香港劇",  "台湾劇",  "日劇",   "韩劇",   "欧美劇",
-        "马泰劇",  "大陆综艺", "港台综艺", "日韩综艺", "欧美综艺", "中国", "日本", "欧美"
+        "马泰劇",  "大陆综艺", "港台综艺", "日韩综艺", "欧美综艺", "中国",   "日本",   "欧美"
       ]
     },
     {
@@ -3180,9 +3187,9 @@
       "searchable" : 1,
       "quickSearch": 1,
       "categories" : [
-        "电影",   "连续劇",  "综艺",   "",   "动作片",  "电影",   "喜劇片",  "爱情片",  "科幻片",
+        "电影",   "连续劇",  "综艺",   "",     "动作片",  "电影",   "喜劇片",  "爱情片",  "科幻片",
         "恐怖片",  "劇情片",  "战争片",  "国产劇",  "香港劇",  "台湾劇",  "日本劇",  "韩国劇",  "欧美劇",
-        "海外劇",  "纪录片",  "电影", "邵氏大片"
+        "海外劇",  "纪录片",  "电影",   "邵氏大片"
       ]
     },
     {
@@ -3232,7 +3239,7 @@
       "categories": [
         "动作片",  "喜劇片",  "爱情片",  "科幻片",  "恐怖片",  "犯罪片",  "战争片",  "劇情片",  "动画电影",
         "国产劇",  "港台劇",  "日韩劇",  "欧美劇",  "海外劇",  "网红主播", "日韩综艺", "港台综艺", "欧美综艺",
-        "大陆综艺", "国产", "日韩", "欧美", "海外", "海外抖音", "影视解说", "直播"
+        "大陆综艺", "国产",   "日韩",   "欧美",   "海外",   "海外抖音", "影视解说", "直播"
       ]
     },
     {
@@ -3255,7 +3262,7 @@
       "categories" : [
         "动作片",  "喜劇片",  "爱情片",  "科幻片",  "恐怖片",  "犯罪片",  "战争片",  "劇情片",  "动画电影",
         "国产劇",  "港台劇",  "日韩劇",  "欧美劇",  "海外劇",  "网红主播", "日韩综艺", "港台综艺", "欧美综艺",
-        "大陆综艺", "国产", "日韩", "欧美", "海外", "海外抖音", "影视解说", "直播"
+        "大陆综艺", "国产",   "日韩",   "欧美",   "海外",   "海外抖音", "影视解说", "直播"
       ]
     },
     {
@@ -3270,8 +3277,8 @@
       "categories" : [
         "动作片",  "喜劇片",  "爱情片",  "科幻片",  "恐怖片",  "劇情片",  "战争片",  "悬疑片",  "犯罪片",
         "冒险片",  "动画片",  "惊悚片",  "奇幻片",  "国产劇",  "欧美劇",  "韩劇",   "日劇",   "港劇",
-        "台劇",   "泰劇",   "大陆综艺", "日韩综艺", "港台综艺", "欧美综艺", "国产", "日韩", "欧美",
-        "动画片",  "港台", "海外"
+        "台劇",   "泰劇",   "大陆综艺", "日韩综艺", "港台综艺", "欧美综艺", "国产",   "日韩",   "欧美",
+        "动画片",  "港台",   "海外"
       ]
     },
     {
@@ -3286,7 +3293,7 @@
         "动作片",  "动画片",  "喜劇片",  "爱情片",  "科幻片",  "恐怖片",  "劇情片",  "战争片",  "悬疑片",
         "犯罪片",  "奇幻片",  "邵氏电影", "纪录片",  "短劇",   "国产劇",  "香港劇",  "台湾劇",  "日本劇",
         "韩国劇",  "美国劇",  "泰劇",   "海外劇",  "大陆综艺", "港台综艺", "日韩综艺", "欧美综艺", "国产",
-        "日韩", "欧美", "影视解说"
+        "日韩",   "欧美",   "影视解说"
       ]
     },
     {
@@ -3298,8 +3305,8 @@
       "quickSearch": 1,
       "filterable" : 1,
       "categories" : [
-        "综艺",   "",   "动作片",  "喜剧片",  "爱情片",  "科幻片",  "恐怖片",  "剧情片",  "战争片",
-        "国产剧",  "港澳剧",  "日剧",   "欧美剧",  "电影", "台湾剧",  "韩剧",   "泰剧",   ",记录片",
+        "综艺",   "",     "动作片",  "喜剧片",  "爱情片",  "科幻片",  "恐怖片",  "剧情片",  "战争片",
+        "国产剧",  "港澳剧",  "日剧",   "欧美剧",  "电影",   "台湾剧",  "韩剧",   "泰剧",   ",记录片",
         "短剧",   "奇幻片",  "犯罪片"
       ]
     },
@@ -3339,8 +3346,8 @@
       "quickSearch": 1,
       "filterable": 1,
       "categories": [
-        "动作片",  "爱情片",  "科幻片",  "战争片",  "劇情片",  "恐怖片",  "喜劇片",  "大陆劇",  "港澳劇",
-        "台湾劇",  "欧美劇",  "电影", "韩劇",   "日劇",   "泰劇"
+        "动作片", "爱情片", "科幻片", "战争片", "劇情片", "恐怖片", "喜劇片", "大陆劇", "港澳劇", "台湾劇",
+        "欧美劇", "电影",  "韩劇",  "日劇",  "泰劇"
       ]
     },
     {
@@ -3356,26 +3363,26 @@
       "categories" : [
         "国产剧",  "香港剧",  "韩国剧",  "欧美剧",  "记录片",  "台湾剧",  "日本剧",  "海外剧",  "泰国剧",
         "动作片",  "喜剧片",  "爱情片",  "科幻片",  "恐怖片",  "剧情片",  "战争片",  "大陆综艺", "港台综艺",
-        "日韩综艺", "欧美综艺", "国产", "日韩", "欧美", "港台", "海外", "体育",   "足球",
+        "日韩综艺", "欧美综艺", "国产",   "日韩",   "欧美",   "港台",   "海外",   "体育",   "足球",
         "篮球",   "网球",   "斯诺克",  "预告片",  "短剧",   "动画电影"
       ]
-    },        
-        {
-            "key": "Jianpian",
-            "name": "[採集]荐片",
-            "type": 3,
-            "api": "csp_Jianpian",
-            "searchable": 1,
-            "filterable": 1
-        },
-        {
-            "key": "Xb6v",
-            "name": "[採集]6V",
-            "type": 3,
-            "api": "csp_Xb6v",
-            "searchable": 1,
-            "filterable": 1
-        },       
+    },
+    {
+      "key"       : "Jianpian",
+      "name"      : "[採集]荐片",
+      "type"      : 3,
+      "api"       : "csp_Jianpian",
+      "searchable": 1,
+      "filterable": 1
+    },
+    {
+      "key"       : "Xb6v",
+      "name"      : "[採集]6V",
+      "type"      : 3,
+      "api"       : "csp_Xb6v",
+      "searchable": 1,
+      "filterable": 1
+    },
     {
       "key"       : "push_agent",
       "name"      : "[系統]推送",
@@ -3416,19 +3423,18 @@
       "playerType": 2,
       "logo": "https://gitee.com/mytv-android/myTVlogo/raw/main/img/{name}.png"
     },
-        {
+    {
       "name": "9/7新增 - ACGF公益站",
       "type": 0,
-      "ua": "okhttp",
-      "url": "https://iptv.852851.xyz/sub/bwQfdMcUYrjq/playlist.m3u"
+      "ua"  : "okhttp",
+      "url" : "https://iptv.852851.xyz/sub/bwQfdMcUYrjq/playlist.m3u"
     },
-        {
+    {
       "name": "9/7新增 - 香蕉公益站",
       "type": 0,
-      "ua": "okhttp",
-      "url": "https://iptv.yang-1989.xyz/playlist.m3u"
-    },    
- 
+      "ua"  : "okhttp",
+      "url" : "https://iptv.yang-1989.xyz/playlist.m3u"
+    },
     {
       "name": "日本斯玛特",
       "url": "http://dbm.de5.net/smt.php",
@@ -3447,8 +3453,8 @@
     {
       "name": "tv123",
       "type": 0,
-      "ua": "okhttp",
-      "url": "http://tv123.vvvv.ee/tv.m3u"
+      "ua"  : "okhttp",
+      "url" : "http://tv123.vvvv.ee/tv.m3u"
     },
     {
       "name": "🐬各大源合集",
@@ -3479,8 +3485,8 @@
     {
       "name": "🐬咪咕直播",
       "type": 0,
-      "ua": "okhttp/5.3.2",
-      "url": "http://www.52top.com.cn:678/downloads/migu.txt"
+      "ua"  : "okhttp/5.3.2",
+      "url" : "http://www.52top.com.cn:678/downloads/migu.txt"
     },
     {
       "name": "🐬iptv直播",
@@ -3497,32 +3503,32 @@
     {
       "name": "🐬港奥台国际",
       "type": 0,
-      "ua": "okhttp",
-      "url": "http://tv123.vvvv.ee/tv.m3u"
+      "ua"  : "okhttp",
+      "url" : "http://tv123.vvvv.ee/tv.m3u"
     },
     {
       "name": "🐬中港台直播源",
       "type": 0,
-      "ua": "okhttp",
-      "url": "https://t.freetv.fun/m3u/playlist_all.txt"
+      "ua"  : "okhttp",
+      "url" : "https://t.freetv.fun/m3u/playlist_all.txt"
     },
     {
       "name": "🐬4GTV(梯子任何节点)1080p",
       "type": 0,
-      "ua": "okhttp",
-      "url": "https://ha.msbot.dpdns.org/4gtv_api.php"
+      "ua"  : "okhttp",
+      "url" : "https://ha.msbot.dpdns.org/4gtv_api.php"
     },
     {
       "name": "FreeTV.fun",
       "type": 0,
-      "ua": "okhttp",
-      "url": "https://t.freetv.fun/m3u/playlist.txt"
+      "ua"  : "okhttp",
+      "url" : "https://t.freetv.fun/m3u/playlist.txt"
     },
     {
       "name": "風雲源",
       "type": 0,
-      "ua": "okhttp",
-      "url": "http://iptv.4666888.xyz/FYTV.txt"
+      "ua"  : "okhttp",
+      "url" : "http://iptv.4666888.xyz/FYTV.txt"
     },
     {
       "name": "RobYang http://RobYang.dpdns.org",
@@ -3544,20 +3550,15 @@
       "logo": "https://epg.112114.xyz/logo/{name}.png",
       "pass": true
     },
+    {"name": "🔞秘密基地", "type": 0, "ua": "okhttp", "url": "./live/xxx视频资源.txt"},
     {
-      "name": "🔞秘密基地",
-      "type": 0,
-      "ua": "okhttp",
-      "url": "./live/xxx视频资源.txt"
-    },
-    {
-      "name": "🔞午夜剧场",
-      "type": 0,
+      "name"      : "🔞午夜剧场",
+      "type"      : 0,
       "playerType": 2,
-      "epg": "https://epg.112114.xyz/?ch={name}&date={date}",
-      "logo": "https://epg.112114.xyz/logo/{name}.png",
-      "url": "./live/午夜剧场.txt",
-      "header": {
+      "epg"       : "https://epg.112114.xyz/?ch={name}&date={date}",
+      "logo"      : "https://epg.112114.xyz/logo/{name}.png",
+      "url"       : "./live/午夜剧场.txt",
+      "header"    : {
         "X-Api-key": "8692bd33270440d4d2941b814b81a25a1eb84a7205532971714c4299c57449e0..0..1738210005..5cf2c4ad-043b-4234-83a2-e84ae917"
       }
     },
@@ -3569,7 +3570,7 @@
       "ua": "okhttp/4.12",
       "epg": "http://epg.112114.xyz/?ch={name}&date={date}&serverTimeZone=Asia/Taipei"
     }
-  ],  
+  ],
   "parses": [
     {"name": "聚合1", "type": 3, "url": "Demo"},
     {"name": "聚合0", "type": 3, "url": "Web"},
