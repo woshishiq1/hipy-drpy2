@@ -1,9 +1,29 @@
 {
-  "spider": "./jar/fish-1151213.jar;md5;886af355b675c7ee47db5336a90ad2f0",
+  "spider": "./jar/fish-1151215.jar;md5;322eb74e7c0bb9d768e690f13ece6af1",
   "logo": "https://p3-pc.douyinpic.com/img/aweme-avatar/tos-cn-i-0813_6e2553f5708c414386eeca88b5f2674a~c5_300x300.jpeg?from=2956013662",
-  "notice": "115.12.13 更新魚跟嗷嗚源",
+  "notice": "115.12.15 更新魚源",
   "danmaku": "http://127.0.0.1:5266/danmu/webhtv?name={name}&episode={episode}",
   "sites": [
+
+        {
+            "key": "huisong",
+            "name": "[藍光]灰松(4K)",
+            "type": 3,
+            "api": "csp_HuiSong",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        },
+        {
+            "key": "huahuo",
+            "name": "[藍光]花火(4K)",
+            "type": 3,
+            "api": "csp_HuaHuo",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        },
+
 
 
 
@@ -421,6 +441,15 @@
       "filterable": 1,
       "ext": "https://www.xb6v.com"
     },
+        {
+            "key": "liubai",
+            "name": "[APP]留白(1080P)",
+            "type": 3,
+            "api": "csp_LiuBai",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        },    
     {
       "key"       : "魚-Guazi",
       "name"      : "[APP]瓜子(1080P)",
@@ -3033,6 +3062,17 @@
       "filterable": 1,
       "ext": "ARKK6LQnl4dB2QciLugEzZ8QD2WdbeK23tPAre1QOEbbL5BfB8cV39JNfSd2+Xhcqr/z+V5To0krLYHUX7NtRtwYBC44/9ayncZMomdbv4ZCBNOUsBEedUQx7SWf1J0pE0BsLG9QlR8tURwRwx/sqT0="
     },
+        {
+            "key": "魚-TingYou",
+            "name": "[聽書]聽友",
+            "type": 3,
+            "api": "csp_TingYou",
+            "searchable": 1,
+            "indexs": 0,
+            "style": {
+                "type": "list"
+            }
+        },    
     {
       "key": "嗷-TSaowu",
       "name": "[聽書]嗷嗚",

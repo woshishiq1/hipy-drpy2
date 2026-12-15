@@ -1,8 +1,11 @@
 # coding=utf-8
 """
 番茄酱影视 fanqe.cc | TVBox Python 爬虫 
-关键机关(全部死磕源码+实测破解):
+关键机关:
   1. 苹果CMS V10(fq 模板), 无 PoW 无验证盾 — 明文请求直接通
+  0. 双域名轮换(官方收藏域名): 主域 https://fanqe.cc, 备域 https://qiezidan.top
+     — 主域请求失败/空响应时 _fetch 自动换备域重试(保路径), 命中后记忆可用域,
+       后续请求直走可用域不再浪费首跳; ext {"site":...} 仍可覆盖
   2. 播放四线路(顺序与站点 tab 完全一致): 番茄 / 番茄二 / 超清1 / 超清2
      ⚠️ V2 改版: 播放页 HTML 里 player_aaaa 的 url/from/kky 全被掏空,
         权威播放数据在 meta 接口: GET 播放页URL + '?meta=1' →
@@ -25,7 +28,7 @@
   6. 常规分类筛选自由组合: /vod/show/by/{排序}/id/{tid}/page/{页}/year/{年}.html,
      子分类直接换 id 段(如 /id/22.html = 日本剧); 页码取分页器最大 /page/N 链接
      (页面 "N页" 文本是虚标: 电视剧标 772 实为 695)
-  7. 副标题取详情页 "备注 :" 字段(与站点显示一致)
+  7. 简介添加指定前缀; 副标题取详情页 "备注 :" 字段(与站点显示一致)
 """
 import re
 import sys
@@ -77,6 +80,8 @@ except ImportError:
 
 
 HOST = "https://fanqe.cc"
+# 官方收藏域名(站点公告"请收藏本站域名: fanqe.cc / qiezidan.top") — 主域失败自动轮换
+_HOSTS = ("https://fanqe.cc", "https://qiezidan.top")
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 DEFAULT_PIC = HOST + "/static/ds3/img/cover-empty.webp"
@@ -283,6 +288,7 @@ class Spider(Spider):
             self.extend = {}
 
         self.site_url = (self.extend.get("site") or HOST).rstrip("/")
+        self._preferred = ""   # 主域故障后由 _fetch 探测并记忆可用域
         self.headers = {
             "User-Agent": UA,
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -294,22 +300,49 @@ class Spider(Spider):
         self.log("init: site=%s" % self.site_url)
 
     def _fetch(self, url, timeout=60, headers=None):
-        try:
+        def _get(u):
             h = dict(self.headers)
             if headers:
                 h.update(headers)
-            rsp = self.fetch(url, headers=h, timeout=timeout)
-            text = ""
+            rsp = self.fetch(u, headers=h, timeout=timeout)
             if hasattr(rsp, "text"):
-                text = rsp.text or ""
-            elif hasattr(rsp, "content"):
-                text = rsp.content.decode("utf-8", "ignore")
-            else:
-                text = str(rsp)
-            return text
+                return rsp.text or ""
+            if hasattr(rsp, "content"):
+                return rsp.content.decode("utf-8", "ignore")
+            return str(rsp)
+
+        # 已探测到的可用域优先(主域故障后不再浪费首跳)
+        pref = getattr(self, "_preferred", "")
+        if pref:
+            m0 = re.match(r"(https?://)([^/]+)(/.*)$", url, re.I | re.S)
+            if m0 and (m0.group(1) + m0.group(2)) != pref:
+                url = pref + m0.group(3)
+
+        text = ""
+        try:
+            text = _get(url)
         except Exception as e:
             self.log("fetch FAIL %s -> %s" % (url, e))
-            return ""
+        if text:
+            return text
+
+        # 主域失败/空响应 → 官方收藏备用域名轮换(fanqe.cc / qiezidan.top), 保路径重试
+        m = re.match(r"(https?://)([^/]+)(/.*)$", url, re.I | re.S)
+        if not m:
+            return text
+        cur = m.group(1) + m.group(2)
+        for host in _HOSTS:
+            if host == cur:
+                continue
+            try:
+                t2 = _get(host + m.group(3))
+                if t2:
+                    self.log("  备用域名生效: %s" % host)
+                    self._preferred = host
+                    return t2
+            except Exception:
+                pass
+        return text
 
     def _fix_url(self, url):
         if not url:
@@ -530,6 +563,10 @@ class Spider(Spider):
 
         videos = self._extract_videos(html)
         pagecount = self._page_count(html)
+        # 越界空页加固: 末页之后的空页 HTML 里分页器仍带"下一页"链接(虚标+1)
+        # → 请求为空时把 pagecount 收回到 page-1, 防止页码导航被虚标抬高
+        if not videos and page > 1:
+            pagecount = page - 1
         self.log("  最终: %d 条, 总页数: %d" % (len(videos), pagecount))
 
         return {
