@@ -1,46 +1,34 @@
 # coding=utf-8
-# !/usr/bin/python
-# -*- coding: utf-8 -*-
 """
-TVBox 影视爬虫 —— 低端影视 (https://www.ddys24.com/)
-======================================================
-网站真实结构编写（全部 url / class / 字段均来自真实网页源码，
-仅参考 TVBox 通用接口规范）。
-
-【真实结构】
-  分类:   /ddvodshow/{tid}-----------.html
-  分页:   /ddvodshow/{tid}--------{page}---.html
-  详情:   /ddvoddetail/{id}.html
-  播放页: /ddvodplay/{id}-{线路}-{集数}.html
-  搜索:   /ddvodsearch/{关键词}-------------.html
-  卡片锚点: <a class="...stui-vodlist_ddy1102-cthumb ..." href="/ddvoddetail/{id}.html"
-              title="名称" data-original="图片">
-  播放地址: 播放页内  var player_aaaa={...,"url":"xxx.m3u8","encrypt":0,...}
-            encrypt=0 表示直链未加密，直接取 url 即可。
+低端影视 ddys24.com | TVBox Python 爬虫 
+关键:
+  - MacCMS 自定义前缀路由 ddvodshow/ddvoddetail/ddvodplay/ddvodsearch
+  - 12段筛选: [0]tid [1]地区 [2]排序 [3]剧情class [4]语言 [5-6]字母 [8]页码 [11]年份
+  - 数量实时: 列表尾页链接 N + 尾页零头 (36条/页) -> 零快照
+  - 播放: var player_aaaa = JSON (encrypt=0) -> url 即 m3u8 直链 (parse=0)
+  - 线路按 DOM 顺序 (h3.title 线路名 + ul.cplaylist 剧集)
+  - 副标题=卡片角标 pic-text (HD中字/更新至第X集/已完结); API(ac=detail)已关闭
+  - 简介添加指定前缀; 零依赖兜底 (urllib)
 """
-
-import sys
 import re
-import json
-import base64
+import sys
 import time
+import json
 import urllib.parse
-from urllib.parse import urljoin, quote, unquote
 
-# 双保险引入 Spider 基类：
-#   1) 优先使用影视仓/FongMi 注入的 base.spider.Spider（提供 self.fetch / self.log）
-#   2) 导入失败时，用自带兜底基类（内部用 requests 实现 fetch），
-#      避免因基类 import 失败导致整个爬虫不可用（分类显示不出来的重要原因）。
+sys.path.append('..')
+
 try:
     from base.spider import Spider
-except Exception:
+except ImportError:
     import requests as _rq
     try:
-        _rq.packages.urllib3.disable_warnings()
+        import urllib3
+        urllib3.disable_warnings()
     except Exception:
         pass
 
-    class _BaseSpider(object):
+    class _BaseSpider:
         def __init__(self):
             self._session = None
 
@@ -63,605 +51,624 @@ except Exception:
 
         def log(self, *a, **kw):
             try:
-                print("[ddys24]", *a)
+                print("[ddys]", *a)
             except Exception:
                 pass
 
     Spider = _BaseSpider
 
 
-# ============================== 常量配置 ==============================
-
 HOST = "https://www.ddys24.com"
-
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 
-HEADERS = {
-    "User-Agent": UA,
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "zh-CN,zh;q=0.9",
-}
-
-# 顶部一级分类（真实取自导航：/ddvodtype/*.html）
-CLASSES = [
-    {"type_id": "1", "type_name": "电影"},
-    {"type_id": "2", "type_name": "电视剧"},
-    {"type_id": "3", "type_name": "综艺"},
-    {"type_id": "4", "type_name": "动漫"},
-    {"type_id": "42", "type_name": "豆瓣Top250"},
-]
-
-# 二级分类（真实取自首页板块链接 /ddvodshow/{tid}-----------.html）
-SUB_CLASSES = {
-    "1": [
-        {"type_id": "6", "type_name": "动作片"},
-        {"type_id": "7", "type_name": "喜剧片"},
-        {"type_id": "8", "type_name": "爱情片"},
-        {"type_id": "9", "type_name": "科幻片"},
-        {"type_id": "10", "type_name": "恐怖片"},
-        {"type_id": "11", "type_name": "剧情片"},
-        {"type_id": "12", "type_name": "战争片"},
-        {"type_id": "20", "type_name": "纪录片"},
-        {"type_id": "29", "type_name": "犯罪片"},
-        {"type_id": "39", "type_name": "动漫片"},
-    ],
-    "2": [
-        {"type_id": "13", "type_name": "国产剧"},
-        {"type_id": "43", "type_name": "抖音短剧"},
-        {"type_id": "16", "type_name": "美剧"},
-        {"type_id": "14", "type_name": "港剧"},
-        {"type_id": "15", "type_name": "韩剧"},
-        {"type_id": "21", "type_name": "泰剧"},
-        {"type_id": "35", "type_name": "海外剧"},
-        {"type_id": "40", "type_name": "日剧"},
-        {"type_id": "41", "type_name": "台剧"},
-    ],
-    "3": [
-        {"type_id": "22", "type_name": "内地综艺"},
-        {"type_id": "23", "type_name": "港台综艺"},
-        {"type_id": "24", "type_name": "日韩综艺"},
-        {"type_id": "25", "type_name": "欧美综艺"},
-    ],
-    "4": [
-        {"type_id": "26", "type_name": "国漫"},
-        {"type_id": "27", "type_name": "日韩动漫"},
-        {"type_id": "28", "type_name": "欧美动漫"},
-        {"type_id": "34", "type_name": "海外动漫"},
-    ],
-}
-
-# 筛选维度（真实取自分类页：按剧情/地区/语言/年份/字母/排序）
-FILTER_OPTIONS = {
-    "剧情": ["喜剧", "爱情", "恐怖", "动作", "科幻", "剧情", "战争", "警匪",
-           "犯罪", "动画", "奇幻", "武侠", "冒险", "枪战", "悬疑",
-           "惊悚", "经典", "青春", "文艺", "微电影", "古装", "历史", "运动",
-           "农村", "儿童", "网络电影", "其它"],
-    "地区": ["大陆", "香港", "台湾", "美国", "法国", "英国", "日本", "韩国",
-           "德国", "泰国", "印度", "意大利", "西班牙", "加拿大", "其他", "其它"],
-    "语言": ["国语", "英语", "粤语", "闽南语", "韩语", "日语", "法语", "德语",
-           "其它"],
-    "年份": ["2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017",
-           "2016", "2015", "2014", "2013", "2012", "2011", "2010"],
-    "字母": list("ABCDEFGHIJKLMNOPQRSTUVWXYZ"),
-    "排序": ["按最新", "按人气", "按评分"],
-}
-
 INTRO_PREFIX = "🍊小橙子为您介绍剧情👉请不要相信视频中的广告，以免上当受骗！"
 
+DEFAULT_PIC = HOST + "/template/mb13/statics/img/loading.png"
 
-def _clean(t):
-    """去除 html 标签与多余空白，解码实体"""
-    if not t:
-        return ""
-    t = re.sub(r'<[^>]+>', '', t)
-    t = t.replace('&nbsp;', ' ').replace('&amp;', '&').replace('&quot;', '"') \
-         .replace('&#39;', "'").replace('&lt;', '<').replace('&gt;', '>')
-    return re.sub(r'\s+', ' ', t).strip()
+# 一级分类 (网站导航 + 抖音短剧按实测要求提到一级分类)
+# 注意: tid=2 是"电视剧大类"(混入短剧), tid=13 才是纯电视剧; 用 13 保证短剧不混入电视剧
+CLASSES = [
+    {"type_id": "1",  "type_name": "电影"},
+    {"type_id": "13", "type_name": "电视剧"},
+    {"type_id": "43", "type_name": "抖音短剧"},
+    {"type_id": "3",  "type_name": "综艺"},
+    {"type_id": "4",  "type_name": "动漫"},
+    {"type_id": "42", "type_name": "豆瓣电影Top250"},
+]
+
+# 筛选选项 (逐字抄各分类面板; 段位见 _build_show_url)
+_SORTS = [{"n": "按时间", "v": "time"}, {"n": "按人气", "v": "hits"},
+          {"n": "按评分", "v": "score"}]
+_LETTERS = [{"n": "全部", "v": ""}] + \
+           [{"n": c, "v": c} for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"] + \
+           [{"n": "0-9", "v": "0"}]
+
+
+def _opts(names):
+    """把名称列表转成筛选项 ("全部" -> 空值)。"""
+    return [{"n": x, "v": "" if x == "全部" else x} for x in names]
+
+
+# 各分类真实筛选面板 (逐字抄站点 ddvodshow 各 tid 页; 2026-xx 实测)
+# 注意: 每个分类的剧情/地区/年份/语言都不同, 严禁共用电影面板。
+_PANELS = {
+    # 电影 tid=1
+    "1": {
+        # 注意: 网站电影剧情面板"枪战"后有一个重复的"恐怖"(28项含2个恐怖), 逐字保留以完全一致
+        "class": ["全部", "喜剧", "爱情", "恐怖", "动作", "科幻", "剧情", "战争", "警匪",
+                  "犯罪", "动画", "奇幻", "武侠", "冒险", "枪战", "恐怖", "悬疑", "惊悚",
+                  "经典", "青春", "文艺", "微电影", "古装", "历史", "运动", "农村", "儿童",
+                  "网络电影"],
+        "area": ["全部", "大陆", "香港", "台湾", "美国", "法国", "英国", "日本", "韩国",
+                 "德国", "泰国", "印度", "意大利", "西班牙", "加拿大", "其他"],
+        "year": ["全部", "2023", "2022", "2020", "2019", "2018", "2017", "2016", "2015"],
+        "lang": ["全部", "国语", "英语", "粤语", "闽南语", "韩语", "日语", "法语", "德语",
+                 "其它"],
+    },
+    # 电视剧 tid=13 (纯电视剧; tid=2 为混入短剧的大类, 已弃用)
+    "13": {
+        "class": ["全部", "古装", "战争", "青春偶像", "喜剧", "家庭", "犯罪", "动作", "奇幻",
+                  "剧情", "历史", "经典", "乡村", "情景", "商战", "网剧", "其他"],
+        "area": ["全部", "内地", "韩国", "香港", "台湾", "日本", "美国", "泰国", "英国",
+                 "新加坡", "其他"],
+        "year": ["全部", "2022", "2021", "2020", "2019", "2018", "2017", "2016", "2015",
+                 "2014"],
+        "lang": ["全部", "国语", "英语", "粤语", "闽南语", "韩语", "日语", "其它"],
+    },
+    # 综艺 tid=3
+    "3": {
+        "class": ["全部", "选秀", "情感", "访谈", "播报", "旅游", "音乐", "美食", "纪实",
+                  "曲艺", "生活", "游戏互动", "财经", "求职"],
+        "area": ["全部", "内地", "港台", "日韩", "欧美"],
+        "year": ["全部", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016",
+                 "2015", "2014", "2013", "2012", "2011", "2010"],
+        "lang": ["全部", "国语", "英语", "粤语", "闽南语", "韩语", "日语", "其它"],
+    },
+    # 动漫 tid=4
+    "4": {
+        "class": ["全部", "情感", "科幻", "热血", "推理", "搞笑", "冒险", "萝莉", "校园",
+                  "动作", "机战", "运动", "战争", "少年", "少女", "社会", "原创", "亲子",
+                  "益智", "励志", "其他"],
+        "area": ["全部", "国产", "日本", "欧美", "其他"],
+        "year": ["全部", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016",
+                 "2015", "2014", "2013", "2012", "2011", "2010"],
+        "lang": ["全部", "国语", "英语", "粤语", "闽南语", "韩语", "日语", "其它"],
+    },
+    # 豆瓣电影Top250 tid=42
+    "42": {
+        "class": ["全部"],
+        "area": ["全部", "大陆", "香港", "台湾", "美国", "法国", "英国", "日本", "韩国",
+                 "德国", "泰国", "印度", "意大利", "西班牙", "加拿大", "其他"],
+        "year": ["全部", "2023", "2022", "2020", "2019", "2018", "2017", "2016", "2015"],
+        "lang": ["全部", "国语", "英语", "粤语", "闽南语", "韩语", "日语", "法语", "德语",
+                 "其它"],
+    },
+}
+# 抖音短剧 tid=43 面板与电视剧完全一致 (实测相同)
+_PANELS["43"] = _PANELS["13"]
+
+# 「按类型」行: 网站每个一级分类页首行, 每个选项即独立 tid (点击跳转该 tid 的 show 页)
+# 逐字抄自各分类页按类型行; value = 对应子 tid (空串=全部/保持当前分类)
+# 电视剧的按类型行取自 tid=2 大类页(含抖音短剧/电视剧/美剧...), 当前一级用 tid13 纯剧
+_TYPES = {
+    "1": [{"n": "全部", "v": ""}, {"n": "动作电影", "v": "6"}, {"n": "喜剧电影", "v": "7"},
+          {"n": "爱情片", "v": "8"}, {"n": "科幻电影", "v": "9"}, {"n": "恐怖电影", "v": "10"},
+          {"n": "剧情片", "v": "11"}, {"n": "战争片", "v": "12"}, {"n": "记录片", "v": "20"},
+          {"n": "犯罪片", "v": "29"}, {"n": "动漫片", "v": "39"}],
+    "13": [{"n": "全部", "v": ""}, {"n": "抖音短剧", "v": "43"}, {"n": "电视剧", "v": "13"},
+           {"n": "美剧", "v": "16"}, {"n": "港剧", "v": "14"}, {"n": "韩剧", "v": "15"},
+           {"n": "泰剧", "v": "21"}, {"n": "海外剧", "v": "35"}, {"n": "日剧", "v": "40"},
+           {"n": "台剧", "v": "41"}],
+    "3": [{"n": "全部", "v": ""}, {"n": "内地综艺", "v": "22"}, {"n": "港台综艺", "v": "23"},
+          {"n": "日韩综艺", "v": "24"}, {"n": "欧美综艺", "v": "25"}],
+    "4": [{"n": "全部", "v": ""}, {"n": "国漫", "v": "26"}, {"n": "日韩樱花动漫", "v": "27"},
+          {"n": "欧美动漫", "v": "28"}, {"n": "海外动漫", "v": "34"}],
+}
+# 短剧 tid43 / Top250 tid42 页面本身无「按类型」行 -> 不给类型筛选
+# (tid43 是 tid2 剧类下的子类页, 与 tid13 一样, 实测无按类型行)
+
+FILTERS = {}
+for _c in CLASSES:
+    _tid = _c["type_id"]
+    _p = _PANELS[_tid]
+    _rows = []
+    if _tid in _TYPES:
+        _rows.append({"key": "type", "name": "类型", "value": _TYPES[_tid]})
+    _rows += [
+        {"key": "class", "name": "剧情", "value": _opts(_p["class"])},
+        {"key": "area", "name": "地区", "value": _opts(_p["area"])},
+        {"key": "year", "name": "年份", "value": _opts(_p["year"])},
+        {"key": "lang", "name": "语言", "value": _opts(_p["lang"])},
+        {"key": "letter", "name": "字母", "value": _LETTERS},
+        {"key": "sort", "name": "排序", "value": _SORTS},
+    ]
+    FILTERS[_tid] = _rows
+
+# ===================== 正则 =====================
+# 卡片整块: <a class="...cthumb..." href="/ddvoddetail/N.html" title="X" data-original="IMG">
+#       ... pic-text角标 -> vod_remarks(副标题) ... <p class="text">演员</p>
+_RE_CARD = re.compile(
+    r'<a[^>]*class="[^"]*cthumb[^"]*"[^>]*href="(/ddvoddetail/\d+\.html)"'
+    r'[^>]*?(?:title="([^"]*)")?[^>]*?data-original="([^"]*)"[^>]*>'
+    r'([\s\S]{0,600}?)</a>', re.S | re.I)
+_RE_CARD_HREF = re.compile(r'href="(/ddvoddetail/\d+\.html)"', re.I)
+_RE_CARD_TITLE = re.compile(r'title="([^"]*)"', re.I)
+_RE_CARD_PIC = re.compile(r'data-original="([^"]*)"', re.I)
+_RE_CARD_NOTE = re.compile(r'pic-text[^>]*>([\s\S]*?)</span>', re.I)
+
+# 页内尾页链接: /ddvodshow/{tid}--------{N}---.html
+_RE_LASTPAGE = re.compile(r'/ddvodshow/\d+--------(\d+)---\.html', re.I)
+
+# 详情
+_RE_H1 = re.compile(r'<h1[^>]*class="title"[^>]*>([\s\S]*?)</h1>', re.I)
+_RE_DATA_ROW = re.compile(r'<p class="data[^"]*">([\s\S]*?)</p>', re.I)
+_RE_PLAYER_AA = re.compile(r'var\s+player_aaaa\s*=\s*(\{.*?\})\s*</script>', re.S | re.I)
+# 二级 master m3u8: 含 #EXT-X-STREAM-INF, 下一非注释行是子列表(常为相对路径)
+_RE_MASTER_STREAM = re.compile(r'#EXT-X-STREAM-INF[^\n]*\n\s*([^\n#]+?)\s*(?:\r?\n|$)', re.I)
+_RE_COVER = re.compile(
+    r'<a[^>]*class="[^"]*cthumb[^"]*"[^>]*data-original="([^"]*)"', re.I)
+_RE_DETAIL_INTRO = re.compile(
+    r'<span class="detail-sketch">[\s\S]*?</span>\s*'
+    r'<span class="detail-content"[^>]*>([\s\S]*?)</span>', re.I)
+_RE_DETAIL_P = re.compile(
+    r'<p><b[^>]*>\s*简介：\s*</b>([\s\S]*?)</p>', re.I)
+# 线路块: h3.title + ul.cplaylist
+_RE_PLAY_BLOCK = re.compile(
+    r'<h3 class="title">\s*([\s\S]*?)\s*</h3>[\s\S]{0,600}?'
+    r'<ul class="stui-content_ddy1102-cplaylist[^"]*">([\s\S]*?)</ul>', re.I)
+_RE_EPISODE = re.compile(
+    r'href="(/ddvodplay/[^"]+)"[^>]*>([^<]+)</a>', re.I)
+# data 行内: 类型/地区/年份/语言/主演/导演/更新
+_RE_LABEL = re.compile(
+    r'<span[^>]*>\s*(类型|地区|年份|语言|主演|导演|更新)：\s*</span>([\s\S]*?)(?=<span|$)', re.I)
+
+_LIMIT = 36
 
 
 class Spider(Spider):
 
-    # ---------------------------------------------------------- 基础
     def getName(self):
         return "低端影视"
 
     def init(self, extend=""):
-        # 读取配置（影视仓里可在接口末尾追加 {"site":"..."} 覆盖域名）
         try:
             self.extend = json.loads(extend) if extend else {}
         except Exception:
             self.extend = {}
-
         self.site_url = (self.extend.get("site") or HOST).rstrip("/")
         self.headers = {
             "User-Agent": UA,
-            "Accept": ("text/html,application/xhtml+xml,application/xml;q=0.9,"
-                       "image/avif,image/webp,*/*;q=0.8"),
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
             "Referer": self.site_url + "/",
         }
+        self.default_pic = DEFAULT_PIC
+        self._play_cache = {}
         self.log("init: site=%s" % self.site_url)
 
-    def log(self, msg):
-        try:
-            print("[ddys24] %s" % msg)
-        except Exception:
+    def _fetch(self, url, timeout=20, headers=None):
+        # 零依赖兜底: 无 requests 时用标准库 urllib
+        if "base.spider" not in sys.modules and not hasattr(self, "_urllib_ready"):
             pass
-
-    def isVideoFormat(self, url):
-        return True
-
-    def manualVideoCheck(self):
-        return False
-
-    def homeVideoContent(self):
-        """首页推荐列表（最近更新板块），独立于 homeContent，避免互相拖垮"""
-        result = {"list": []}
         try:
-            html = self._get(self.site_url + "/")
-            result["list"] = self._extract_videos(html)
-        except Exception as e:
-            print("homeVideoContent error:", e)
-        return result
-
-    def localProxy(self, param):
-        return None
-
-    def destroy(self):
-        pass
-
-    # ---------------------------------------------------------- 通用请求
-    def _get(self, url, referer=None, timeout=15):
-        """
-        统一请求：优先使用 TVBox 注入的 self.fetch（影视仓/FongMi 标准做法）；
-        若环境无 fetch（本地调试），回退到 urllib。
-        """
-        h = dict(getattr(self, "headers", {}))
-        if referer:
-            h["Referer"] = referer
-        for _ in range(3):
+            h = dict(self.headers)
+            if headers:
+                h.update(headers)
             try:
                 rsp = self.fetch(url, headers=h, timeout=timeout)
-                if hasattr(rsp, "text"):
-                    return rsp.text or ""
-                if hasattr(rsp, "content"):
-                    return (rsp.content or b"").decode("utf-8", "ignore")
-                return str(rsp)
-            except Exception as e:
-                self.log("fetch FAIL %s -> %s" % (url, e))
-                time.sleep(0.4)
-        return ""
+                text = (rsp.text or "") if hasattr(rsp, "text") else (
+                    rsp.content.decode("utf-8", "ignore") if hasattr(rsp, "content") else str(rsp))
+                return text
+            except TypeError:
+                rsp = self.fetch(url, headers=h, timeout=timeout)
+                return rsp.text if hasattr(rsp, "text") else str(rsp)
+        except Exception as e:
+            self.log("fetch FAIL %s -> %s" % (url, e))
+            # urllib 兜底
+            try:
+                import urllib.request, ssl, gzip
+                req = urllib.request.Request(url, headers=h)
+                r = urllib.request.urlopen(req, timeout=timeout,
+                                           context=ssl._create_unverified_context())
+                data = r.read()
+                enc = dict(r.headers.items()).get("Content-Encoding", "")
+                if enc == "gzip":
+                    try:
+                        data = gzip.decompress(data)
+                    except Exception:
+                        pass
+                return data.decode("utf-8", "ignore")
+            except Exception as e2:
+                self.log("urllib FAIL -> %s" % e2)
+                return ""
 
-    # ---------------------------------------------------------- 解析卡片
+    def _fix_url(self, url):
+        if not url:
+            return self.default_pic
+        url = url.strip().replace("\\/", "/")
+        if url.startswith("//"):
+            return "https:" + url
+        if url.startswith("http"):
+            return url
+        if url.startswith("/"):
+            return self.site_url + url
+        return urllib.parse.urljoin(self.site_url + "/", url)
+
+    def _clean(self, s):
+        if not s:
+            return ""
+        s = re.sub(r"<br\s*/?>", "\n", s, flags=re.I)
+        s = re.sub(r"<[^>]+>", "", s)
+        s = (s.replace("&nbsp;", " ").replace("\xa0", " ")
+              .replace("&amp;", "&").replace("&quot;", '"')
+              .replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">"))
+        s = re.sub(r"[ \t\r\f\v]+", " ", s)
+        s = re.sub(r"\n{2,}", "\n", s)
+        return s.strip()
+
+    def _build_show_url(self, tid, pg, ext):
+        # 12段: 0=tid 1=地区 2=排序 3=剧情 4=语言 5-6=字母 7=空 8=页码 9-10=空 11=年份
+        seg = [""] * 12
+        seg[0] = str(tid)
+        if ext.get("area"):
+            seg[1] = ext["area"]
+        if ext.get("sort"):
+            seg[2] = ext["sort"]
+        if ext.get("class"):
+            seg[3] = ext["class"]
+        if ext.get("lang"):
+            seg[4] = ext["lang"]
+        letter = ext.get("letter", "")
+        if letter:
+            if letter == "0":
+                seg[5], seg[6] = "0", "9"
+            else:
+                seg[5] = letter
+        if pg and pg > 1:
+            seg[8] = str(pg)
+        if ext.get("year"):
+            seg[11] = ext["year"]
+        return "%s/ddvodshow/%s.html" % (self.site_url, "-".join(seg))
+
     def _extract_videos(self, html):
-        """统一锚点解析：首页 / 分类 / 搜索 卡片结构一致"""
         videos = []
         seen = set()
-        # 卡片锚点：<a class="...stui-vodlist_ddy1102-cthumb..." href="/ddvoddetail/{id}.html"
-        #            title="名称" data-original="图片">
-        pat = re.compile(
-            r'<a[^>]*class="[^"]*stui-vodlist_ddy1102-cthumb[^"]*"[^>]*'
-            r'href="(/ddvoddetail/(\d+)\.html)"[^>]*'
-            r'title="([^"]*)"[^>]*'
-            r'data-original="([^"]*)"',
-            re.S)
-        for m in pat.finditer(html):
-            vid = m.group(2)
-            if vid in seen:
+        if not html:
+            return videos
+        for m in _RE_CARD.finditer(html):
+            href, title, pic, inner = m.group(1), m.group(2), m.group(3), m.group(4)
+            if href in seen:
                 continue
-            seen.add(vid)
-            name = _clean(m.group(3))
-            pic = m.group(4).strip()
-            if pic.startswith('//'):
-                pic = "https:" + pic
+            seen.add(href)
+            nm = m.group(0)
+            if not title:
+                t = _RE_CARD_TITLE.search(nm)
+                title = t.group(1) if t else ""
+            if not pic:
+                p = _RE_CARD_PIC.search(nm)
+                pic = p.group(1) if p else ""
+            note = _RE_CARD_NOTE.search(inner)
+            remark = self._clean(note.group(1)) if note else ""
             videos.append({
-                "vod_id": vid,
-                "vod_name": name,
-                "vod_pic": pic,
-                "vod_remarks": "",
+                "vod_id": href,
+                "vod_name": self._clean(title)[:100] or href.split("/")[-1].split(".")[0],
+                "vod_pic": self._fix_url(pic),
+                "vod_remarks": remark,
             })
-
-        # 补备注：<span class="pic-text text-right">HD国语</span>
-        rems = re.findall(
-            r'<a[^>]*class="[^"]*stui-vodlist_ddy1102-cthumb[^"]*"[^>]*'
-            r'href="(/ddvoddetail/\d+\.html)"[^>]*>.*?'
-            r'<span class="pic-text[^"]*">([^<]*)</span>', html, re.S)
-        rem_map = {m[0]: _clean(m[1]) for m in rems}
-        for v in videos:
-            r = rem_map.get("/ddvoddetail/%s.html" % v["vod_id"], "")
-            if r:
-                v["vod_remarks"] = r
+        if not videos:
+            # 兜底: 分开抓 href + pic
+            hrefs = _RE_CARD_HREF.findall(html)
+            pics = _RE_CARD_PIC.findall(html)
+            for i, href in enumerate(hrefs):
+                if href in seen:
+                    continue
+                seen.add(href)
+                pic = pics[i] if i < len(pics) else ""
+                videos.append({
+                    "vod_id": href,
+                    "vod_name": href.split("/")[-1].split(".")[0],
+                    "vod_pic": self._fix_url(pic),
+                    "vod_remarks": "",
+                })
         return videos
 
-    def _total_page(self, html):
-        """从分页区取总页数：<span class="num">1/203</span>"""
-        m = re.search(r'<span class="num">\d+\s*/\s*(\d+)</span>', html)
-        if m:
-            try:
-                return int(m.group(1))
-            except Exception:
-                pass
-        # 兜底：尾页链接 /ddvodshow/6--------203---.html
-        m = re.search(r'/ddvodshow/\d+-{8}(\d+)-{3}\.html">尾页', html)
-        if m:
-            try:
-                return int(m.group(1))
-            except Exception:
-                pass
-        return 1
+    def _page_count(self, html):
+        # 尾页链接实时读 N (零快照): 解析所有 show 链接的第8段(索引8)=页码
+        # 兼容无筛选(1--------N---)与带筛选(1---喜剧-----N---), 年份段(索引11)不会被误判
+        if not html:
+            return 1
+        pages = []
+        for u in re.findall(r'/ddvodshow/([^"\x27\s<>]+?)\.html', html):
+            seg = u.split("-")
+            if len(seg) >= 9 and seg[8].isdigit():
+                pages.append(int(seg[8]))
+        return max(pages) if pages else 1
 
-    # ---------------------------------------------------------- 首页
-    def homeContent(self, filter=True):
-        """
-        分类只保留网站导航的 5 个大类：电影 / 电视剧 / 综艺 / 动漫 / 豆瓣Top250。
-        二级分类（动作片、喜剧片…）不单独占分类位，而是放进各分类的“分类”筛选项里。
-        分类/筛选为纯静态数据，不依赖网络。
-        """
-        result = {"class": [], "filters": {}}
-        for c in CLASSES:
-            result["class"].append({
-                "type_id": c["type_id"],
-                "type_name": c["type_name"],
-            })
+    def homeContent(self, filter=False):
+        return {"class": CLASSES, "filters": FILTERS}
 
-        if filter:
-            for c in CLASSES:
-                tid = c["type_id"]
-                result["filters"][tid] = self._build_filters(tid)
-        return result
+    def homeVideoContent(self):
+        html = self._fetch(self.site_url + "/")
+        return {"list": self._extract_videos(html)}
 
-    def _build_filters(self, tid=None):
-        """
-        筛选维度（真实取自分类页筛选栏）：
-          分类：该大类下的二级分类（选中后替换 URL 首段 tid）
-          剧情 / 地区 / 语言 / 年份 / 字母 / 排序
-        真实 URL 分段：{tid}-{剧情}-{地区}-{语言}-{年份}-{字母}-{排序}-{页}...
-        """
-        def group(name, values):
-            opts = [{"n": "全部", "v": ""}]
-            for v in values:
-                opts.append({"n": v, "v": v})
-            return {"key": name, "name": name, "value": opts}
-
-        filters = []
-        # 分类（二级分类；仅当该大类有二级时显示）
-        subs = SUB_CLASSES.get(str(tid), [])
-        if subs:
-            opts = [{"n": "全部", "v": ""}]
-            for s in subs:
-                opts.append({"n": s["type_name"], "v": s["type_id"]})
-            filters.append({"key": "分类", "name": "分类", "value": opts})
-
-        filters += [
-            group("剧情", FILTER_OPTIONS["剧情"]),
-            group("地区", FILTER_OPTIONS["地区"]),
-            group("语言", FILTER_OPTIONS["语言"]),
-            group("年份", FILTER_OPTIONS["年份"]),
-            group("字母", FILTER_OPTIONS["字母"]),
-            {
-                "key": "排序", "name": "排序",
-                "value": [
-                    {"n": "按最新", "v": ""},
-                    {"n": "按人气", "v": "hits"},
-                    {"n": "按评分", "v": "score"},
-                ]
-            },
-        ]
-        return filters
-
-    # ---------------------------------------------------------- 分类
     def categoryContent(self, tid, pg, filter, extend):
-        result = {"list": [], "page": int(pg), "pagecount": 1,
-                  "limit": 24, "total": 999999}
-        try:
-            pg = int(pg) if str(pg).isdigit() else 1
-            tid = str(tid)
-
-            # extend 可能是 dict，也可能是 JSON 字符串（影视仓/FongMi 实际传字符串）
-            if isinstance(extend, str):
-                try:
-                    extend = json.loads(extend) if extend.strip() else {}
-                except Exception:
-                    extend = {}
-            if not isinstance(extend, dict):
+        page = int(pg) if pg else 1
+        if isinstance(extend, str):
+            try:
+                extend = json.loads(extend)
+            except Exception:
                 extend = {}
-
-            # “分类”筛选：选中二级分类时，替换 URL 首段的 tid
-            sub_tid = extend.get("分类", "") or ""
-            if sub_tid:
-                tid = str(sub_tid)
-
-            # 真实分段结构（实测归纳，tid 后固定 12 段，用 '-' 连接）：
-            #   索引: 0(空) 1(地区) 2(排序) 3(剧情) 4(语言) 5(字母) 6(空) 7(空)
-            #         8(页) 9(空) 10(空) 11(年份)
-            # 例：/ddvodshow/6--------2---.html  -> 第2页
-            #     /ddvodshow/6---喜剧--------.html -> 剧情=喜剧
-            plot = extend.get("剧情", "") or ""
-            area = extend.get("地区", "") or ""
-            lang = extend.get("语言", "") or ""
-            year = extend.get("年份", "") or ""
-            letter = extend.get("字母", "") or ""
-            order = extend.get("排序", "") or ""
-
-            def seg(x):
-                return quote(x, safe='') if x else ""
-
-            page_seg = "" if (pg <= 1) else str(pg)
-            segs = ["", seg(area), seg(order), seg(plot), seg(lang), seg(letter),
-                    "", "", page_seg, "", "", seg(year)]
-            url = "%s/ddvodshow/%s%s.html" % (self.site_url, tid, "-".join(segs))
-
-            html = self._get(url, referer=self.site_url + "/")
-            result["list"] = self._extract_videos(html)
-            result["pagecount"] = self._total_page(html)
-            result["page"] = pg
-        except Exception as e:
-            self.log("categoryContent error: %s" % e)
-        return result
-
-    # ---------------------------------------------------------- 搜索
-    def searchContent(self, key, quick, pg="1"):
-        result = {"list": [], "page": int(pg) if str(pg).isdigit() else 1}
+        extend = extend or {}
+        ext = {k: v for k, v in extend.items()
+               if v not in ("", None, "全部")}
+        # 「类型」筛选项=独立子tid(网站点击即跳该tid的show页), 用它替换 tid
+        # 面板仍用当前 tid 的(子tid页面板与父分类实测完全一致), 故只换 URL 里的 tid
+        real_tid = tid
+        if ext.get("type"):
+            try:
+                cand = str(ext["type"])
+                if cand.isdigit():
+                    real_tid = cand
+            except Exception:
+                pass
+        url = self._build_show_url(real_tid, page, ext)
+        self.log("category: tid=%s -> %s" % (real_tid, url))
+        html = self._fetch(url)
+        videos = self._extract_videos(html)
+        pagecount = self._page_count(html)
+        if pagecount < page:
+            pagecount = page
+        # 精确总数: (pagecount-1)*LIMIT + 尾页条数, 通过尾页实时读取
+        total = pagecount * _LIMIT
         try:
-            kw = quote(key, safe='')
-            url = "%s/ddvodsearch/%s-------------.html" % (self.site_url, kw)
-            html = self._get(url, referer=self.site_url + "/")
-            result["list"] = self._extract_videos(html)
+            seg = [""] * 12
+            seg[0] = str(real_tid)
+            for k, idx in (("area", 1), ("sort", 2), ("class", 3), ("lang", 4), ("year", 11)):
+                if ext.get(k):
+                    seg[idx] = ext[k]
+            if ext.get("letter"):
+                if ext["letter"] == "0":
+                    seg[5], seg[6] = "0", "9"
+                else:
+                    seg[5] = ext["letter"]
+            if pagecount > 1:
+                seg[8] = str(pagecount)
+            last_url = "%s/ddvodshow/%s.html" % (self.site_url, "-".join(seg))
+            last_html = self._fetch(last_url)
+            last_n = len(self._extract_videos(last_html))
+            if last_n > 0:
+                total = (pagecount - 1) * _LIMIT + last_n
         except Exception as e:
-            print("searchContent error:", e)
-        return result
+            self.log("  total尾页探测失败: %s" % e)
+        self.log("  共%d条 页数%d 首屏%d" % (total, pagecount, len(videos)))
+        return {"list": videos, "page": page, "pagecount": pagecount,
+                "limit": _LIMIT, "total": total}
+
+    def searchContent(self, key, quick, pg="1"):
+        page = int(pg) if pg else 1
+        keyword = urllib.parse.quote(key)
+        url = "%s/ddvodsearch/-------------.html?wd=%s" % (self.site_url, keyword)
+        if page > 1:
+            url += "&page=%d" % page
+        self.log("search: %s" % url)
+        html = self._fetch(url)
+        videos = self._extract_videos(html)
+        # 搜索页卡片结构可能不同, 兜底解析
+        if not videos:
+            for m in re.finditer(
+                    r'href="(/ddvoddetail/\d+\.html)"[^>]*title="([^"]*)"'
+                    r'[^>]*data-original="([^"]*)"', html, re.I):
+                videos.append({"vod_id": m.group(1), "vod_name": self._clean(m.group(2)),
+                               "vod_pic": self._fix_url(m.group(3)), "vod_remarks": ""})
+        return {"list": videos, "page": page, "pagecount": 1,
+                "limit": _LIMIT, "total": len(videos)}
 
     def searchContentPage(self, key, quick, pg="1"):
         return self.searchContent(key, quick, pg)
 
-    # ---------------------------------------------------------- 详情
-    def detailContent(self, array):
-        try:
-            tid = array[0]
-            url = "%s/ddvoddetail/%s.html" % (self.site_url, tid)
-            html = self._get(url, referer=self.site_url + "/")
-            if not html:
-                return {"list": []}
-
-            vod = {
-                "vod_id": str(tid),
-                "vod_name": "",
-                "vod_pic": "",
-                "type_name": "",
-                "vod_year": "",
-                "vod_area": "",
-                "vod_remarks": "",
-                "vod_actor": "",
-                "vod_director": "",
-                "vod_content": "",
-                "vod_play_from": "",
-                "vod_play_url": "",
-            }
-
-            # 名称
-            m = re.search(r'<h1 class="title">\s*([^<]+?)\s*</h1>', html)
-            if m:
-                vod["vod_name"] = _clean(m.group(1))
-            if not vod["vod_name"]:
-                m = re.search(r'<title>\s*《?([^《》<]+?)》?[^<]*</title>', html)
-                if m:
-                    vod["vod_name"] = _clean(m.group(1))
-
-            # 封面（懒加载 data-original）
-            m = re.search(
-                r'<a[^>]*class="[^"]*picture[^"]*"[^>]*>.*?'
-                r'<img[^>]*data-original="([^"]+)"', html, re.S)
-            if not m:
-                m = re.search(r'<img[^>]*class="lazyload"[^>]*data-original="([^"]+)"', html)
-            if m:
-                pic = m.group(1).strip()
-                if pic.startswith('//'):
-                    pic = "https:" + pic
-                vod["vod_pic"] = pic
-
-            # 备注 / 评分
-            m = re.search(r'<span class="pic-text text-right">([^<]*)</span>', html)
-            if m:
-                vod["vod_remarks"] = _clean(m.group(1))
-
-            # 类型 / 地区 / 年份 / 语言 / 主演 / 导演 / 更新
-            # 真实结构（来源网页源码，字段值均为 <a> 链接，可能多个）：
-            #   <p class="data hidden-xs">
-            #     <span class="text-ddy1102-muted">类型：</span>
-            #       <a ...>剧情</a>&nbsp;<a ...>爱情</a>...<span class="split-ddy1102-line"></span>
-            #     <span...>地区：</span><a ...>中国大陆</a>...
-            #   </p>
-            #   <p class="data"><span...>主演：</span><a...>李梦</a>...</p>
-            # 做法：遍历所有 <p class="data..."> 块，按 label 切出内容段再清洗标签
-            _field_map = [("类型：</span>", "type_name"), ("地区：</span>", "vod_area"),
-                          ("年份：</span>", "vod_year"),
-                          ("主演：</span>", "vod_actor"), ("导演：</span>", "vod_director")]
-            for pm in re.finditer(r'<p class="data[^"]*">(.*?)</p>', html, re.S):
-                block = pm.group(1)
-                for label, key in _field_map:
-                    if vod.get(key):
-                        continue
-                    if label not in block:
-                        continue
-                    seg = block.split(label, 1)[1]
-                    # 字段值后面有分隔线，只取分隔线之前的内容
-                    if 'split-ddy1102-line' in seg:
-                        seg = seg.split('<span class="split-ddy1102-line">')[0]
-                    vod[key] = _clean(seg)
-
-            # 简介（真实：含 "剧情：" 的 span）
-            cm = re.search(r'剧情：</b>\s*([^<]*)</span>', html)
-            if cm:
-                vod["vod_content"] = INTRO_PREFIX + _clean(cm.group(1))
-
-            # ---------- 播放线路 ----------
-            # 真实结构：每个线路块内 <h3 class="title">线路名</h3> ... 之后紧跟
-            #           <ul class="stui-content_ddy1102-cplaylist ..."> 剧集列表 </ul>
-            # 注意：线路名不一定是"线路X"，也可能是"高清线路"，故不能只按名称匹配。
-            # 采用锚点法：以 cplaylist 的 <ul> 为锚，向前回溯最近的 h3.title 取线路名。
-            play_from = []
-            play_url = []
-            for um in re.finditer(
-                    r'<ul class="stui-content_ddy1102-cplaylist[^"]*">(.*?)</ul>',
-                    html, re.S):
-                body = um.group(1)
-                # 向前找最近的 h3.title 作为线路名
-                head = html[:um.start()]
-                hm = None
-                for hm in re.finditer(r'<h3 class="title">\s*(.*?)\s*</h3>', head, re.S):
-                    pass
-                line_name = ""
-                if hm:
-                    line_name = _clean(hm.group(1))
-                # 剔除注释掉的链接
-                body = re.sub(r'<!--.*?-->', '', body, flags=re.S)
-                links = re.findall(
-                    r'<a[^>]*href="(/ddvodplay/(\d+)-(\d+)-(\d+)\.html)"[^>]*>([^<]+)</a>',
-                    body)
-                if not links:
-                    continue
-                eps = []
-                seen_ep = set()
-                for href, vid, line, ep, label in links:
-                    n = _clean(label) or ("第%s集" % ep)
-                    if href in seen_ep:
-                        continue
-                    seen_ep.add(href)
-                    eps.append("%s$%s" % (n, urljoin(self.site_url, href)))
-                if eps:
-                    play_from.append(line_name or ("线路%d" % (len(play_from) + 1)))
-                    play_url.append("#".join(eps))
-
-            vod["vod_play_from"] = "$$$".join(play_from)
-            vod["vod_play_url"] = "$$$".join(play_url)
-            return {"list": [vod]}
-        except Exception as e:
-            print("detailContent error:", e)
+    def detailContent(self, ids):
+        if not ids:
+            return {"list": []}
+        vod_id = str(ids[0])
+        url = vod_id if vod_id.startswith("http") else self._fix_url(vod_id)
+        self.log("detail: %s" % url)
+        html = re.sub(r"<!--[\s\S]*?-->", "", self._fetch(url))
+        if not html:
             return {"list": []}
 
-    # ---------------------------------------------------------- 播放
-    def playerContent(self, flag, id, vipFlags):
-        result = {"parse": 0, "playUrl": "", "url": id,
-                  "header": {"User-Agent": UA, "Referer": self.site_url + "/"}}
-        try:
-            # id 即播放页地址 /ddvodplay/{id}-{line}-{ep}.html
-            pu = id if id.startswith("http") else self.site_url + id
-            html = self._get(pu, referer=self.site_url + "/")
-
-            # 真实：var player_aaaa={...,"url":"xxx.m3u8","encrypt":0,...}
-            m = re.search(r'var player_aaaa=(\{.*?\})</script>', html, re.S)
-            if not m:
-                m = re.search(r'player_aaaa\s*=\s*(\{.*?\})\s*;?\s*</script>', html, re.S)
-            if not m:
-                m = re.search(r'player_aaaa\s*=\s*(\{.*?\})\s*<', html, re.S)
-
-            real = ""
-            encrypt = 0
-            from_ = ""
+        # 标题
+        name = ""
+        m = _RE_H1.search(html)
+        if m:
+            name = self._clean(m.group(1))
+        if not name:
+            m = re.search(r"<title>(.*?)</title>", html, re.S)
             if m:
-                try:
-                    data = json.loads(m.group(1))
-                    real = data.get("url", "") or ""
-                    encrypt = int(data.get("encrypt", 0) or 0)
-                    from_ = data.get("from", "") or ""
-                except Exception:
-                    # json 解析失败用粗暴提取
-                    u = re.search(r'"url"\s*:\s*"([^"]+)"', m.group(1))
-                    if u:
-                        real = u.group(1)
-                    e = re.search(r'"encrypt"\s*:\s*(\d+)', m.group(1))
-                    if e:
-                        encrypt = int(e.group(1))
+                name = self._clean(m.group(1).split("_")[0].split("-")[0])
+        name = re.sub(r"[《》]", "", name).strip() or vod_id
 
-            real = real.replace('\\/', '/').strip()
-            if not real:
-                # 兜底：正则直接抓 m3u8
-                u = re.search(r'(https?://[^\s"\'<>]+\.m3u8[^\s"\'<>]*)', html)
-                if u:
-                    real = u.group(1)
+        # 封面 + 副标题角标
+        pic = self.default_pic
+        sub = ""
+        m = _RE_COVER.search(html)
+        if m:
+            pic = self._fix_url(m.group(1))
+        m = _RE_CARD_NOTE.search(html)
+        if m:
+            sub = self._clean(m.group(1))
 
-            if real and real.startswith('//'):
-                real = "https:" + real
-            if real and not real.startswith('http'):
-                real = urljoin(pu, real)
+        # data 行: 类型/地区/年份/语言/主演/导演/更新
+        info = {}
+        actor = director = ""
+        for m in _RE_DATA_ROW.finditer(html):
+            row = m.group(1)
+            for lm in _RE_LABEL.finditer(row):
+                key = lm.group(1)
+                val = self._clean(re.sub(r"<[^>]+>", " ", lm.group(2)))
+                val = re.sub(r"\s+", " ", val).strip()
+                info[key] = val
+        actor_raw = info.get("主演", "")
+        # 演员在 data 行用 &nbsp; 分隔 -> _clean 后成空格; 统一规范成逗号
+        actor = re.sub(r"[,\s]+,\s*", ",", re.sub(r"\s+", ",", actor_raw)).strip(",")
+        director = info.get("导演", "")
+        area = info.get("地区", "")
+        year = info.get("年份", "")
+        typ = info.get("类型", "")
+        lang = info.get("语言", "")
 
-            if not real:
-                result["url"] = id
-                return result
+        # 简介
+        content = ""
+        m = _RE_DETAIL_P.search(html)
+        if m:
+            content = self._clean(m.group(1))
+        if not content:
+            m = _RE_DETAIL_INTRO.search(html)
+            if m:
+                content = self._clean(m.group(1))
+        if not content:
+            m = re.search(r'<meta[^>]*name="description"[^>]*content="([^"]*)"', html, re.I)
+            if m:
+                content = self._clean(m.group(1))
+        content = INTRO_PREFIX + ("\n" + content if content else "")
 
-            # encrypt 非 0 时尝试 base64/unquote 解密（兼容可能出现的加密线路）
-            if encrypt != 0:
-                real = self._decode(real)
+        # 线路 + 剧集 (DOM 顺序)
+        play_from = []
+        play_url = []
+        seen_line = set()
+        for bm in _RE_PLAY_BLOCK.finditer(html):
+            line_name = self._clean(bm.group(1))
+            if not line_name or line_name in seen_line:
+                continue
+            seen_line.add(line_name)
+            eps = []
+            for em in _RE_EPISODE.finditer(bm.group(2)):
+                href = em.group(1).replace("&amp;", "&")
+                ep_name = self._clean(em.group(2)) or ("第%d集" % (len(eps) + 1))
+                eps.append("%s$%s" % (ep_name, href))
+            if eps:
+                play_from.append(line_name)
+                play_url.append("#".join(eps))
+        if not play_from:
+            return {"list": []}
 
-            # 直接使用网页 player_aaaa 里给出的原始地址（与网页播放完全一致）。
-            # 注意：不要再把 master 主列表降级为子列表——本站多条 CDN 线路的
-            #       子列表分片位于不同域名，降级后播放器可能因跨域/Referer 问题黑屏。
-            #       网页播放器也是直接播这个地址，故保持一致最稳。
-            final_url = real
+        remark = sub or ("%d条线路" % len(play_from))
+        return {"list": [{
+            "vod_id": vod_id,
+            "vod_name": name,
+            "vod_pic": pic,
+            "vod_content": content,
+            "vod_sub": sub,
+            "vod_remarks": remark,
+            "vod_year": year,
+            "vod_area": area,
+            "vod_lang": lang,
+            "type_name": typ,
+            "vod_actor": actor,
+            "vod_director": director,
+            "vod_play_from": "$$$".join(play_from),
+            "vod_play_url": "$$$".join(play_url),
+        }]}
 
-            result["parse"] = 0
-            result["playUrl"] = ""
-            result["url"] = final_url
-            # header：默认不带 Referer（CDN 实测不校验防盗链；
-            #         带站点 Referer 反而可能在跨域分片时被拒，导致黑屏）。
-            result["header"] = {"User-Agent": UA}
+    def _resolve_master_m3u8(self, url):
+        """二级 master m3u8 自动跟到单层子列表。
+        站点线路 W/F/高清 都返回 #EXT-X-STREAM-INF + 相对子列表(如 3000k/hls/mixed.m3u8),
+        部分 TVBox 壳子不跟随二级列表 -> 卡住只有画面。这里主动解析并返回子列表绝对地址,
+        保证每条线路都拿到可直接播的单层 m3u8 (与网站播放器行为一致)。
+        """
+        if not url or ".m3u8" not in url.lower():
+            return url
+        try:
+            h = {"User-Agent": UA, "Referer": url.rsplit("/", 1)[0] + "/"}
+            body = ""
+            try:
+                rsp = self.fetch(url, headers=h, timeout=12)
+                body = (rsp.text or "") if hasattr(rsp, "text") else (
+                    rsp.content.decode("utf-8", "ignore") if hasattr(rsp, "content") else "")
+            except TypeError:
+                body = self.fetch(url, headers=h, timeout=12).text
+            if "#EXT-X-STREAM-INF" not in body:
+                return url  # 已是单层直链
+            sm = _RE_MASTER_STREAM.search(body)
+            if not sm:
+                return url
+            sub = sm.group(1).strip()
+            return urllib.parse.urljoin(url, sub)
         except Exception as e:
-            self.log("playerContent error: %s" % e)
-        return result
+            self.log("  master解析失败, 返回原址: %s" % e)
+            return url
 
-    def _decode(self, s):
-        """兼容性解密：base64 -> url decode"""
+    def playerContent(self, flag, id, vipFlags):
+        play_page = id if id.startswith("http") else self._fix_url(id)
+        self.log("player: %s" % play_page)
+        now = int(time.time())
+        if play_page in self._play_cache:
+            ts, res = self._play_cache[play_page]
+            if now - ts < 600:
+                return res
+        html = self._fetch(play_page)
+        url = ""
+        m = _RE_PLAYER_AA.search(html or "")
+        if m:
+            try:
+                aa = json.loads(m.group(1))
+                url = aa.get("url", "")
+            except Exception:
+                u = re.search(r'"url"\s*:\s*"([^"]+)"', m.group(1))
+                url = u.group(1).replace("\\/", "/") if u else ""
+        if url:
+            url = url.replace("\\/", "/").replace("\\u0026", "&")
+            url = self._resolve_master_m3u8(url)  # 二级列表跟到单层, 防卡住
+            res = {"parse": 0, "playUrl": "", "url": url,
+                   "header": {"User-Agent": UA, "Referer": url.rsplit("/", 1)[0] + "/"}}
+            self._play_cache[play_page] = (now, res)
+            return res
+        res = {"parse": 1, "playUrl": "", "url": play_page,
+               "header": {"User-Agent": UA, "Referer": self.site_url + "/"}}
+        self._play_cache[play_page] = (now, res)
+        return res
+
+    def localProxy(self, param):
         try:
-            t = s
-            for _ in range(2):
-                try:
-                    pad = t + "=" * (-len(t) % 4)
-                    d = base64.b64decode(pad).decode('utf-8', 'ignore')
-                    if d.startswith('http'):
-                        t = d
-                    else:
-                        break
-                except Exception:
-                    break
-            t = unquote(t)
-            return t
+            url = ""
+            if isinstance(param, dict):
+                url = param.get("url", "")
+            else:
+                for pair in str(param).split("&"):
+                    if "=" in pair:
+                        k, v = pair.split("=", 1)
+                        if k == "url":
+                            url = v
+            if not url:
+                return [200, "image/jpeg", b"", ""]
+            url = urllib.parse.unquote(url) if "%" in url else url
+            url = self._fix_url(url)
+            try:
+                rsp = self.fetch(url, headers={"User-Agent": UA,
+                                               "Referer": self.site_url + "/"}, timeout=15)
+                content, ctype = rsp.content, rsp.headers.get("Content-Type", "image/jpeg")
+            except Exception:
+                import urllib.request, ssl
+                r = urllib.request.urlopen(
+                    urllib.request.Request(url,
+                                           headers={"User-Agent": UA,
+                                                    "Referer": self.site_url + "/"}),
+                    timeout=15, context=ssl._create_unverified_context())
+                content, ctype = r.read(), r.headers.get("Content-Type", "image/jpeg")
+            if not ctype.startswith("image/"):
+                ctype = "image/jpeg"
+            return [200, ctype, content, ""]
         except Exception:
-            return s
+            return [200, "image/jpeg", b"", ""]
 
-    def _resolve_master(self, url):
-        """
-        若为 master playlist（含 EXT-X-STREAM-INF），取最低码率子列表地址。
-        低端影视的 url 多为 v.gsuus.com/play/xxx/index.m3u8 这种主列表，
-        返回子 m3u8 可让 TVBox 直接播放、减少卡顿。
-        """
-        try:
-            if '.m3u8' not in url:
-                return ""
-            txt = self._get(url, referer=self.site_url + "/")
-            if 'EXT-X-STREAM-INF' not in txt:
-                return ""
-            lines = [l.strip() for l in txt.splitlines() if l.strip()]
-            subs = []
-            for i, l in enumerate(lines):
-                if l.startswith('#EXT-X-STREAM-INF'):
-                    bw = re.search(r'BANDWIDTH=(\d+)', l)
-                    if i + 1 < len(lines):
-                        sub = lines[i + 1]
-                        subs.append((int(bw.group(1)) if bw else 0, sub))
-            if not subs:
-                return ""
-            subs.sort(key=lambda x: x[0])
-            sub = subs[0][1]
-            if sub.startswith('http'):
-                return sub
-            return urljoin(url, sub)
-        except Exception:
-            return ""
+    def isVideoFormat(self, url):
+        return ".m3u8" in url or ".mp4" in url or url.startswith("http")
 
-    # ---------------------------------------------------------- 其它
-    def action(self, action):
-        return {}
+    def manualVideoCheck(self):
+        return False
+
+    def destroy(self):
+        pass
 
     def close(self):
         self.destroy()
