@@ -581,8 +581,8 @@
             "changeable": 1,
             "ext": {
                 "site": [
-                    "http://oo.sduc.site",
-                    "http://sd.sduc.site"
+                    "http://sd.sduc.live",
+                    "http://go.sduc.store"
                 ]
             },
             "timeout": 60

@@ -361,7 +361,7 @@ class Spider(Spider):
         m = _RE_STAT.search(html or "")
         if m:
             txt = self._clean(m.group(1))
-            mm = re.search(r"(\d[\d,]*)", txt)
+            mm = re.search(r"共有\s*(\d[\d,]*)\s*部", txt)
             if mm:
                 return int(mm.group(1).replace(",", ""))
         return None
