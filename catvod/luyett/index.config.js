@@ -105,6 +105,12 @@ var index_config_default = {
   dongpian: {
     urls: ["https://dongpian10.com", "https://dongpiandi.ai"]
   },
+  lxyy: {
+    urls: ["https://tv.lxyy.club"]
+  },
+  duse: {
+    urls: ["https://www.duse0.com", "https://www.duse1.com", "https://www.duse2.com", "https://www.duse3.com", "https://www.duse4.com"]
+  },
   tgsou: {
     tgPic: true,
     count: 0,

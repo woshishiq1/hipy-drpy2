@@ -13,7 +13,6 @@
 {"key": "豆瓣2","name": "豆瓣 2","type": 3,"api": "csp_Douban","jar":"./jar/spider.jar","searchable": 0},
 {"key":"豆瓣[py]","name":"豆瓣[py]","type": 3,"api":"https://clun.top/py/douban.py","searchable":0,"quickSearch":0},
 {"key":"豆瓣推荐","name":"豆瓣推荐(LFJS)","type":3,"api":"./js/lf_search3_min.js","searchable":0,"quickSearch":0},
-{"jar": "./jar/spider.jar","key": "迅雷云盘","name": "迅雷 • 云盘","type": 3,"api": "csp_PanXunlei","searchable": 0,"style": {"type": "list","ratio": 1.433}},
 {"key":"资源管理","name":"资源管理","type": 3,"api":"./js/资源管理.py","searchable":0,"quickSearch":0},
  {"key":"喜马拉雅","name":"喜马拉雅","type": 3,"api":"./js/喜马拉雅.py","searchable":0,"quickSearch":0}, 
 {"key":"音乐","name":"音乐","type": 3,"api":"./js/音乐.py","searchable":0,"quickSearch":0},
@@ -41,10 +40,14 @@
 {"jar": "./jar/spider.jar","key": "厂长影视","name": "厂长 • 影视","type": 3,"api": "csp_Czsapp","searchable": 1,"quickSearch": 1,"filterable": 1,"ext": "https://www.4kcz.com"},
 {"jar": "./jar/spider.jar","key": "爱看机器人","name": "爱看 • 影视","type": 3,"api": "csp_Ikanbot","searchable": 1,"quickSearch": 1,"filterable": 1},
 {"jar": "./jar/spider.jar","key": "1905","name": "1905 • 影视","type": 3,"api": "csp_Web1905","searchable": 1,"quickSearch": 0,"filterable": 0},
+{"jar": "./jar/spider.jar","key": "双星","name": "双星 • 4K","type": 3,"api": "csp_ShuangXing","searchable": 1,"style": {"type": "list"},"timeout": 60},
 {"jar": "./jar/spider.jar","key": "趣盘","name": "趣盘 • 搜索","type": 3,"api": "csp_QuPanSo","searchable": 1,"timeout": 60},
+{"jar": "./jar/spider.jar","key": "迅雷云盘","name": "迅雷 • 云盘","type": 3,"api": "csp_PanXunlei","searchable": 0,"style": {"type": "list","ratio": 1.433}},
 
 
 {"key":"极影4k","name":"极影4k","type": 3,"api":"https://gh-proxy.com/https://raw.githubusercontent.com/EasyXC/EasyTVbox/main/js/极影.js","ext": "http://cmsyun2.qijiyun.vip/api.php/app/","searchable":1,"quickSearch":1},
+{"key":"看客","name":"看客","type": 3,"api":"https://pan.szfx.top/down.php/5791f643190c0b70cea7eb7845256738.py","searchable":1,"quickSearch":1},
+{"key":"网盘","name":"网盘","type": 3,"api":"https://jsnz.pages.dev/f/261c1664.py","searchable":1,"quickSearch":1},
 {"key":"磁力","name":"磁力","type": 3,"api":"https://jsnz.pages.dev/f/baad9656.py","searchable":1,"quickSearch":1},
 {"key":"4k电影","name":"4k电影","type": 3,"api":"https://jsnz.pages.dev/f/af676592.py","searchable":1,"quickSearch":1},
 {"key":"APP电影","name":"APP电影","type": 3,"api":"https://jsnz.pages.dev/f/77cec76a.py","searchable":1,"quickSearch":1},
@@ -62,7 +65,10 @@
 {"key":"网飞猫","name":"网飞猫","type": 3,"api":"https://fastly.jsdelivr.net/gh/dql521/TVBox@main/py/Ncat.py","searchable":1,"quickSearch":1}, 
 {"key":"ZIP0影视","name":"ZIP0影视","type": 3,"api":"https://sub.lytvs.top/pydl/ZIP0yingshi.py?tk=tk_1f0f1d66","searchable":1,"quickSearch":1},
 {"key":"大师兄","name":"大师兄","type": 3,"api":"https://mpimg.cn/down.php/9f46cd2d278e847a096e1543fb81329b.py","searchable":1,"quickSearch":1},
+{"key":"豌豆PRO","name":"豌豆PRO","type": 3,"api":"https://cdn.gh-proxy.org/https://raw.githubusercontent.com/jie20091116/cat/342e485104866a1205e18f466fbca64a4d407103/TVBOX/PY/PYhudie/%E8%B1%8C%E8%B1%86PRO.py","searchable":1,"quickSearch":1},
+{"key":"短剧聚合","name":"短剧聚合","type": 3,"api":"https://cdn.gh-proxy.org/https://raw.githubusercontent.com/jie20091116/cat/342e485104866a1205e18f466fbca64a4d407103/TVBOX/PY/PYhudie/%E7%9F%AD%E5%89%A7%E8%81%9A%E5%90%88.py","searchable":1,"quickSearch":1},
 {"key":"裤佬全家桶","name":"裤佬全家桶","type": 3,"api":"https://gh-proxy.org/https://github.com/Li-Deng-Hui/ComponentProject/blob/master/py/裤佬全家桶.py","searchable":1,"quickSearch":1},
+{"key":"聚合影视","name":"聚合影视","type": 3,"api":"https://cdn.gh-proxy.org/https://raw.githubusercontent.com/shenjh2023/2024tv/4bd648f328729a9df07786827cdaf285ff7cd882/py/4k%E5%85%8D%E6%89%AB%E8%81%9A%E5%90%88.py","searchable":1,"quickSearch":1},
 
 
 {"key":"网盘搜索","name":"网盘搜索","type": 3,"api":"./js/网盘搜索.py","searchable":1,"quickSearch":1},
