@@ -105,6 +105,16 @@ _LANGS_SHORT = [("全部", ""), ("国语", "国语"), ("英语", "英语"), ("�
 _SORTS = [("最新", "time"), ("热门", "hits")]
 
 FILTERS = {}
+# 显示名 -> 段值 映射: TVBox 壳子有时回传显示名(n)而非值(v), 需反查
+_NAME2VAL = {}
+for _tid, _pairs in _TYPE_SUB.items():
+    for _n, _v in _pairs:
+        if _v:
+            _NAME2VAL.setdefault("class:" + _n, _v)
+for _n, _v in _SORTS:
+    _NAME2VAL["by:" + _n] = _v
+# 地区/语言的显示名与段值相同, 无需映射; 排序中文名也做通用兜底
+_SORT_NAME2VAL = {"最新": "time", "热门": "hits"}
 for _c in CLASSES:
     _tid = _c["type_id"]
     _areas = _AREAS_FULL if _tid in ("1", "2") else _AREAS_SHORT
@@ -329,6 +339,37 @@ class Spider(Spider):
                 pass
         return 1, 1
 
+    @staticmethod
+    def _norm_filter(kind, val):
+        """把壳子回传的筛选值规范成网站段值。
+
+        TVBox 壳子常见行为: 选项值为空串时会回传显示名(如"全部"),
+        或直接回传中文显示名(如"动作片"/"热门"), 需统一清洗。
+        清洗不掉就会把 URL 拼成 /show/全部-全部... -> 网站返回 0 条,
+        表现为"筛选出的影片比网站少很多"。
+        """
+        v = str(val or "").strip()
+        if v in ("", "全部", "全部全部", "-1", "0", "None", "null"):
+            return ""
+        # 类型: 中文名 -> ID
+        if kind == "class":
+            mapped = _NAME2VAL.get("class:" + v)
+            if mapped:
+                return mapped
+        # 排序: 中文名 / 常见英文 -> time/hits
+        if kind == "by":
+            if v in _SORT_NAME2VAL:
+                return _SORT_NAME2VAL[v]
+            low = v.lower()
+            if low in ("time", "new", "latest", "最新"):
+                return "time"
+            if low in ("hits", "hot", "热门"):
+                return "hits"
+        # 年份: 只保留 4 位数字, 其它丢弃
+        if kind == "year" and not re.fullmatch(r"(19|20)\d{2}", v):
+            return ""
+        return v
+
     # ---------- 生命周期 ----------
     def homeContent(self, filter=False):
         return {"class": CLASSES, "filters": FILTERS}
@@ -348,17 +389,14 @@ class Spider(Spider):
             except Exception:
                 extend = {}
         extend = extend or {}
-        sub = extend.get("class") or ""
-        area = extend.get("area") or ""
-        year = extend.get("year") or ""
-        lang = extend.get("lang") or ""
-        order = extend.get("by") or ""
         # 排序 key 兼容 by / sort / order 三种写法
-        if not order:
-            order = extend.get("sort") or extend.get("order") or ""
-        for v in (sub, area, year, lang, order):
-            if v in ("全部", ""):
-                v = ""
+        raw_order = extend.get("by") or extend.get("sort") or extend.get("order") or ""
+        # 逐维度规范化: 清掉"全部"/空/中文名污染, 避免 URL 被拼坏导致 0 条
+        sub = self._norm_filter("class", extend.get("class") or "")
+        area = self._norm_filter("area", extend.get("area") or "")
+        year = self._norm_filter("year", extend.get("year") or "")
+        lang = self._norm_filter("lang", extend.get("lang") or "")
+        order = self._norm_filter("by", raw_order)
         url = self._build_show_url(tid, page, sub, area, year, lang, order)
         self.log("category: %s" % url)
         html = self._fetch(url, timeout=20)

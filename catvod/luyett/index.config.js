@@ -111,6 +111,12 @@ var index_config_default = {
   duse: {
     urls: ["https://www.duse0.com", "https://www.duse1.com", "https://www.duse2.com", "https://www.duse3.com", "https://www.duse4.com"]
   },
+  ppnix: {
+    urls: ["https://www.ppnix.com"]
+  },
+  mogo: {
+    urls: ["https://www.5o5k.com"]
+  },
   tgsou: {
     tgPic: true,
     count: 0,
