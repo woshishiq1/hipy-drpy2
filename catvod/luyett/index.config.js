@@ -117,6 +117,15 @@ var index_config_default = {
   mogo: {
     urls: ["https://www.5o5k.com"]
   },
+  kankanya: {
+    urls: ["https://www.kankanya.me", "https://www.kankanya.cc"]
+  },
+  vivy: {
+    urls: ["https://vivyv.com"]
+  },
+  fktv: {
+    urls: ["https://m.fktv.me", "https://fktv.me"]
+  },
   tgsou: {
     tgPic: true,
     count: 0,
@@ -149,9 +158,7 @@ var index_config_default = {
   },
   danmu: {
     urls: [
-      { address: "http://127.0.0.1:9321/87654321", name: "内置" },
-      { address: "http://47.107.188.112:6008/87654321", name: "公益1" },
-      { address: "http://ecs.dysobo.cn:9321/87654321", name: "公益2" }
+      { address: "http://127.0.0.1:9321/87654321", name: "内置" }
     ],
     format: "xml",
     autoPush: true,
@@ -188,29 +195,6 @@ var index_config_default = {
     pancheck_enabled: false,
     pancheck_mode: "off"
   },
-  emby: [
-    {
-      name: "embysim服",
-      server: "http://192.168.50.119:8096",
-      username: "emby",
-      password: "1234",
-      deviceName: "Hills Windows",
-      client: "Hills Windows",
-      clientVersion: "0.2.3",
-      enablePlaybackReport: true
-      // 播放进度上报EMBY服务器
-    },
-    {
-      name: "示例",
-      server: "",
-      username: "",
-      password: "",
-      deviceName: "",
-      client: "",
-      clientVersion: "",
-      enablePlaybackReport: false
-    }
-  ],
   live: [
     {
       name: "",
@@ -234,32 +218,6 @@ var index_config_default = {
     token: "",
     custom_classes: ""
   },
-  webdav: [
-    {
-      name: "亿苯正经",
-      server: "https://pan.lm379.cn:443",
-      path: "/dav",
-      username: "public_dav",
-      password: "public",
-      enabled: true
-    },
-    {
-      name: "追番",
-      server: "https://zhuifan.link:443",
-      path: "/dav",
-      username: "zhuifan",
-      password: "zhuifan",
-      enabled: true
-    },
-    {
-      name: "七米兰",
-      server: "https://al.chirmyram.com",
-      path: "/dav",
-      username: "alist",
-      password: "alist",
-      enabled: true
-    }
-  ],
   bilibili: {
     cookie: "",
     classes: ""
