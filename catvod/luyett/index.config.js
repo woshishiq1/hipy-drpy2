@@ -126,6 +126,22 @@ var index_config_default = {
   fktv: {
     urls: ["https://m.fktv.me", "https://fktv.me"]
   },
+  aizj: {
+    urls: ["https://www.aizj.pro"]
+  },
+  guazi: {
+    urls: ["https://api.bp7kprw.com/Pc", "https://sdapi.cfxyr5z.com/Pc", "http://sdapi.cfxyr5z.com/Pc", "https://api.yamkxn4.com/Pc"]
+  },
+  getav: {
+    urls: ["https://getav.co"]
+  },
+  yeshe: {
+    urls: ["https://yesheai.com", "https://yeshe.tv", "https://www.yesheai.com", "https://www.yeshe.tv"]
+  },
+  passcode: {
+    enter: "99",
+    exit: "66"
+  },
   tgsou: {
     tgPic: true,
     count: 0,
@@ -134,8 +150,8 @@ var index_config_default = {
   },
   tgchannel: {
     url: "https://t.me",
-    count: 4,
-    enableImage: true,
+    count: 2,
+    enableImage: false,
     homeChannelUsername: ["tgsearchers7", "douerpan"],
     channelUsername: ["Q66Share", "alyp_TV", "ucpanpan", "ucquark", "tianyirigeng", "hao115", "guaguale115", "ydypzyfx", "tgsearchers6", "NewQuark", "dianyingshare", "XiangxiuNB", "yunpanpan", "kuakeyun", "Quark_Movies", "qixingzhenren", "longzbija", "alyp_4K_Movies", "yunpanshare", "shareAliyun", "alyp_1", "xx123pan"],
     channelRemark: {
@@ -144,7 +160,43 @@ var index_config_default = {
     }
   },
   sites: {
-    list: []
+    list: [
+      {"key": "nodejs_douban", "name": "☘️ 豆瓣", "enable": true},
+      {"key": "nodejs_wanoujuhe", "name": "☁️ 玩偶", "enable": true},
+      {"key": "nodejs_wouniu", "name": "☁️ 蜗牛", "enable": true},
+      {"key": "nodejs_panlian", "name": "☁️ 盘链", "enable": true},
+      {"key": "nodejs_filejin", "name": "☁️ 观影", "enable": true},
+      {"key": "nodejs_jying", "name": "☁️ 聚影", "enable": true},
+      {"key": "nodejs_pansou", "name": "☁️ 盘搜", "enable": true},
+      {"key": "nodejs_tgsou", "name": "☁️ TG搜", "enable": true},
+      {"key": "nodejs_tgchannel", "name": "☁️ TG频道", "enable": true},
+      {"key": "nodejs_pan1", "name": "☁️ 123社区", "enable": true},
+      {"key": "nodejs_123qsxy", "name": "☁️ 123臻藏阁", "enable": true},
+      {"key": "nodejs_guangyaqsxy", "name": "☁️ 光鸭臻影社", "enable": true},
+      {"key": "nodejs_gyweb", "name": "☁️ 观影视界", "enable": true},
+      {"key": "nodejs_lxyy", "name": "☁️ 洛雪聚合", "enable": true},
+      {"key": "nodejs_sm3", "name": "☁️ 久久短剧", "enable": true},
+      {"key": "nodejs_dongpian", "name": "🎬 懂片帝", "enable": true},
+      {"key": "nodejs_duse", "name": "🎬 毒舌电影", "enable": true},
+      {"key": "nodejs_ppnix", "name": "🎬 PPnix", "enable": true},
+      {"key": "nodejs_mogo", "name": "🎬 蘑菇影视", "enable": true},
+      {"key": "nodejs_kankanya", "name": "🎬 看看鸭", "enable": true},
+      {"key": "nodejs_vivy", "name": "🎬 vivy追番", "enable": true},
+      {"key": "nodejs_fktv", "name": "🎬 凡客TV", "enable": true},
+      {"key": "nodejs_aizj", "name": "🎬 爱追剧", "enable": true},
+      {"key": "nodejs_guazi", "name": "🎬 瓜子影视", "enable": true},
+      {"key": "nodejs_bili_all", "name": "🎬 哔哩哔哩", "enable": true},
+      {"key": "nodejs_sharemount", "name": "📦 网盘合集", "enable": true},
+      {"key": "nodejs_mycloud", "name": "⭐️ 我的网盘", "enable": true},
+      {"key": "nodejs_alist_tvbox", "name": "🎬 Alist-TVbox", "enable": true},
+      {"key": "nodejs_dudb", "name": "📁 本地DB", "enable": false},
+      {"key": "nodejs_js", "name": "📦 本地JS", "enable": false},
+      {"key": "nodejs_alist_ceshi", "name": "♻️ Alist 测试", "enable": true},
+      {"key": "nodejs_getav", "name": "🔞GetAV", "enable": true},
+      {"key": "nodejs_yeshe", "name": "🔞夜社短剧", "enable": true},
+      {"key": "nodejs_baseset", "name": "⚙️ 配置中心", "enable": true},
+      {"key": "nodejs_push", "name": "🚀 手动推送", "enable": true}
+    ]
   },
   pans: {
     list: []
@@ -206,6 +258,7 @@ var index_config_default = {
   ],
   alist: [
     {
+      id: "ceshi",
       name: "测试",
       server: "http://118.122.130.22:5678",
       username: "",

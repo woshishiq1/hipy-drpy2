@@ -805,8 +805,10 @@ class Spider(_BaseSpider):
                 except Exception:
                     direct = ""
             if direct:
+                # UA+Referer=站方浏览器播放本征头（2026-12-20 矩阵实测：带 Referer 无一受害、
+                # dyttzyv/RY 系明显受益；LZ 只升不降），与站方可播性严格等价
                 res = {"parse": 0, "playUrl": "", "url": direct,
-                       "header": {"User-Agent": UA}}
+                       "header": {"User-Agent": UA, "Referer": HOST + "/"}}
             else:
                 res = {"parse": 1, "playUrl": "", "url": url,
                        "header": {"User-Agent": UA, "Referer": HOST + "/"}}

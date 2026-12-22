@@ -1,6 +1,6 @@
 {
 "warningText": "网络收集仅自用",
-"wallpaper": "https://imgs.catvod.com/",
+"wallpaper": "https://wallpaper-1tg.pages.dev/",
 "spider":"./jar/XBPQ.jar",
 "lives":[{"name":"综合","type":0,"url":"./tv/电视直播.txt"}],
 
@@ -25,7 +25,6 @@
 {"jar": "./jar/spider.jar","key": "咖啡体育","name": "咖啡体育","type": 3,"api": "csp_SportsKafei","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
 {"jar": "./jar/spider.jar","key": "88看球","name": "88 • 看球","type": 3,"api": "csp_Sports88","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
 {"jar": "./jar/spider.jar","key": "飞球体育","name": "飞球 • 体育","type": 3,"api": "csp_SportsFeiqiu","searchable": 0,"quickSearch": 0,"changeable": 0,"style": {"type": "list"}},
-
 
 
 
@@ -65,7 +64,6 @@
 {"key":"网飞猫","name":"网飞猫","type": 3,"api":"https://fastly.jsdelivr.net/gh/dql521/TVBox@main/py/Ncat.py","searchable":1,"quickSearch":1}, 
 {"key":"ZIP0影视","name":"ZIP0影视","type": 3,"api":"https://sub.lytvs.top/pydl/ZIP0yingshi.py?tk=tk_1f0f1d66","searchable":1,"quickSearch":1},
 {"key":"大师兄","name":"大师兄","type": 3,"api":"https://mpimg.cn/down.php/9f46cd2d278e847a096e1543fb81329b.py","searchable":1,"quickSearch":1},
-{"key":"豌豆PRO","name":"豌豆PRO","type": 3,"api":"https://cdn.gh-proxy.org/https://raw.githubusercontent.com/jie20091116/cat/342e485104866a1205e18f466fbca64a4d407103/TVBOX/PY/PYhudie/%E8%B1%8C%E8%B1%86PRO.py","searchable":1,"quickSearch":1},
 {"key":"短剧聚合","name":"短剧聚合","type": 3,"api":"https://cdn.gh-proxy.org/https://raw.githubusercontent.com/jie20091116/cat/342e485104866a1205e18f466fbca64a4d407103/TVBOX/PY/PYhudie/%E7%9F%AD%E5%89%A7%E8%81%9A%E5%90%88.py","searchable":1,"quickSearch":1},
 {"key":"裤佬全家桶","name":"裤佬全家桶","type": 3,"api":"https://gh-proxy.org/https://github.com/Li-Deng-Hui/ComponentProject/blob/master/py/裤佬全家桶.py","searchable":1,"quickSearch":1},
 {"key":"聚合影视","name":"聚合影视","type": 3,"api":"https://cdn.gh-proxy.org/https://raw.githubusercontent.com/shenjh2023/2024tv/4bd648f328729a9df07786827cdaf285ff7cd882/py/4k%E5%85%8D%E6%89%AB%E8%81%9A%E5%90%88.py","searchable":1,"quickSearch":1},
@@ -93,12 +91,13 @@
 
 {"key":"片库","name":"片库","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://4k01.pianku.online/"}},
 {"key":"奇优影院","name":"奇优影院","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://www.qiyou07.com/"}},
-{"key":"天鹅影视","name":"天鹅影视","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://www.tianey.org/"}},
 {"key":"蛋蛋魔法","name":"蛋蛋魔法","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://www.ddmf.net/"}},
 {"key":"555电影","name":"555电影","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://www.5dy0.top/"}},
 {"key":"首映网","name":"首映网","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://www.mjtechinstall.com/"}},
 {"key":"片吧","name":"片吧","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://www.pianyes.com/"}},
 {"key":"追剧吧","name":"追剧吧","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://www.zjuba4.com/"}},
+{"key":"红叶影院","name":"红叶影院","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://www.hyyycn.cc/"}},
+{"key":"88影视","name":"88影视","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://www.movietv88.cc/"}},
 {"key":"极速追剧","name":"极速追剧","type": 3,"api":"csp_XBPQ","searchable":1,"quickSearch":1,"ext": {"分类url":"https://jisuzhuiju.com/","搜索url":"https://jisuzhuiju.com/search?field=all&keyword={wd}"}},
 
 
@@ -111,19 +110,19 @@
 {"key":"电影星球","name":"电影星球","type":1,"api":"https://www.ysxq.cc/api.php/provide/vod","searchable":1,"quickSearch":1},
 {"key":"艾旦影视","name":"艾旦影视","type":1,"api":"https://www.lovedan.net/api.php/provide/vod/","searchable":1,"quickSearch":1},
 {"key":"西瓜资源","name":"西瓜资源","type":1,"api":"https://xiguazy.tv/api.php/provide/vod/","searchable":1,"quickSearch":1},
+{"key":"淘片资源","name":"淘片资源","type":1,"api":"https://taopianapi.com/cjapi/mc/vod/json.html","searchable":1,"quickSearch":1},
 {"key":"无水印采集","name":"无水印采集","type":1,"api":"https://api.wsyzy.net/api.php/provide/vod/?ac=list","searchable":1,"quickSearch":1},
 {"key":"木吉资源","name":"木吉资源","type":1,"api":"https://mujiziyuan00.com/api.php/provide/vod","searchable":1,"quickSearch":1},
 {"key":"星辰资源","name":"星辰资源","type":1,"api":"https://ys.cxkjg.cn/api/provide/vod","searchable":1,"quickSearch":1},
 {"key":"最大资源","name":"最大资源","type":1,"api":"https://api.zuidapi.com/api.php/provide/vod/?ac=list","searchable":1,"quickSearch":1},
 {"key":"百度资源","name":"百度资源","type":1,"api":"https://api.apibdzy.com/api.php/provide/vod/?ac=list","searchable":1,"quickSearch":1},		
 {"key":"虎牙资源","name":"虎牙资源","type":1,"api":"https://www.huyaapi.com/api.php/provide/vod/at/json","searchable":1,"quickSearch":1},
-{"key":"红牛资源","name":"红牛资源","type":1,"api":"https://www.hongniuzy2.com/api.php/provide/vod/at/josn/","searchable":1,"quickSearch":1},
+{"key":"红牛资源","name":"红牛资源","type":1,"api":"https://www.hongniuzy2.com/api.php/provide/vod/at/josn/","searchable":1},
 {"key":"U酷资源","name":"U酷资源","type":1,"api":"https://api.ukuapi88.com/api.php/provide/vod/?ac=list","searchable":1,"quickSearch":1},
 {"key":"大众资源","name":"大众资源","type":1,"api":"https://dzzy.com/api.php/provide/vod/","searchable":1,"quickSearch":1},
 {"key":"芒果资源","name":"芒果资源","type":0,"api":"https://caiji.mgzyapi.com/api.php/provide/vod/at/xml/","searchable":1,"quickSearch":1},
 {"key":"母鸡资源","name":"母鸡资源","type":1,"api":"https://mujiziyuan00.com/api.php/provide/vod/?ac=list","searchable":1,"quickSearch":1},
 {"key":"吉吉资源","name":"吉吉资源","type":0,"api":"https://caiji.jjzyapi.com/api.php/provide/vod/at/xml/","searchable":1,"quickSearch":1},
-{"key":"淘片资源","name":"淘片资源","type":0,"api":"https://taopianapi.com/cjapi/mc10/vod/xml.html","searchable":1,"quickSearch":1},
 {"key":"猫眼资源","name":"猫眼资源","type":1,"api":"https://api.maoyanapi.top/api.php/provide/vod","playUrl":"https://jx.maoyanjx.top/player/?url=","搜索url":"https://www.maoyanzy.com/index.php/vod/search.html?wd={wd}","searchable":1,"quickSearch":1},
 {"key":"360资源","name":"360资源","type":1,"api":"https://360zy.com/api.php/provide/vod/?ac=list","searchable":1,"quickSearch":1},
 {"key":"极速资源","name":"极速资源","type":1,"api":"https://www.jisuzy.com/api.php/provide/vod/?ac=list","searchable":1,"quickSearch":1},
