@@ -59,6 +59,47 @@ except ImportError:
 
 
 HOST = "https://vidhub.tv"
+# 多域名容灾：4 个镜像站，任一被 DNS 污染/封锁时自动切换（用户截图要求）
+# ============ 成人/伦理向影片精准过滤（防误杀白名单）============
+# 黑名单：明确成人向的完整/半完整片名，逐字匹配（不用宽泛单字，避免误杀正片）
+_ADULT_BLACK = [
+    "变相人妻", "人妻的嘴唇", "女友人妻当自强", "美艳人妻", "仿生人妻子",
+    "和机器人啪啪啪", "啪啪啪能算", "成人内容", "成人派对", "成人练习生",
+    "成人级爱情", "成人教科书", "成人高中", "成人记", "成人生活技能",
+    "闪舞成人版", "成人世界", "成人初学者", "关于爱，仅限成人",
+    "女优的告白", "女优灵", "女优，摔吧", "邻家女优", "明日女优",
+    "成人的选择", "成人网站拐杀案", "成人杂志", "成人礼",
+]
+# 白名单：含敏感词但明确是正常影视，强制放行（防误杀最后防线）
+_ADULT_WHITE = [
+    "千年女优", "映画女优", "我的老婆是女优", "女优这事", "松尾铃木",
+    "犀利人妻", "我的继母", "继母与继姐", "继母是豪门", "成人礼",
+    "长大成人", "成人生赢家", "成人间", "成人世界", "愤怒的伦理学",
+    "伦理课", "花样少男少女", "少男少女", "兄妹", "姐姐", "浴室碎尸案",
+    "名侦探光之美少女", "魔法少女", "少女的呢喃", "屠龙少女", "恋爱兄妹",
+]
+
+def _is_adult(name):
+    """精准判定成人向：命中黑名单且不在白名单才剔除"""
+    if not name:
+        return False
+    for w in _ADULT_WHITE:
+        if w in name:
+            return False
+    for b in _ADULT_BLACK:
+        if b in name:
+            return True
+    return False
+
+
+BACKUP_HOSTS = [
+    "https://vidhub.tv",
+    "https://vidhub1.cc",
+    "https://vidhub2.top",
+    "https://vidhub.cc",
+]
+# 发布页（动态取最新域名兜底，不在首屏同步请求）
+PUBLISH_PAGE = "https://vidhub.link/"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36")
 DEFAULT_PIC = HOST + "/mxstatic/image/logo2.png"
@@ -100,12 +141,15 @@ CLS_DUANJU = [
     {"type_id": "29", "type_name": "短剧"},
 ]
 
+# 一级分类严格 5 个（用户铁律）：电影/连续剧/综艺/动漫/短剧
+# 二级分类(动作片/喜剧片/内地剧...)通过筛选的"剧情"维度访问，不进一级导航
 CLASSES = [
-    {"type_id": "1", "type_name": "电影"},
-    {"type_id": "2", "type_name": "连续剧"},
-    {"type_id": "3", "type_name": "综艺"},
-    {"type_id": "4", "type_name": "动漫"},
-] + [{"type_id": "29", "type_name": "短剧"}] + CLS_MOVIE + CLS_TV
+    {"type_id": "1",  "type_name": "电影"},
+    {"type_id": "2",  "type_name": "连续剧"},
+    {"type_id": "3",  "type_name": "综艺"},
+    {"type_id": "4",  "type_name": "动漫"},
+    {"type_id": "29", "type_name": "短剧"},
+]
 
 # ---------- 站点筛选数据（逐字取自 /vodshow 片库筛选项）----------
 _YEARS = [str(y) for y in range(2026, 2012, -1)]
@@ -153,8 +197,23 @@ _GROUP_OF["3"] = "zy"
 _GROUP_OF["4"] = "dm"
 
 
-def _mk_filter(group):
-    return [
+_TYPE_MAP = {
+    '1': [{"n": '动作片', "v": '6'}, {"n": '喜剧片', "v": '7'}, {"n": '爱情片', "v": '8'}, {"n": '科幻片', "v": '9'}, {"n": '恐怖片', "v": '10'}, {"n": '剧情片', "v": '11'}, {"n": '战争片', "v": '12'}, {"n": '犯罪片', "v": '20'}, {"n": '惊悚片', "v": '21'}, {"n": '冒险片', "v": '22'}, {"n": '悬疑片', "v": '23'}, {"n": '武侠片', "v": '25'}, {"n": '奇幻片', "v": '26'}, {"n": '纪录片', "v": '30'}, {"n": '动画电影', "v": '27'}],
+    '2': [{"n": '内地剧', "v": '13'}, {"n": '港台剧', "v": '14'}, {"n": '日韩剧', "v": '15'}, {"n": '欧美剧', "v": '16'}, {"n": '泰国剧', "v": '28'}, {"n": '短剧', "v": '29'}],
+    '3': [],
+    '4': [],
+    '29': [{"n": '内地剧', "v": '13'}, {"n": '港台剧', "v": '14'}, {"n": '日韩剧', "v": '15'}, {"n": '欧美剧', "v": '16'}, {"n": '泰国剧', "v": '28'}],
+}
+
+def _mk_filter(group, tid=None):
+    fl = []
+    # 类型维度：网站筛选第一行"全部类型"，值为二级分类 tid；无二级分类则不显示
+    _types = _TYPE_MAP.get(str(tid), []) if tid else []
+    if _types:
+        fl.append({"key": "type", "name": "类型",
+                   "value": [{"n": "全部", "v": ""}] +
+                            [{"n": x["n"], "v": x["v"]} for x in _types]})
+    fl += [
         {"key": "class", "name": "剧情",
          "value": [{"n": "全部", "v": ""}] +
                   [{"n": x, "v": x} for x in _CLASS_MAP.get(group, [])]},
@@ -173,12 +232,13 @@ def _mk_filter(group):
         {"key": "order", "name": "排序",
          "value": [{"n": n, "v": v} for n, v in _ORDERS]},
     ]
+    return fl
 
 
 FILTERS = {}
 for _c in CLASSES:
     _tid = _c["type_id"]
-    FILTERS[_tid] = _mk_filter(_GROUP_OF.get(_tid, "movie"))
+    FILTERS[_tid] = _mk_filter(_GROUP_OF.get(_tid, "movie"), _tid)
 
 
 # ===================== 正则 =====================
@@ -256,6 +316,10 @@ class Spider(Spider):
             self.extend = {}
 
         self.site_url = (self.extend.get("site") or HOST).rstrip("/")
+        # 域名轮换列表：当前域排首位，其余备域殿后（零网络，毫秒级）
+        self.hosts = [self.site_url] + [h for h in BACKUP_HOSTS if h.rstrip("/") != self.site_url]
+        self._host_idx = 0
+        self._hosts_refreshed = False
         self.search_limit = int(self.extend.get("search_limit") or 100)
         self.timeout = int(self.extend.get("timeout") or 20)
         self.headers = {
@@ -270,32 +334,92 @@ class Spider(Spider):
         self.default_pic = DEFAULT_PIC
         self._play_cache = {}
         self._search_cache = {}
-        self.log("init[vidhub.tv v1.0 duanju-top]: site=%s" % self.site_url)
+        self.log("init[vidhub.tv v1.1 多域名容灾]: site=%s hosts=%s" % (self.site_url, self.hosts))
 
     # ---------------- 基础 ----------------
     def _fetch(self, url, timeout=None, headers=None):
+        """多域名容灾：URL 拆 path，当前域优先、失败自动切备域重发。
+        成功即记住可用域名索引，后续请求走可用域（不同网络环境自动选路）。"""
+        h = dict(self.headers)
+        if headers:
+            h.update(headers)
+        to = timeout or self.timeout
+
+        # 拆出 path（含 query），拼到各域名上
         try:
-            h = dict(self.headers)
-            if headers:
-                h.update(headers)
-            rsp = self.fetch(url, headers=h, timeout=timeout or self.timeout)
-            text = ""
-            if hasattr(rsp, "text"):
-                text = rsp.text or ""
-            elif hasattr(rsp, "content"):
-                text = rsp.content.decode("utf-8", "ignore")
-            else:
-                text = str(rsp)
-            if "System Error" in text[:600]:
-                self.log("⚠️ 站点返回 System Error: %s" % url)
-                return ""
-            if "人机验证" in text[:1200] or "vod_search_verify_code" in text:
-                self.log("⚠️ 触发人机验证(验证码): %s" % url)
-                return ""
-            return text
+            p = urllib.parse.urlparse(url)
+            path = p.path + (("?" + p.query) if p.query else "")
+        except Exception:
+            path = url
+
+        # 当前域排首位，其余依次；已验证可用的域优先
+        urls = []
+        order = [self._host_idx] + [i for i in range(len(self.hosts)) if i != self._host_idx]
+        for i in order:
+            u = self.hosts[i].rstrip("/") + path
+            if u not in urls:
+                urls.append((i, u))
+
+        for idx, u in urls:
+            try:
+                rsp = self.fetch(u, headers=h, timeout=to)
+                text = ""
+                if hasattr(rsp, "text"):
+                    text = rsp.text or ""
+                elif hasattr(rsp, "content"):
+                    text = rsp.content.decode("utf-8", "ignore")
+                else:
+                    text = str(rsp)
+                if "System Error" in text[:600]:
+                    continue
+                if "人机验证" in text[:1200] or "vod_search_verify_code" in text:
+                    self.log("⚠️ 触发人机验证(验证码): %s" % u)
+                    return ""
+                # 有效页面特征：有影片/模块/播放器内容
+                if text and ("voddetail" in text or "module" in text or
+                             "vodplay" in text or "searchbar" in text or len(text) > 5000):
+                    if idx != self._host_idx:
+                        self.log("✅ 切换到可用域名: %s" % self.hosts[idx])
+                        self._host_idx = idx
+                        self.site_url = self.hosts[idx].rstrip("/")
+                        # 同步 Referer 到新域
+                        self.headers["Referer"] = self.site_url + "/"
+                    return text
+                if text:
+                    return text  # 非典型但非空，直接返回
+            except Exception as e:
+                self.log("fetch FAIL %s -> %s" % (u, str(e)[:80]))
+        # 全部域名失败 -> 尝试从发布页刷新域名（一次性，避免死循环）
+        if not getattr(self, "_hosts_refreshed", False):
+            self._hosts_refreshed = True
+            try:
+                self._refresh_hosts_from_publish()
+                return self._fetch(url, timeout=to, headers=headers)
+            except Exception as e:
+                self.log("发布页刷新域名失败: %s" % str(e)[:80])
+        return ""
+
+    def _refresh_hosts_from_publish(self):
+        """从发布页 vidhub.link 动态提取当前有效域名（失败不影响主流程）"""
+        try:
+            rsp = self.fetch(PUBLISH_PAGE, headers={"User-Agent": UA}, timeout=12)
+            text = rsp.text if hasattr(rsp, "text") else ""
+            doms = re.findall(r'(?:https?://)?([a-z0-9-]+\.(?:cc|top|tv|com|net))', text, re.I)
+            fresh = []
+            for d in doms:
+                d = d.strip().lower()
+                if d.startswith("vidhub") and ("https://" + d) not in fresh:
+                    fresh.append("https://" + d)
+            if fresh:
+                # 把发布页域名合并进轮换列表（去重），当前可用域仍保留
+                merged = list(self.hosts)
+                for fh in fresh:
+                    if fh not in merged:
+                        merged.append(fh)
+                self.hosts = merged
+                self.log("发布页刷新域名: %s" % fresh)
         except Exception as e:
-            self.log("fetch FAIL %s -> %s" % (url, e))
-            return ""
+            self.log("refresh_hosts FAIL: %s" % str(e)[:80])
 
     def _fix_url(self, url):
         if not url:
@@ -320,6 +444,16 @@ class Spider(Spider):
         s = re.sub(r"[ \t\r\f\v]+", " ", s)
         s = re.sub(r"\n{2,}", "\n", s)
         return s.strip()
+
+    def _filter_adult(self, videos):
+        """剔除成人/伦理向影片，白名单防误杀（列表出口统一调用）"""
+        if not videos:
+            return videos
+        out = [v for v in videos if not _is_adult(v.get("vod_name", ""))]
+        removed = len(videos) - len(out)
+        if removed:
+            self.log("成人过滤: 剔除%d部, 保留%d部" % (removed, len(out)))
+        return out
 
     # ---------------- 列表卡通用解析 ----------------
     def _extract_videos(self, html):
@@ -416,7 +550,7 @@ class Spider(Spider):
     def homeVideoContent(self):
         html = self._fetch(self.site_url + "/")
         self.log("home HTML 长度: %d" % len(html))
-        videos = self._extract_videos(html)
+        videos = self._filter_adult(self._extract_videos(html))
         return {"list": videos}
 
     # ---------------- 分类/筛选 ----------------
@@ -448,13 +582,17 @@ class Spider(Spider):
         lang = _val("lang")
         letter = _val("letter")
         year = (extend.get("year") or "").strip()
+        # 类型维度选了二级分类 -> 覆盖 tid（保持一级5分类，二级靠筛选访问）
+        _type = _val("type")
+        if _type and _type.isdigit():
+            tid = _type
 
         url = self._show_url(tid, area, order, cls, lang, letter, year, page)
         self.log("category: %s" % url)
         html = self._fetch(url)
         self.log("  HTML 长度: %d" % len(html))
 
-        videos = self._extract_videos(html)
+        videos = self._filter_adult(self._extract_videos(html))
         pagecount = self._pagecount(html, page)
         if not videos and page > 1:
             # 页码越界（站点返回空页/System Error），回退到实际末页
@@ -506,6 +644,7 @@ class Spider(Spider):
 
         if not items:
             items = self._search_html(key)
+        items = self._filter_adult(items)
         self._search_cache[key] = (now, items)
         return items
 

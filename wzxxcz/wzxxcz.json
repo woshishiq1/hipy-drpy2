@@ -534,25 +534,6 @@
             "timeout": 60
         },
         {
-            "key": "蜡笔",
-            "name": "🖍️蜡笔4K",
-            "type": 3,
-            "api": "csp_PanWebShare",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "changeable": 1,
-            "ext": {
-                "site": [
-                    "https://www.fmcf.fun",
-                    "https://www.mmpanpan.site",
-                    "http://tvpanpan.site",
-                    "http://www.tvpanpan.site"
-                ]
-            },
-            "timeout": 60
-        },
-        {
             "key": "多多",
             "name": "🍥多多弹幕4K弹幕",
             "type": 3,
@@ -796,6 +777,16 @@
             "name": "🍊趣盘搜索",
             "type": 3,
             "api": "csp_QuPanSo",
+            "searchable": 1,
+            "quickSearch": 0,
+            "filterable": 0,
+            "timeout": 60
+        },
+        {
+            "key": "鬼鬼",
+            "name": "🍊鬼鬼搜索",
+            "type": 3,
+            "api": "csp_GuiGui",
             "searchable": 1,
             "quickSearch": 0,
             "filterable": 0,
@@ -1305,6 +1296,15 @@
             "filterable": 0
         },
         {
+            "key": "天鹅",
+            "name": "🦢天鹅影视",
+            "type": 3,
+            "api": "csp_AppTe",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 0
+        },
+        {
             "key": "达达兔影视3",
             "name": "🐇达达兔影视3",
             "type": 3,
@@ -1616,16 +1616,6 @@
             "api": "./py/剧下饭4K.py"
         },
         {
-            "key": "快映fox",
-            "name": "快映影视",
-            "type": 3,
-            "api": "csp_AppFox",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 0,
-            "ext": "./json/ky4kbgq7b273.json"
-        },
-        {
             "key": "追剧猫",
             "name": "🐈追剧猫",
             "type": 3,
@@ -1847,6 +1837,23 @@
             "api": "./py/视界影视.py"
         },
         {
+            "key": "多多影视2",
+            "name": "💡多多影视2",
+            "type": 3,
+            "api": "csp_YunDuo",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "ext": {
+                "host": "https://dduotv.com",
+                "id": "WF-2c064bc5b3400788f31b848849bc3a60f835423ba2dfe69d7ea93974c216e4f2",
+                "dev": "com.web.player",
+                "sk": "WEB-50a8e9c84a1dc05669a692ded99a2dac46527229e607a7be15db88dbc59059d1",
+                "x_client": "8f3d2a1c7b6e5d4c9a0b1f2e3d4c5b6a",
+                "web-sign": "ddtvf65f3a83d8d9ad6f"
+            }
+        },
+        {
             "key": "师兄",
             "name": "💡师兄影视1",
             "type": 3,
@@ -1980,39 +1987,6 @@
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1
-        },
-        {
-            "key": "布布",
-            "name": "👟布布影视",
-            "type": 3,
-            "api": "csp_YunDuo",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": {
-                "host": "https://323433ssdfd.top",
-                "finger": "WF-2c064bc5b3400788f31b848849bc3a60f835423ba2dfe69d7ea93974c216e4f2",
-                "aid": "com.web.player",
-                "sk": "WEB-50a8e9c84a1dc05669a692ded99a2dac46527229e607a7be15db88dbc59059d1",
-                "client": "8f3d2a1c7b6e5d4c9a0b1f2e3d4c5b6a",
-                "sign": "ddtvf65f3a83d6d9ad6f"
-            }
-        },
-        {
-            "key": "马猴影视",
-            "name": "🐒马猴影视",
-            "type": 3,
-            "api": "csp_App3Q",
-            "ext": {
-                "host": "https://skykb.com",
-                "finger": "SF-A962FEC75DA28D7514F2A16580334272A78AC0A8429F10C94F47C1BAFC876E3F",
-                "updateId": "43c1ef69-3748-aaeb-317f-c621c77653ee",
-                "deviceBrand": "vivo",
-                "deviceModel": "V2309A",
-                "pkg": "com.damahou.tv",
-                "sk": "SK-woniu-thanks",
-                "ver": "1"
-            }
         },
         {
             "key": "韩圈",

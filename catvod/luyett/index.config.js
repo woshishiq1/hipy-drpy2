@@ -132,11 +132,79 @@ var index_config_default = {
   guazi: {
     urls: ["https://api.bp7kprw.com/Pc", "https://sdapi.cfxyr5z.com/Pc", "http://sdapi.cfxyr5z.com/Pc", "https://api.yamkxn4.com/Pc"]
   },
+  keke: {
+    urls: ["https://www.kkys20.com", "https://vres.jzxjlj.com"]
+  },
+  aggduanju: {
+    urls: ["https://freevideo.zqqds.cn", "https://api-store.qmplaylet.com", "https://mbd.baidu.com", "https://new.tianjinzhitongdaohe.com", "https://api.drama.9ddm.com", "https://xifan-api-cn.youlishipin.com", "http://read.api.duodutek.com", "https://sv.baidu.com", "https://api.app.gxshxy.com", "https://djw123.com", "https://minidrama-api.contentchina.com", "https://www.duanju55.com"]
+  },
+  quanwang: {
+    urls: [
+      "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/json",
+      "https://api.wsyzy.net/api.php/provide/vod",
+      "https://cj.lziapi.com/api.php/provide/vod",
+      "https://api.1080zyku.com/inc/api_mac10.php",
+      "https://tyyszy.com/api.php/provide/vod/",
+      "https://bfzyapi.com/api.php/provide/vod/",
+      "https://xsd.sdzyapi.com/api.php/provide/vod/",
+      "https://suoniapi.com/api.php/provide/vod/",
+      "https://www.hongniuzy2.com/api.php/provide/vod/",
+      "https://caiji.maotaizy.cc/api.php/provide/vod/",
+      "https://www.huyaapi.com/api.php/provide/vod/",
+      "https://caiji.dbzy.tv/api.php/provide/vod/",
+      "https://dbzy.tv/api.php/provide/vod/",
+      "https://hhzyapi.com/api.php/provide/vod/",
+      "https://cj.rycjapi.com/api.php/provide/vod/",
+      "https://api.ukuapi.com/api.php/provide/vod",
+      "https://ikunzyapi.com/api.php/provide/vod",
+      "https://api.wujinapi.cc/api.php/provide/vod",
+      "https://api.guangsuapi.com/api.php/provide/vod",
+      "https://collect.wolongzyw.com/api.php/provide/vod",
+      "https://api.xinlangapi.com/xinlangapi.php/provide/vod",
+      "https://api.wwzy.tv/api.php/provide/vod",
+      "https://m3u8.apiyhzy.com/api.php/provide/vod",
+      "https://api.niuniuzy.me/api.php/provide/vod",
+      "https://api.apibdzy.com/api.php/provide/vod",
+      "https://subocaiji.com/api.php/provide/vod",
+      "https://jinyingzy.com/api.php/provide/vod",
+      "https://sdzyapi.com/api.php/provide/vod",
+      "https://cj.ffzyapi.com/api.php/provide/vod",
+      "https://p2100.net/api.php/provide/vod",
+      "https://mozhuazy.com/api.php/provide/vod",
+      "https://www.mdzyapi.com/api.php/provide/vod",
+      "https://caiji.xgzyapi.com/api.php/provide/vod/",
+      "https://98zy.vip/api.php/provide/vod/",
+      "https://hhzyapi.com/api.php/provide/vod/",
+      "https://cdn.dzzyapi.com/api.php/provide/vod/"
+    ]
+  },
+  ximalaya: {
+    urls: ["https://m.ximalaya.com", "https://api.cenguigui.cn"]
+  },
   getav: {
     urls: ["https://getav.co"]
   },
   yeshe: {
     urls: ["https://yesheai.com", "https://yeshe.tv", "https://www.yesheai.com", "https://www.yeshe.tv"]
+  },
+  twixive: {
+    urls: ["https://twixive.net"]
+  },
+  heiliao: {
+    urls: ["https://jetyz1.wqbxlomb.cc", "https://51hlws.com"]
+  },
+  chigua: {
+    urls: ["https://51cg1.com"]
+  },
+  duanju: {
+    urls: ["https://7maoduanju.com", "https://jinguoduanju.app", "https://www.yeguodj.com", "https://huangguo.video"],
+    qm: "https://7maoduanju.com",
+    jg: "https://jinguoduanju.app",
+    yg: "https://www.yeguodj.com",
+    hg: "https://huangguo.video"
+  },
+  kissjav: {
+    urls: ["https://kissjav.li"]
   },
   passcode: {
     enter: "99",
@@ -185,7 +253,11 @@ var index_config_default = {
       {"key": "nodejs_fktv", "name": "🎬 凡客TV", "enable": true},
       {"key": "nodejs_aizj", "name": "🎬 爱追剧", "enable": true},
       {"key": "nodejs_guazi", "name": "🎬 瓜子影视", "enable": true},
+      {"key": "nodejs_keke", "name": "🎬可可影视", "enable": true},
+      {"key": "nodejs_aggduanju", "name": "🎬聚合短剧", "enable": true},
+      {"key": "nodejs_quanwang", "name": "🎬聚合采集", "enable": true},
       {"key": "nodejs_bili_all", "name": "🎬 哔哩哔哩", "enable": true},
+      {"key": "nodejs_ximalaya", "name": "🎧喜马拉雅", "enable": true},
       {"key": "nodejs_sharemount", "name": "📦 网盘合集", "enable": true},
       {"key": "nodejs_mycloud", "name": "⭐️ 我的网盘", "enable": true},
       {"key": "nodejs_alist_tvbox", "name": "🎬 Alist-TVbox", "enable": true},
@@ -194,6 +266,11 @@ var index_config_default = {
       {"key": "nodejs_alist_ceshi", "name": "♻️ Alist 测试", "enable": true},
       {"key": "nodejs_getav", "name": "🔞GetAV", "enable": true},
       {"key": "nodejs_yeshe", "name": "🔞夜社短剧", "enable": true},
+      {"key": "nodejs_twixive", "name": "🔞TwiXive", "enable": true},
+      {"key": "nodejs_heiliao", "name": "🔞51黑料", "enable": true},
+      {"key": "nodejs_chigua", "name": "🔞51吃瓜", "enable": true},
+      {"key": "nodejs_duanju", "name": "🔞聚合短剧", "enable": true},
+      {"key": "nodejs_kissjav", "name": "🔞KissJAV", "enable": true},
       {"key": "nodejs_baseset", "name": "⚙️ 配置中心", "enable": true},
       {"key": "nodejs_push", "name": "🚀 手动推送", "enable": true}
     ]
