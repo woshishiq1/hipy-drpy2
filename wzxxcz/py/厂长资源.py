@@ -167,7 +167,7 @@ _FILTER_TABLE = {
 
 _GROUP_NAME = {"type": "类型", "area": "地区", "by": "排序", "class": "剧情",
                "lang": "语言", "letter": "字母", "year": "年份"}
-_GROUP_ORDER = ["type", "area", "by", "class", "lang", "letter", "year"]
+_GROUP_ORDER = ["type", "class", "area", "year", "lang", "letter", "by"]
 
 FILTERS = {}
 for _tid, _groups in _FILTER_TABLE.items():
@@ -210,6 +210,9 @@ _RE_DETAIL_SKETCH = re.compile(
     r'<span[^>]*class="[^"]*detail-sketch[^"]*"[^>]*>([\s\S]*?)</span>', re.S | re.I)
 _RE_DETAIL_P = re.compile(
     r'<div[^>]*class="[^"]*detail[^"]*"[^>]*>\s*<p>([\s\S]*?)</p>', re.S | re.I)
+# 网站默认展示的简介段: <p><b style=red>简介: ...</p>
+_RE_INTRO_P = re.compile(
+    r'<p>\s*<b[^>]*>\s*简介\s*[:：]\s*</b>([\s\S]*?)</p>', re.S | re.I)
 _RE_META_DESC = re.compile(
     r'<meta[^>]*name=["\']description["\'][^>]*content=["\']([^"\']*)["\']', re.I)
 
@@ -302,6 +305,18 @@ class Spider(Spider):
         s = re.sub(r"\n{2,}", "\n", s)
         return s.strip()
 
+    def _clean_intro(self, s):
+        """简介保真: 仅去标签与首尾空白, 保留网站原文换行/全角缩进"""
+        if not s:
+            return ""
+        s = re.sub(r"<br\s*/?>", "\n", s, flags=re.I)
+        s = re.sub(r"<[^>]+>", "", s)
+        s = (s.replace("&nbsp;", " ").replace("\xa0", " ")
+              .replace("&amp;", "&").replace("&quot;", '"')
+              .replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">"))
+        s = re.sub(r"^(?:简介|剧情)\s*[:：]\s*", "", s.strip())
+        return s.strip()
+
     def _is_adult(self, name):
         low = (name or "").lower()
         for w in _ADULT_WORDS:
@@ -319,10 +334,9 @@ class Spider(Spider):
                 ext = json.loads(ext)
             except Exception:
                 ext = {}
-        # 类型维度是独立子 tid, 切换后其他筛选按网站行为重置
+        # 类型维度是独立子 tid; 网站在子 tid 下仍可与剧情/地区/年份/语言/字母/排序叠加
         if ext.get("type"):
             segs[0] = str(ext.get("type"))
-            ext = {}
         for k in ("area", "by", "class", "lang", "letter", "year"):
             v = ext.get(k)
             if v in ("", None, "全部"):
@@ -332,12 +346,13 @@ class Spider(Spider):
             if idx is None:
                 continue
             if k == "letter" and v in ("0", "0-9"):
-                segs[5] = "0"
-                if nseg > 6:
-                    segs[6] = "9"
+                # 网站 URL 将 "0-9" 作为单个段值, 不拆成两段
+                segs[5] = "0-9"
             else:
                 segs[idx] = urllib.parse.quote(v, safe="")
-        segs[SEG_IDX["pg"]] = str(int(pg) if pg else 1)
+        # 网站第1页筛选 href 不写页码, 第2页起写页码, 逐字符保持一致
+        pg = int(pg) if pg else 1
+        segs[SEG_IDX["pg"]] = "" if pg <= 1 else str(pg)
         return "%s/cdvodshow/%s.html" % (self.site_url, "-".join(segs))
 
     def _build_search_url(self, key, pg=1):
@@ -500,21 +515,19 @@ class Spider(Spider):
                 body = lm.group(2)
                 links = [self._clean(x) for x in _RE_A_TEXT.findall(body)]
                 vals = [x for x in links if x] if links else [self._clean(body)]
-                meta[label] = ", ".join(vals)
+                # 网站原样以空格分隔各链接文本, 不额外加逗号
+                meta[label] = " ".join(vals)
 
-        # 简介: 优先网站展开后的完整剧情, 多层兜底; 加固定前缀
+        # 简介: 与网站默认展示一致 —— 优先可见的 <p>简介: 段, 其次 detail-sketch,
+        # 最后才兜底隐藏的 detail-content(点"详情"才展开, 常含多余花絮段), 保留原文换行/缩进
         content = ""
-        for pat in (_RE_DETAIL_CONTENT, _RE_DETAIL_SKETCH, _RE_DETAIL_P):
+        for pat in (_RE_INTRO_P, _RE_DETAIL_P, _RE_DETAIL_SKETCH, _RE_DETAIL_CONTENT):
             m = pat.search(html)
             if m:
-                content = self._clean(m.group(1))
-                content = re.sub(r"^(?:简介|剧情)\s*[:：]\s*", "", content)
+                content = self._clean_intro(m.group(1))
                 if content:
                     break
-        if not content:
-            m = _RE_META_DESC.search(html)
-            if m:
-                content = self._clean(m.group(1))
+        # 网站无剧情介绍时仅输出前缀, 不拿 meta 模板文字充数
         content = INTRO_PREFIX + ("\n" + content if content else "")
 
         score = ""
@@ -568,6 +581,7 @@ class Spider(Spider):
             "vod_area": meta.get("地区", ""),
             "vod_year": meta.get("年份", ""),
             "vod_lang": meta.get("语言", ""),
+            "vod_update": meta.get("更新", ""),
             "vod_play_from": "$$$".join(play_from),
             "vod_play_url": "$$$".join(play_url),
         }]}

@@ -4007,9 +4007,9 @@
             "searchable": 1,
             "changeable": 1,
             "ext": {
-                "url": "http://103.217.190.91:5566",
-                "dataKey": "hagYExMdMkeWfemK",
-                "dataIv": "hagYExMdMkeWfemK",
+                "site": "https://xinlanyinghb.oss-cn-wuhan-lr.aliyuncs.com/lysjzx.txt",
+                "dataKey": "URTv126FWgep6QQy",
+                "dataIv": "URTv126FWgep6QQy",
                 "init": "initV122",
                 "ua": "okhttp/3.10.0"
             }

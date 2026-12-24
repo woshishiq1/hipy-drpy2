@@ -181,6 +181,15 @@ var index_config_default = {
   ximalaya: {
     urls: ["https://m.ximalaya.com", "https://api.cenguigui.cn"]
   },
+  qingting: {
+    urls: ["https://m.qingting.fm", "https://webapi.qtfm.cn", "https://search.qtfm.cn"]
+  },
+  tingyou: {
+    urls: ["https://tingyou.fm", "https://appp.fdhtbz.cn/api/h5/listening", "https://tingyou.fm/listening-api"]
+  },
+  huashijie: {
+    urls: ["https://huashijie.tv"]
+  },
   getav: {
     urls: ["https://getav.co"]
   },
@@ -205,6 +214,9 @@ var index_config_default = {
   },
   kissjav: {
     urls: ["https://kissjav.li"]
+  },
+  chengguo: {
+    urls: ["https://chengguodj.com"]
   },
   passcode: {
     enter: "99",
@@ -232,7 +244,6 @@ var index_config_default = {
       {"key": "nodejs_douban", "name": "☘️ 豆瓣", "enable": true},
       {"key": "nodejs_wanoujuhe", "name": "☁️ 玩偶", "enable": true},
       {"key": "nodejs_wouniu", "name": "☁️ 蜗牛", "enable": true},
-      {"key": "nodejs_panlian", "name": "☁️ 盘链", "enable": true},
       {"key": "nodejs_filejin", "name": "☁️ 观影", "enable": true},
       {"key": "nodejs_jying", "name": "☁️ 聚影", "enable": true},
       {"key": "nodejs_pansou", "name": "☁️ 盘搜", "enable": true},
@@ -258,6 +269,9 @@ var index_config_default = {
       {"key": "nodejs_quanwang", "name": "🎬聚合采集", "enable": true},
       {"key": "nodejs_bili_all", "name": "🎬 哔哩哔哩", "enable": true},
       {"key": "nodejs_ximalaya", "name": "🎧喜马拉雅", "enable": true},
+      {"key": "nodejs_qingting", "name": "🎧蜻蜓FM", "enable": true},
+      {"key": "nodejs_tingyou", "name": "🎧听友听书", "enable": true},
+      {"key": "nodejs_huashijie", "name": "📺华视界直播", "enable": true},
       {"key": "nodejs_sharemount", "name": "📦 网盘合集", "enable": true},
       {"key": "nodejs_mycloud", "name": "⭐️ 我的网盘", "enable": true},
       {"key": "nodejs_alist_tvbox", "name": "🎬 Alist-TVbox", "enable": true},
@@ -271,6 +285,7 @@ var index_config_default = {
       {"key": "nodejs_chigua", "name": "🔞51吃瓜", "enable": true},
       {"key": "nodejs_duanju", "name": "🔞聚合短剧", "enable": true},
       {"key": "nodejs_kissjav", "name": "🔞KissJAV", "enable": true},
+      {"key": "nodejs_chengguo", "name": "🔞橙果短剧", "enable": true},
       {"key": "nodejs_baseset", "name": "⚙️ 配置中心", "enable": true},
       {"key": "nodejs_push", "name": "🚀 手动推送", "enable": true}
     ]
