@@ -1916,7 +1916,9 @@ class YidongDrive:
 # 站点配置（18 站，镜像来自 jar 配置）
 # ---------------------------------------------------------------------------
 SITES = [
-    {"id": "玩偶",  "name": "玩偶", "type": "wogg",
+        # ===== 新增：pomo.mom 4K原盘站（Emlog；详情页明文网盘链接，只收网盘不收磁力） =====
+    {"id": "pomo", "name": "pomo", "type": "pomo", "site": ["https://pomo.mom"]},
+{"id": "玩偶",  "name": "玩偶", "type": "wogg",
      "site": ["https://www.wogg.net", "https://wogg.xxooo.cf", "https://woggpan.xxooo.cf"]},
     {"id": "木偶",  "name": "木偶", "type": "webshare",
      "site": ["https://123.666291.xyz", "https://666.666291.xyz",
@@ -2045,6 +2047,87 @@ def _extract_pans(text):
 
 
 # ----- 苹果CMS 模板（webshare / wogg） -----
+# ---------------------------------------------------------------------------
+# pomo.mom（4K原盘免费下载，Emlog 程序）
+# 列表：分类 /{slug}（分页 /{slug}/page/N）、搜索 /?keyword=kw（分页 &page=N）
+# 详情：HTML 明文直出网盘链接（data-url="..."），磁力也在其中——按需求【只收网盘，丢弃磁力】
+# ---------------------------------------------------------------------------
+_POMO_PINNED = {"3684", "4200"}   # 全站置顶推荐（龙餐馆/奥德赛），每个页面都出现，剔除防噪音
+
+
+def _pomo_parse_list(html):
+    """列表页：电影卡片（标题在 img alt 里、海报在 img src 里）→ vod 列表"""
+    vods, seen = [], set()
+    cards = re.split(r'(?=<a href="https?://pomo\.mom/\d+"[^>]*class="block)', html or "")
+    for c in cards[1:]:
+        m = re.search(r'href="https?://pomo\.mom/(\d+)"', c)
+        if not m:
+            continue
+        vid = m.group(1)
+        ma = re.search(r'alt="([^"]{1,100})"', c)
+        mi = re.search(r'<img[^>]+src="(https?://[^"]+)"', c)
+        name = (ma.group(1) if ma else "").strip()
+        if not name or vid in seen or vid in _POMO_PINNED:
+            continue
+        seen.add(vid)
+        vods.append({"vod_id": "https://pomo.mom/%s" % vid, "vod_name": name,
+                     "vod_pic": mi.group(1) if mi else "", "vod_remarks": "4K原盘"})
+    return vods
+
+
+def pomo_category(site, tid, pg, extend):
+    base = site["url"].rstrip("/")
+    slug = str(tid).strip("/")
+    p = int(pg or 1)
+    if not slug or slug == "pomo":
+        url = base + ("/page/%d" % p if p > 1 else "/")
+    else:
+        url = "%s/%s" % (base, slug) + ("/page/%d" % p if p > 1 else "")
+    return _pomo_parse_list(http_get(site["session"], url, timeout=10))
+
+
+def pomo_search(site, key, pg):
+    base = site["url"].rstrip("/")
+    p = int(pg or 1)
+    url = "%s/?keyword=%s" % (base, quote(key)) + ("&page=%d" % p if p > 1 else "")
+    return _pomo_parse_list(http_get(site["session"], url, timeout=10))
+
+
+def pomo_detail(site, url):
+    """详情页 → (pans, title, pic, content)。只收网盘链接（PAN_RES 匹配），磁力天然被过滤"""
+    html = http_get(site["session"], url, timeout=10)
+    title = ""
+    mt = re.search(r"<title>([^<]+)</title>", html or "")
+    if mt:
+        title = re.sub(r"[\s\-–—]*4K原盘免费下载.*$", "", mt.group(1)).strip()
+    pic = ""
+    mp = (re.search(r'<meta[^>]+property="og:image"[^>]+content="([^"]+)"', html or "")
+          or re.search(r'<img[^>]+src="([^"]+)"[^>]*(?:cover|poster)', html or ""))
+    if mp:
+        pic = mp.group(1)
+    content = ""
+    text = re.sub(r"<[^>]+>", "", html or "")
+    mc = re.search(r"剧情简介(.{10,800}?)(?:影视剧照|资源下载)", text, re.S)
+    if mc:
+        content = re.sub(r"\s+", " ", mc.group(1)).strip()
+    pans = {}
+    for m in re.finditer(r'data-url="([^"]+)"', html or ""):
+        u = m.group(1)
+        for kind, rx in PAN_RES:
+            if rx.search(u):
+                pans.setdefault(kind, [])
+                if u not in pans[kind]:
+                    pans[kind].append(u)
+                break
+    # ② 夸克等链接在 JS insertAdjacentHTML 字符串里注入，不在属性里：对整个 HTML 再扫一遍
+    for kind, rx in PAN_RES:
+        for u in rx.findall(html or ""):
+            pans.setdefault(kind, [])
+            if u not in pans[kind]:
+                pans[kind].append(u)
+    return pans, title, pic, content
+
+
 def maccms_categories(site):
     if site["type"] == "wogg":
         return FILTERS_WOGG["cateId"]
@@ -3260,6 +3343,7 @@ class Spider(Spider):
         self.proxy = LocalStreamProxy.instance()
         self.proxy.thread = 96  # 内部固定最佳实测档位；忽略旧配置中的 accel_thread
         self._play_cache = {}  # UC/夸克链接有效性缓存 {url: (可播, 时间戳, TTL)}
+        self._warm = {}          # 后台续验的搜索结果缓存 {(key,pg): [vod,...]}，重搜同一关键词直接上榜
         self._slow_cache = {}  # 直链"是否被限速"判定缓存 {url: (slow, 时间戳)}
         self._link_cache = {}  # 详情页UC/夸克链接缓存 {real_id: ({kind: [url,...]}, 时间戳)}
         self.sites = {}
@@ -3292,8 +3376,10 @@ class Spider(Spider):
         site["_dead_until"] = time.time() + secs
 
     def _uc_playable(self, url):
-        """强检测：分享未过期 + 能匿名展开出视频 + 匿名直链可取 + CDN 头探测可连。
-        可播缓存 6h；不可播只缓存 10 分钟（防网络抖动误杀后长期消失）"""
+        """UC 匿名链路强检测（完整四级，宁可慢不可漏）：
+        ① sharepage/token 分享没过期 ② sharepage/detail 能展开出视频文件
+        ③ file/download 匿名能取到直链 ④ 直链 CDN 可连（Range 头探测，带 Referer）
+        可播缓存 6h；不可播只缓存 10 分钟（防网络抖动误杀）"""
         ent = self._play_cache.get(url)
         if ent and time.time() - ent[1] < (ent[2] if len(ent) > 2 else 6 * 3600):
             return ent[0]
@@ -3303,7 +3389,8 @@ class Spider(Spider):
             if items:
                 it = items[0]
                 dl = self.uc.download_url_anon(it["pwd_id"], it["fid"], it["share_fid_token"])
-                ok = bool(dl) and self.uc.stream_alive(dl)
+                if dl:
+                    ok = self.uc.stream_alive(dl)
         except Exception:
             ok = False
         self._play_cache[url] = (ok, time.time(), 6 * 3600 if ok else 600)
@@ -3452,10 +3539,12 @@ class Spider(Spider):
         """只留带 UC 链接的条目；check_play 时进一步验证分享未过期能播"""
         return self._verify_pan(site, vods, check_play=check_play, kinds=("UC",))
 
-    def _verify_mixed(self, vods, check_play=True, timeout=VERIFY_TIMEOUT, workers=16):
+    def _verify_mixed(self, vods, check_play=True, timeout=VERIFY_TIMEOUT, workers=16, enough=0):
         """跨站统一验 UC（vods 需带 _sid0 标记站源）。
         旧做法是每个站各自起一个线程池顺序验，慢站会把整轮拖满；
-        这里全候选共享一个池 + 全局时限，as_completed 先验完先出，超时直接收尾"""
+        这里全候选共享一个池 + 全局时限，as_completed 先验完先出，超时直接收尾。
+        ★ enough>0（搜索用）：收够 enough 条立即 cancel 剩余 future 返回——
+          搜索只要第一屏结果，慢站慢链不再陪跑满全局时限"""
         out = []
         # ★ 聚合模式：五个免登引擎全测（UC/夸克/小飞机/蓝奏/移动云盘）；
         #   任一能播即保留（"或"语义）
@@ -3465,25 +3554,7 @@ class Spider(Spider):
         # 双模式时限同步放大，避免验不完被整体超时砍掉、结果偏少
         timeout = timeout * max(1, len(kinds))
         def work(v):
-            site = self.sites.get(v.get("_sid0", ""))
-            if not site:
-                return None
-            try:
-                all_links = self._vod_pan_links(site, v["vod_id"])
-                links = []
-                for k in kinds:
-                    links += all_links.get(k) or []
-                if not links:
-                    return None
-                if not check_play:
-                    return v
-                for k in kinds:
-                    for u in (all_links.get(k) or [])[:2]:
-                        if self._playable(u, k):
-                            return v
-                return None
-            except Exception:
-                return None
+            return self._verify_one(v, kinds, check_play)
         ex = ThreadPoolExecutor(max_workers=workers)
         try:
             futs = [ex.submit(work, v) for v in vods]
@@ -3494,11 +3565,37 @@ class Spider(Spider):
                         out.append(r)
                 except Exception:
                     pass
+                if enough and len(out) >= enough:      # ★ 收够即走
+                    break
+            for f in futs:                              # 没收完的别再白跑
+                f.cancel()
         except Exception:
             pass  # as_completed 超时抛 TimeoutError，已验出的照出
         finally:
             ex.shutdown(wait=False)
         return out
+
+    def _verify_one(self, v, kinds, check_play=True):
+        """单条候选强检测（_verify_mixed 的工作单元，管线搜索也复用）"""
+        site = self.sites.get(v.get("_sid0", ""))
+        if not site:
+            return None
+        try:
+            all_links = self._vod_pan_links(site, v["vod_id"])
+            links = []
+            for k in kinds:
+                links += all_links.get(k) or []
+            if not links:
+                return None
+            if not check_play:
+                return v
+            for k in kinds:
+                for u in (all_links.get(k) or [])[:2]:
+                    if self._playable(u, k):
+                        return v
+            return None
+        except Exception:
+            return None
 
     def isVideoFormat(self, url):
         return url.lower().endswith(VIDEO_EXT)
@@ -3657,6 +3754,8 @@ class Spider(Spider):
                 vods = gardenmix_category(site, tid, pg, extend or {})
             elif t == "bbs":
                 vods = bbs_category(site, tid, pg, extend or {})
+            elif t == "pomo":
+                vods = pomo_category(site, tid, pg, extend or {})
             else:
                 vods = []
         except Exception:
@@ -3709,6 +3808,8 @@ class Spider(Spider):
             return dmhy_search(site, key, pg)
         if t == "bbs":
             return bbs_search(site, key, pg)
+        if t == "pomo":
+            return pomo_search(site, key, pg)
         return []
 
     @staticmethod
@@ -3725,28 +3826,103 @@ class Spider(Spider):
 
     def searchContent(self, key, quick, pg="1"):
         if self.pan_only:
-            # UC专站搜索：全部站点都搜，候选统一过 UC 强检测（检测本身不变），结果不去重。
-            # 先并行只取候选，再共享线程池限时验播：慢站不再把整轮拖满还被整体丢弃
+            # UC专站搜索：边搜边验管线——搜索线程产出候选直接进队列，
+            # 验播线程池立刻开验，不预设结果上限：全部验完/搜完才返回，全局死线(20s)兜底。
+            # 旧两段式：取候选10s + 验播10s 串行叠加 ≈ 20s；管线后搜索/验播重叠，且验播缓存(6h)让重搜秒出
+            kinds = tuple(sorted(self.mode_pans)) if self.mode_pans else (
+                "UC", "夸克", "小飞机", "蓝奏", "移动云盘")
+            warm_key = (str(key), str(pg))
+            pre = self._warm.pop(warm_key, [])
+            # 兜底死线 20s：一次把能验的全验完再返回；没验完的仍转后台续验（_warm），重搜同关键词全量上榜且 3s 快速补新。
+            # 有后台续验的存货时只快速补新，3s 即可
+            deadline = time.time() + (3 if pre else 20)
+            cand_q = _queue.Queue()
+            stop = threading.Event()
+            ok, ok_lock = [], threading.Lock()
+
             def fetch(site):
-                if self._site_dead(site):
-                    return []
+                if stop.is_set() or self._site_dead(site):
+                    return
                 _ensure_url(site)
+                if stop.is_set():
+                    return
                 try:
                     vods = self._site_search(site, key, pg)
                 except Exception:
                     self._mark_dead(site)
-                    vods = []
+                    return
                 for v in vods[:12]:
                     v["_sid0"] = site["id"]
-                return vods[:12]
-            cands = self._run_parallel(list(self.sites.values()), fetch, self.SEARCH_TIMEOUT)
-            ok = self._verify_mixed(cands, check_play=True, timeout=self.VERIFY_TIMEOUT)  # 强检测：只留真能播的
-            for v in ok:
+                    cand_q.put(v)
+
+            def verify():
+                while not stop.is_set():
+                    try:
+                        v = cand_q.get(timeout=0.3)
+                    except _queue.Empty:
+                        continue
+                    try:
+                        r = self._verify_one(v, kinds, check_play=True)
+                    except Exception:
+                        r = None
+                    if r is not None:
+                        with ok_lock:
+                            ok.append(r)
+
+            def _post(v):
+                """统一后处理：站名前缀 vod_id + 剧名编码 + 备注"""
                 sid = v.pop("_sid0", "")
                 v["vod_id"] = f"{sid}@{v['vod_id']}"
                 self._tag_title(v)
                 v["vod_remarks"] = f"{sid} | {v.get('vod_remarks', '')}".strip(" |")
-            return {"list": ok}
+                return v
+
+            sex = ThreadPoolExecutor(max_workers=max(1, len(self.sites)))
+            vex = ThreadPoolExecutor(max_workers=32)
+            futs = [sex.submit(fetch, s) for s in self.sites.values()]
+            vfuts = [vex.submit(verify) for _ in range(32)]
+            while time.time() < deadline:
+                if all(f.done() for f in futs) and cand_q.empty():
+                    break                       # 全部搜完+验完
+                time.sleep(0.2)
+            finished = all(f.done() for f in futs) and cand_q.empty()
+            stop.set()
+            sex.shutdown(wait=False)
+            vex.shutdown(wait=False)
+            res = pre + [_post(v) for v in ok]
+            # ★ 接着验接着搜：时限到了没验完的候选，后台继续验完存 _warm，
+            #   同一关键词再搜时全量上榜（配合 6h 验播缓存，重搜基本秒出）
+            if not finished:
+                snap = len(ok)
+                def _harvest():
+                    for f in futs:
+                        try:
+                            f.result()
+                        except Exception:
+                            pass
+                    rest = []
+                    while True:                 # 收走队列里还没验的
+                        try:
+                            rest.append(cand_q.get(timeout=0.5))
+                        except _queue.Empty:
+                            break
+                    time.sleep(0.5)             # 等 verify 线程把最后几条写入 ok
+                    extra = ok[snap:]
+                    if rest:
+                        with ThreadPoolExecutor(max_workers=16) as ex2:
+                            f2 = [ex2.submit(self._verify_one, v, kinds, True) for v in rest]
+                            for f in as_completed(f2):
+                                try:
+                                    r = f.result()
+                                    if r is not None:
+                                        extra.append(r)
+                                except Exception:
+                                    pass
+                    extra = [_post(v) for v in extra]
+                    if extra:
+                        self._warm[warm_key] = extra
+                threading.Thread(target=_harvest, daemon=True).start()
+            return {"list": res}
         def do(site):
             if self._site_dead(site):
                 return []
@@ -3876,6 +4052,8 @@ class Spider(Spider):
                         pans[name] = [real_id]
                 # 剧名：①vod_id 里的 _t 编码（历史/收藏回放）②搜索缓存；都 miss 交给 _build_vod 文件名兜底
                 title, pic, content = tagged or _LINK_TITLES.get(real_id, ""), "", ""
+            elif t == "pomo":
+                pans, title, pic, content = pomo_detail(site, real_id)
             else:  # bbs / zhinan / shuangxing：详情页通用正则
                 pans, raw_html = page_detail_pans(site, real_id)
                 title, pic, content = "", "", ""

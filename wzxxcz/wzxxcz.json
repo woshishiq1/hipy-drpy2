@@ -833,8 +833,8 @@
             "quickSearch": 1,
             "ext": {
                 "site": [
-                    "https://www.hdmoli.me",
-                    "https://www.hdmoli.org"
+                    "https://www.hdmoli.com",
+                    "https://www.hdmoli.pro"
                 ]
             },
             "timeout": 60
@@ -1400,16 +1400,16 @@
             "api": "./py/看看鸭.py"
         },
         {
-            "key": "麻花影视2",
-            "name": "🌯麻花影视2",
+            "key": "麻花影院",
+            "name": "🌯麻花影院",
             "type": 3,
-            "api": "./py/麻花影视.py"
+            "api": "./py/麻花影院.py"
         },
         {
-            "key": "欧洲影院",
-            "name": "💡欧洲影院",
+            "key": "可可影视",
+            "name": "💡可可影视",
             "type": 3,
-            "api": "./py/欧洲影院.py"
+            "api": "./py/可可影视.py"
         },
         {
             "key": "电影侠",
@@ -1980,6 +1980,15 @@
             }
         },
         {
+            "key": "看么",
+            "name": "🍊看么影视",
+            "type": 3,
+            "api": "csp_KanJuMe",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 0
+        },
+        {
             "key": "咕噜",
             "name": "🌾咕噜影视1",
             "type": 3,
@@ -2241,6 +2250,19 @@
             }
         },
         {
+            "key": "星缘",
+            "name": "🌠星梦影视",
+            "type": 3,
+            "api": "csp_AppGet",
+            "searchable": 1,
+            "changeable": 1,
+            "ext": {
+                "site": "https://ys.vidz.asia/yz.txt",
+                "dataKey": "29f93259f461f29c",
+                "dataIv": "29f93259f461f29c"
+            }
+        },
+        {
             "key": "茉莉Get",
             "name": "🌸茉莉影视",
             "type": 3,
@@ -2253,13 +2275,6 @@
                 "dataIv": "88689667dce61725",
                 "ua": "ExoPlayerLib/2.18.1"
             }
-        },
-        {
-            "key": "华数",
-            "name": "🥇华数影视",
-            "type": 3,
-            "api": "./py/华数.py",
-            "changeable": 1
         },
         {
             "key": "py_文才",

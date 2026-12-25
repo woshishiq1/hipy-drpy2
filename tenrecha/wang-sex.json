@@ -296,18 +296,6 @@
       "jar"       : "./jar/xc0126.jar",
       "filterable": 1
     },
-    {
-      "key"       : "Jable",
-      "name"      : "Jable(海外)",
-      "type"      : 3,
-      "api"       : "csp_Jable",
-      "spider"    : "./jar/pg-0923.jar",
-      "changeable": 1,
-      "ext"       : "127.0.0.1:10072$$$null$$$1",
-      "style"     : {"type": "rect", "ratio": 1.77},
-      "timeout"   : 60,
-      "jar"       : "./jar/pg-0923.jar"
-    },
   {
     "key": "py_土豆短剧",
     "name": "[短劇]土豆短剧",
