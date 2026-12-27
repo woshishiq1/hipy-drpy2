@@ -22,6 +22,12 @@
             "url": "http://wangziduoqing.cn/yuan/zb.txt"
         },
         {
+            "name": "央卫XS",
+            "type": 0,
+            "ua": "okhttp/5.3.2",
+            "url": "https://gh-proxy.org/https://raw.githubusercontent.com/qist/tvbox/refs/heads/master/xiaosa/json/iptv.m3u"
+        },
+        {
             "name": "酒店",
             "type": 0,
             "ua": "okhttp/5.3.2",
