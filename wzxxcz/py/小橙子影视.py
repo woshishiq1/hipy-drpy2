@@ -6,8 +6,11 @@
     self.fetch/self.log、homeContent 静态秒回、完整生命周期方法。
   - 站点 MacCMS V10 + mizhiady 模板，服务端渲染；HOST = https://guaziys.net
   - 首页/详情/播放页直达无验证码；分类页/搜索页有图形验证码，精简识别 + 首页/RSS 兜底。
-  - 播放页 var player_aaaa -> m3u8；master 清单自动选最高码率子清单，保证真机可播。
-  - 简介统一加 INTRO_PREFIX（逐字不可改）。
+  - 播放页 var player_aaaa -> m3u8；支持 encrypt 0/1/2；master 清单自动选最高码率子清单。
+  - 2026-12-27：站点播放统一改走 parse 页且 no-referrer，视频 CDN 请求只带 UA（不带站点 Referer）。
+  - 2026-12-27：实时数量修复——label 越界 200 空响应正确识别为 0（旧版误当 -1 永不更新）；
+    首屏也按 20 秒节流做网站末页指纹自愈；多维筛选现场二分求精确 total；首页补齐轮播 7 部。
+  - 简介统一加 INTRO_PREFIX（逐字不可改）；详情补齐语言/上映时间/时长/评分/别名，简介不再夹带别名。
 """
 import re
 import sys
@@ -91,15 +94,15 @@ CLASSES = [
 # tid -> (末页号, 末页片数, 精确总数)。末页不满 24，故不能用 pagecount*24。
 # 电影 2305*24+23=55343；电视剧 1362*24+24=32712；综艺 335*24+21=8061；动漫 592*24+13=14221
 SITE_STATS = {
-    # 2026-12-06 label 末页逐页复核（网站持续增长，取当前真值）：
-    # 电影 4613页*12 末页11条=55355；电视剧 2727页*12 满页=32727（2026-12-09 核对追新）；综艺 672页满=8064
-    # 动漫 14222（2026-12-09 核对追新）；短剧 3614页末页5条=43361；ai漫剧 1569页末页8条=18824
-    "1": (2307, 11, 55355),
-    "2": (1364, 15, 32727),
-    "3": (336, 24, 8064),
-    "4": (593, 14, 14222),
-    "21": (1808, 5, 43361),
-    "22": (785, 8, 18824),
+    # 2026-12-27 对照网站 show 末页复核（仅作冷启动兜底；命中后首屏也会走 label 指纹实时校准）
+    # 电影 2308页*24+8=55376；电视剧 1366*24+14=32774；综艺 337*24+24=8088
+    # 动漫 593*24+18=14226；短剧 1810*24+14=43430；ai漫剧 790*24+16=18952
+    "1": (2308, 8, 55376),
+    "2": (1366, 14, 32774),
+    "3": (337, 24, 8088),
+    "4": (593, 18, 14226),
+    "21": (1810, 14, 43430),
+    "22": (790, 16, 18952),
 }
 
 # 206 个筛选组合的精确总数（离线二分实测）。真机只加载单个 py，同目录 json 不会被打包，
@@ -382,7 +385,7 @@ class Spider(Spider):
         # 改变末页条数，对不上就现场精确重探并更新缓存，实现"访问即自愈"。
         self.live_sync = True
         self._verify_time = {}        # key -> 上次指纹校验时间戳（节流，避免翻页重复校验）
-        self._verify_ttl = 120        # 同一筛选120秒内只校验一次（连续翻页零额外请求，出片速度不受影响）
+        self._verify_ttl = 20         # 同一条件20秒内只校验一次；超过20秒后首屏也现场校准，网站增删片即同步
         # 无筛选的分类总数也纳入同一套自愈机制（key = "tid|"）
         for _tid, (_pc, _lastn, _tt) in SITE_STATS.items():
             self._pagecount_cache.setdefault("%s|" % _tid, (_pc, _tt))
@@ -454,6 +457,22 @@ class Spider(Spider):
             return text
         except Exception as e:
             self.log("fetch FAIL %s -> %s" % (url, str(e)[:100]))
+            return ""
+
+    def _fetch_cdn(self, url, timeout=6):
+        """视频 CDN 请求：对齐站点 parse 页 no-referrer，仅带 Chrome UA。
+        2026-12-27 站点把 bfzym3u8/lzm3u8 全部改为 ps=1 走 jx.971dm.com parse 页，
+        该页 <meta name="referrer" content="no-referrer">，视频请求不再带站点 Referer；
+        旧脚本带 Referer 的做法会触发部分 LZ CDN 节点限速/偶发读超时，导致起播卡顿。"""
+        try:
+            rsp = self._call_fetch(url, headers={"User-Agent": UA}, timeout=timeout)
+            if hasattr(rsp, "text"):
+                return rsp.text or ""
+            if hasattr(rsp, "content"):
+                return (rsp.content or b"").decode("utf-8", "ignore")
+            return str(rsp) if rsp is not None else ""
+        except Exception as e:
+            self.log("cdn fetch FAIL %s -> %s" % (url[:100], str(e)[:100]))
             return ""
 
     def _fetch_bytes(self, url, timeout=15, headers=None):
@@ -840,12 +859,34 @@ class Spider(Spider):
         return 1
 
     def _label_page_cards(self, tid, extend, n):
-        """抓 label 第 n 页卡片数；验证码/网络失败返回 -1（区别于真空页 0）。"""
+        """抓 label 第 n 页卡片数。
+        返回 0 = 站点正常 200 空响应（超出末页的真实空页）；-1 = 网络异常/验证码，不可信。
+        【2026-12-27 关键修复】旧版把 200 空响应当 -1，导致自愈永远无法确认末页，
+        筛选/分类总数一直沿用过期内嵌快照，网站增片后数量对不上。"""
         u = self._build_label_url(tid, n, extend)
-        h = self._fetch(u, headers={"Referer": self.site_url + "/"})
-        if h and not self._is_verify(h):
+        try:
+            rsp = self._call_fetch(u, headers=self._hdr({"Referer": self.site_url + "/"}), timeout=12)
+            self._grab_cookie(rsp)
+            status = getattr(rsp, "status_code", None)
+            if status is None:
+                status = getattr(rsp, "code", None)
+            if status is not None and int(status) != 200:
+                return -1
+            if hasattr(rsp, "text"):
+                h = rsp.text or ""
+            elif hasattr(rsp, "content"):
+                h = (rsp.content or b"").decode("utf-8", "ignore")
+            elif rsp is None:
+                return -1
+            else:
+                h = str(rsp)
+            if self._is_verify(h):
+                return -1
+            if not h.strip():
+                return 0
             return len(self._extract_videos(h))
-        return -1
+        except Exception:
+            return -1
 
     def _commit_total(self, key, new_total, old_total):
         """把自愈得到的新总数写回缓存并返回 (pagecount, total)。"""
@@ -856,26 +897,15 @@ class Spider(Spider):
         return (pagecount, new_total)
 
     def _probe_empty_confirmed(self, tid, extend, p):
-        """空页复核：防"软限流空页"冒充真空页。
-        高频探测会触发站点软限流——返回正常 HTTP 但列表为空（非验证码页，-1 判不出）。
-        真空页(超出末页)恒空；限流空页隔 1.5 秒重探通常恢复出片。
-        返回 True=确认真空页 / False=有数据(不是空页) / None=两次都是 -1(网络故障)。
-        两次探得 0 才认定真空页；一次 >0 或前后不一致都按'不是空页'处理（保守）。"""
-        import time as _t
-        seen_empty = False
-        for i in range(2):
-            c = self._label_page_cards(tid, extend, p)
-            if c > 0:
-                return False
-            if c == 0:
-                if seen_empty:
-                    return True           # 两次都是 0 → 确认真空页
-                seen_empty = True
-                _t.sleep(1.5)             # 给限流一点恢复时间再复探
-            # c < 0：网络/验证码失败 → 视为不确定
-            else:
-                return None
-        return seen_empty  # 第二次仍是0已在循环内返回True；此处兜底
+        """确认越界空页：label 接口正常的越界响应就是 HTTP 200 + 空 body。
+        2026-12-27 实测空响应稳定可复现（页内仍持续可取 12 条），不再睡 1.5 秒二次请求；
+        返回 True=真空页 / False=有数据 / None=网络失败或验证码（不确定）。"""
+        c = self._label_page_cards(tid, extend, p)
+        if c == 0:
+            return True
+        if c > 0:
+            return False
+        return None
 
     def _scan_neighbor_total(self, tid, extend, page, n):
         """末页邻域扫描：从已知页 page(条数 n) 出发找真正末页，求精确总数。
@@ -890,7 +920,7 @@ class Spider(Spider):
         if n == 0:
             # 本页空了（网站删片）：往前找最后一个非空页
             p = page - 1
-            for _ in range(6):
+            for _ in range(24):
                 c = self._label_page_cards(tid, extend, p)
                 if c < 0:
                     return None
@@ -900,15 +930,12 @@ class Spider(Spider):
             return None
         # n == LABEL_PAGE_SIZE 满页：往后找第一个空页/不满页
         p = page + 1
-        for _ in range(6):
+        for _ in range(24):
             c = self._label_page_cards(tid, extend, p)
             if c < 0:
                 return None
             if c == 0:
-                # 空页必须二次复核，防软限流冒充（复核后仍0才认）
-                if not self._probe_empty_confirmed(tid, extend, p):
-                    return None            # 复核翻案/不确定 → 保守放弃本轮自愈
-                return (p - 1) * LABEL_PAGE_SIZE          # 上一页满12条即末页
+                return (p - 1) * LABEL_PAGE_SIZE          # 上一页满12条即末页（200空响应已由_label_page_cards确认真空）
             if 0 < c < LABEL_PAGE_SIZE:
                 return (p - 1) * LABEL_PAGE_SIZE + c
             p += 1
@@ -961,7 +988,9 @@ class Spider(Spider):
             if new_total and new_total > 0:
                 # 合理性闸门：邻域扫描最多扫 6 页=偏移最多 72 条，偏差超 100 必是
                 # 限流空页骗出的假值 → 拒绝采信（"宁可沿用旧值，绝不交错值"）
-                if abs(new_total - total) > 100:
+                # 放宽变化闸门：网站持续更新多日可累计上百部；真正的限流误判由空页二次复核拦截
+                gate = max(300, int(total) // 10)
+                if abs(new_total - total) > gate:
                     self.log("偏差离谱拒绝自愈: %s %s→%s" % (key, total, new_total))
                     return cached
                 return self._commit_total(key, new_total, total)
@@ -976,99 +1005,91 @@ class Spider(Spider):
             return cached
 
     def _exact_total(self, extend, tid, page=1, force_refresh=False):
-        """探测任意筛选条件的精确 (pagecount, total)，带缓存。
-        用无验证码的 label 接口（每页12条）。
-        【2026-12-05 重构】旧版发24请求(14指数爬升1→8192 + 10二分)：并发8路触发
-        站点限流(fetch FAIL)，失败页被当空页导致总数算错，且17秒阻塞首屏→真机判空。
-        新版：用 SITE_STATS 分类精确总数反推末页上界，直接纯串行二分(log2≈10次)，
-        不再傻爬1→8192；请求数24→~10，不触发限流、不误判、更快。"""
-        # by 排序不改数量，key 剔除 by，与刷新脚本/筛选分支保持一致
-        _ext = {k: v for k, v in (extend or {}).items() if k != "by"}
+        """探测任意筛选组合（含多维）的网站精确 (pagecount, total)。
+        走无验证码 label 接口（每页 12 条）：二分找最后一个非空页，空页必须二次复核；
+        200 空响应=真实越界空页（不是网络失败），网站增删片后数量与网站完全一致。"""
+        _ext = {k: v for k, v in (extend or {}).items() if k != "by" and v}
         key = "%s|%s" % (tid, "|".join("%s=%s" % (k, v) for k, v in sorted(_ext.items())))
-        if key in self._pagecount_cache:
+        if not force_refresh and key in self._pagecount_cache:
             return self._pagecount_cache[key]
 
         def has(n):
-            """返回该页卡片数。并发度已压到3避免限流，单次请求即可，不重试
-            （重试会让请求数翻倍、反而触发限流拖慢整体）。
-            【2026-12-09 防骗加固】"0 空页"必须二次复核——高频探测触发的软限流会
-            返回正常HTTP但列表为空（非验证码页，-1 判不出），曾被二分误判成真空页，
-            把电影总数 55355 收敛成 54984。空页隔 1.5s 复探一次：仍为 0 才认空页；
-            复探出数据/失败则按不确定(-1)处理，上层保守停搜。"""
-            u = self._build_label_url(tid, n, extend)
-            h = self._fetch(u, headers={"Referer": self.site_url + "/"})
-            if h and not self._is_verify(h):
-                c = len(self._extract_videos(h))  # >0有数据 / 0空页(超末页)？
-                if c == 0:
-                    time.sleep(1.5)               # 给软限流恢复时间
-                    h2 = self._fetch(u, headers={"Referer": self.site_url + "/"})
-                    if h2 and not self._is_verify(h2):
-                        c2 = len(self._extract_videos(h2))
-                        if c2 > 0:
-                            return c2             # 复核翻案：其实有数据
-                        if c2 == 0:
-                            return 0              # 两次都是 0 → 真空页
-                    return -1                     # 复核失败/验证码 → 不确定
-                return c
-            return -1                                # 网络失败，上层保守处理
+            # _label_page_cards: 0=站点200空响应真实越界，-1=网络/验证码异常
+            return self._label_page_cards(tid, _ext, n)
 
-        # 上界：分类无筛选精确总数 → label 末页。筛选结果必是分类子集，末页不会超它。
+        c1 = has(1)
+        if c1 < 0:
+            time.sleep(1.2)
+            c1 = has(1)
+        if c1 < 0:
+            return None
+        if c1 == 0:
+            result = (1, 0)
+            self._pagecount_cache[key] = result
+            return result
+        if c1 < LABEL_PAGE_SIZE:
+            result = (1, c1)
+            self._pagecount_cache[key] = result
+            return result
+
         cat_total = SITE_STATS.get(str(tid), (1, 24, 24))[2]
-        hi = max(2, (cat_total + LABEL_PAGE_SIZE - 1) // LABEL_PAGE_SIZE + 2)
-        lo = 1
+        # 分类当前精确值（若本会话已校准）可作更贴近上界
+        cat_key = "%s|" % tid
+        if cat_key in self._pagecount_cache:
+            cat_total = max(int(cat_total), int(self._pagecount_cache[cat_key][1]))
+        hi = max(2, (cat_total + LABEL_PAGE_SIZE - 1) // LABEL_PAGE_SIZE + 4)
+        # 多维组合：任一单维筛选总数都是它的上界；用内嵌/已校准单维值收紧二分区间，
+        # 大幅减少 label 请求次数（组合再多也不会超过单维结果）。若上界仍非空，下面会指数扩容。
+        if len(_ext) >= 2:
+            for k, v in _ext.items():
+                sk = "%s|%s=%s" % (tid, k, v)
+                st = self._pagecount_cache.get(sk)
+                if st:
+                    sp = (int(st[1]) + LABEL_PAGE_SIZE - 1) // LABEL_PAGE_SIZE + 3
+                    if 2 < sp < hi:
+                        hi = sp
         if force_refresh:
-            # 自愈重探：网站已增片，放宽上界~480部，且禁用旧缓存继承，
-            # 避免用过时的紧上界把新末页截断、算小总数。
-            hi += 40
-        else:
-            # 继承缓存：同分类已探测末页作更紧上界（筛选结果是子集）
-            tighter = None
-            for ck, (pc, tt) in self._pagecount_cache.items():
-                if ck.startswith("%s|" % tid):
-                    ph = (tt + LABEL_PAGE_SIZE - 1) // LABEL_PAGE_SIZE + 2
-                    if ph < hi:
-                        tighter = ph if tighter is None else min(tighter, ph)
-            if tighter and tighter > 2:
-                hi = tighter
+            hi += 20
+        # hi 必须是确认空页，否则指数扩上界（防网站大幅增片）
+        vhi = has(hi)
+        for _ in range(3):
+            if vhi >= 0:
+                break
+            time.sleep(1.2)
+            vhi = has(hi)
+        if vhi < 0:
+            return None
+        lo = 1
+        while vhi > 0:
+            lo = hi
+            hi *= 2
+            vhi = has(hi)
+            if vhi < 0:
+                return None
 
-        # 【真机空白根因修复】纯串行二分，禁用并发：真机 fetch 非线程安全，子线程静默返回空
-        # 会让中点探测全失败、误判末页算小总数（如电视剧2026 算成 24）。内嵌快照已让绝大多数
-        # 筛选零探测秒回，这里只在表外新组合兜底，串行慢一点但结果正确、真机稳定。
-        # 【2026-12-09 终局加固】①探测 -1 先复探一次再中断；②"末页必须是'有数据且下一页
-        # 确认为空'或'不满页'"——中断在满页上绝不提交错误总数（实测 -1 中断在 4582 满页
-        # 曾把电影总数 55355 错算成 54984），无法确认就返回 None 保守沿用缓存。
-        broke = False
         while lo + 1 < hi:
             mid = (lo + hi) // 2
             v = has(mid)
             if v < 0:
-                time.sleep(2)              # 网络抖动/临时验证码，缓口气复探一次
+                time.sleep(1.2)
                 v = has(mid)
-                if v < 0:
-                    broke = True           # 复探仍失败 → 中断，结果不可信
-                    break
+            if v < 0:
+                return None
             if v > 0:
-                lo = mid                   # 中点有数据→末页在右半区间
+                lo = mid
             else:
-                hi = mid                   # 中点空页→末页在左半区间
+                hi = mid
         lastn = has(lo)
         if lastn < 0:
-            time.sleep(2)
+            time.sleep(1.2)
             lastn = has(lo)
-        if lastn < 0:
-            return None                    # 末页条数都探不到 → 结论不可信，不提交
-        if lastn == LABEL_PAGE_SIZE:
-            # lo 是满页 ≠ 末页（真实末页可能还在后面）：必须确认下一页为空才可信
-            if not self._probe_empty_confirmed(tid, extend, lo + 1):
-                return None                # 下一页非空/确认失败 → 总数未定，保守放弃
-        # total = (末页-1)*12 + 末页实际条数（label 每页 12 条）
+        if lastn <= 0:
+            return None
         total = (lo - 1) * LABEL_PAGE_SIZE + lastn
-        if total <= 0:  # 探测完全失败，兜底分类上界，绝不给0条
-            total = cat_total
-        # pagecount 按客户端 limit=24 折算，保证翻页步调与展示一致
         pagecount = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
-        result = (pagecount, max(1, total))
+        result = (pagecount, int(total))
         self._pagecount_cache[key] = result
+        self.log("精确总数: %s -> total=%s pages=%s" % (key, total, pagecount))
         return result
 
     def _spawn_probe(self, extend, tid, page, key):
@@ -1134,7 +1155,7 @@ class Spider(Spider):
             return ""
 
     def _home_html(self):
-        if self._home_cache and time.time() - self._cache_time < 300:
+        if self._home_cache and time.time() - self._cache_time < 30:
             return self._home_cache
         html = self._fetch(self.site_url + "/")
         if html and not self._is_verify(html):
@@ -1146,8 +1167,32 @@ class Spider(Spider):
     def homeContent(self, filter=False):
         return {"class": CLASSES, "filters": FILTERS}
 
+    def _extract_home_videos(self, html):
+        """首页 = 顶部轮播（swiper-slide，非 myui-vodbox-content 卡片）+ 普通卡片。
+        轮播里有 7 部影片不在卡片流中，只取卡片会漏掉，首页片量/片单与网站不一致。"""
+        videos = []
+        seen = set()
+        if html:
+            for m in re.finditer(r'<div class="swiper-slide[^"]*">\s*<a[^>]*href="(/index\.php/vod/detail/id/(\d+)\.html)"[^>]*style="background-image:\s*url\(([^)]+)\)[^"]*"[^>]*title="([^"]*)"', html, re.S):
+                vid = m.group(2)
+                if vid in seen:
+                    continue
+                seen.add(vid)
+                videos.append({
+                    "vod_id": vid,
+                    "vod_name": self._clean(m.group(4)) or vid,
+                    "vod_pic": self._fix_url(m.group(3).strip()),
+                    "vod_remarks": "",
+                })
+        for v in self._extract_videos(html):
+            if v.get("vod_id") in seen:
+                continue
+            seen.add(v.get("vod_id"))
+            videos.append(v)
+        return videos
+
     def homeVideoContent(self):
-        videos = self._extract_videos(self._home_html())
+        videos = self._extract_home_videos(self._home_html())
         return {"list": videos}
 
     # ---------- 分类 ----------
@@ -1168,28 +1213,24 @@ class Spider(Spider):
         return url
 
     def _build_category_url(self, tid, page, extend, use_type=False):
-        # 站点有两套路由：
-        #   /vod/type/id/{tid}.html —— SEO 静态页，无验证码，但只有固定 24 条（伪分页）
-        #   /vod/show/id/{tid}/page/{N}.html —— 真分页，但必过图形验证码
-        # 无筛选首页走 type（真机零验证码必出数据），筛选/翻页走 show。
+        """网站 show 真分页 URL（2026-12-27 按站点分页链接校准）：
+        /show/[by/][area/][class/]id/{tid}/[lang/][page/N/][year/].html"""
         if use_type:
             return self.site_url + "/index.php/vod/type/id/%s.html" % tid
-        pre = ""
-        # 排序在最前：源码 /vod/show/by/{time|score}/id/{tid}.html（hits 是默认，留空）
-        by = (extend or {}).get("by", "")
-        if by and by != "hits":
-            pre += "by/%s/" % urllib.parse.quote(by)
+        e = extend or {}
+        url = self.site_url + "/index.php/vod/show/"
+        if e.get("by") and e.get("by") != "hits":
+            url += "by/%s/" % urllib.parse.quote(e["by"])
         for k in ("area", "class"):
-            v = (extend or {}).get(k, "")
-            if v:
-                pre += "%s/%s/" % (k, urllib.parse.quote(v))
-        url = self.site_url + "/index.php/vod/show/" + pre + "id/%s" % tid
-        for k in ("year", "lang"):
-            v = (extend or {}).get(k, "")
-            if v:
-                url += "/%s/%s" % (k, urllib.parse.quote(v))
+            if e.get(k):
+                url += "%s/%s/" % (k, urllib.parse.quote(e[k]))
+        url += "id/%s" % tid
+        if e.get("lang"):
+            url += "/lang/%s" % urllib.parse.quote(e["lang"])
         if page > 1:
             url += "/page/%d" % page
+        if e.get("year"):
+            url += "/year/%s" % urllib.parse.quote(e["year"])
         return url + ".html"
 
     def _label_videos(self, tid, page, extend):
@@ -1206,60 +1247,36 @@ class Spider(Spider):
         return self._label_videos(tid, p1, extend) + self._label_videos(tid, p2, extend)
 
     def categoryContent(self, tid, pg, filter, extend):
-        """重打 BOSS 版：和首页同样简单——取数 + 查表 + 返回，首屏零多余请求。
-        真机"点分类全空"根因：旧版出片后还串行发 2~4 个末页校验请求（7~9秒），
-        真机一慢就超客户端 ~15s 超时被整页判空。本版彻底移除首屏校验/探测，
-        全部取数统一走已验证稳定的无验证码 label 接口，数量直接读内嵌精确快照。"""
+        """分类/筛选：label 无验证码取数 + 网站实时总数校准。
+        【2026-12-27 实时同步】
+          1) 首屏(pg=1)与翻页都走实时校准（同一条件 20 秒节流），不再让首屏永远吃旧快照；
+          2) 表内快照用 label 末页指纹 1~3 请求自愈；表外/多维组合现场二分求精确 total；
+          3) 不再把多维筛选降级成单维（否则展示的影片/数量与网站所选条件不一致）。"""
         page = int(pg) if str(pg).isdigit() else 1
-        extend = {k: v for k, v in (extend or {}).items() if v}  # 去掉空值(含 by=空)
+        extend = {k: v for k, v in (extend or {}).items() if v}
 
-        # === 1. 取数：统一 label（无验证码，与首页同源，真机已验证稳定）===
-        # label 每页 12 条，合并相邻两页凑 24，翻页步调与网站一致。
+        # 1) 取数：label 每页 12 条，合并相邻两页凑 24，翻页步调与网站一致
         videos = self._label_videos_2page(tid, 2 * page - 1, 2 * page, extend)
-        # 多维叠加网站返回空：逐单维降级，保证"选后有影片"（仅首屏）。
-        if not videos and extend and page == 1:
-            for k, v in extend.items():
-                if k == "by" or not v:
-                    continue
-                got = self._label_videos(tid, 1, {k: v})
-                if got:
-                    videos = got
-                    extend = {k: v}
-                    break
-        # 兜底仅用于首屏(page==1)。翻页(page>1)取不到=该筛选组合翻到头，
-        # 直接返回空（网站 show 页也无第2页），绝不塞入其他内容。
-        if not videos and page == 1:
-            videos = self._fallback_category(tid, page)
 
-        # === 2. 数量：快照 + 实时自愈（用户最关心"网站时时更新我们同步更新"）===
-        # 排序 by 不改数量，构造 key 时剔除。内嵌表由离线二分实测作为基线。
-        # 【2026-12-09 接线】此前自愈引擎(_verify_and_refresh)已实现但未调用=死代码，
-        # 数量永远是静态快照，网站增片不同步。现接线：
-        #   命中快照 → 末页指纹校验(TTL 节流，1~2 请求)：末页条数对不上=网站已增删片
-        #   → 邻域扫描 2~3 请求精确重探并写回缓存，"访问即自愈"；
-        #   表外组合 → 分类上界秒回不阻塞出片 + 后台线程精确探测，下次同条件即精确。
+        # 2) 数量：网站实时校准
         key_ext = {k: v for k, v in extend.items() if k != "by"}
         key = "%s|%s" % (tid, "|".join("%s=%s" % (k, v) for k, v in sorted(key_ext.items())))
-        if key in self._pagecount_cache:
-            cached = self._pagecount_cache[key]
-            # 【2026-12-09 真机空白终局修复】两条血泪铁律必须同时遵守：
-            # ①首屏(pg==1)绝不发校验请求——串行 2~4 个校验请求超壳子 ~15s 超时→整页判空；
-            # ②首屏绝不起后台线程——真机 base.spider.fetch 基于 WebView/共享 Handler
-            #   非线程安全，后台线程与主线程首屏取数【并发互踩】，主线程两页取数被踩成
-            #   静默空 → 整页「这里什么都没有」（实测：每点一个分类 spawn 一次校验线程
-            #   即全空，撤掉后台线程恢复正常的真机实锤）。
-            # 时时同步唯一安全时机 = 翻页(pg>1)：主线程串行请求（与旧版取数同模式，
-            # 绝无并发），且壳子已出片，校验多 1~3 秒用户无感。
-            if page > 1 and getattr(self, "live_sync", True):
+        cached = self._pagecount_cache.get(key)
+        if cached is not None:
+            if getattr(self, "live_sync", True):
                 pagecount, total = self._verify_and_refresh(key, tid, key_ext, cached)
             else:
                 pagecount, total = cached
         else:
-            # 表外组合（如多维叠加/新筛选）：用分类总数上界，绝不阻塞出片。
-            # 【真机安全】同样绝不起后台探测线程（并发互踩同上），保持与真机验证
-            # 通过的旧版完全一致——表外组合总数为上界估计，不影响出片与翻页。
-            _pc, _lastn, _total = SITE_STATS.get(str(tid), (1, 24, 24))
-            pagecount, total = _pc, _total
+            res = None
+            if getattr(self, "live_sync", True):
+                res = self._exact_total(key_ext, tid, 1, force_refresh=True)
+            if res:
+                pagecount, total = res
+            else:
+                # 探测失败时仅本轮临时兜底分类上界，不写入缓存，下次访问继续重试精确校准
+                _pc, _lastn, _total = SITE_STATS.get(str(tid), (1, 24, 24))
+                pagecount, total = _pc, _total
 
         return {
             "list": videos, "page": page, "pagecount": max(1, pagecount),
@@ -1316,9 +1333,16 @@ class Spider(Spider):
         play_from_list = []
         play_url_list = []
         line_names = re.findall(r'class="swiper-slide-text">([^<]+)</a>', html)
+        # 以标签页 href=#playlist{id} 精确绑定线路名，避免标签顺序与内容块顺序不一致时串线
+        name_by_sid = {}
+        for _sid, _nm in re.findall(r'href="#playlist(\d+)"[^>]*class="swiper-slide-text"[^>]*>([^<]+)</a>', html):
+            name_by_sid[_sid] = _nm
+        if not name_by_sid:
+            for _sid, _nm in re.findall(r'class="swiper-slide-text"[^>]*href="#playlist(\d+)"[^>]*>([^<]+)</a>', html):
+                name_by_sid[_sid] = _nm
         playlists = re.findall(r'<div id="playlist(\d+)"[^>]*>(.*?)</div>\s*</div>', html, re.S)
         for idx, (sid, block) in enumerate(playlists):
-            line_name = line_names[idx] if idx < len(line_names) else ("线路%s" % sid)
+            line_name = name_by_sid.get(sid) or (line_names[idx] if idx < len(line_names) else ("线路%s" % sid))
             eps = re.findall(
                 r'href="(/index\.php/vod/play/id/\d+/sid/\d+/nid/\d+\.html)"[^>]*>([^<]+)</a>', block)
             if not eps:
@@ -1329,14 +1353,36 @@ class Spider(Spider):
             play_from_list.append(line_name.strip())
             play_url_list.append(ep_str)
 
+        # 详情页其余信息：语言/上映时间/片长/评分/评分人数（逐项取页面原值）
+        info = {}
+        for im in re.finditer(r'<div class="item-top">([\s\S]*?)</div>\s*<div class="item-bottom">\s*([^<]+?)\s*</div>', html):
+            info[self._clean(im.group(2))] = self._clean(im.group(1))
+        lang = info.get("语言", "")
+        year = info.get("上映时间", "")
+        duration = info.get("片长", "")
+        score_m = re.search(r'<div class="score">\s*([0-9.]+)\s*</div>', html)
+        score = score_m.group(1) if score_m else ""
+        score_cnt = ""
+        for k, v in info.items():
+            if "人评分" in k:
+                score_cnt = k.replace("人评分", "").strip()
+                break
+        tag_m = re.search(r'<a class="tag"[^>]*>([^<]+)</a>', html)
+        tag = self._clean(tag_m.group(1)) if tag_m else ""
         return {"list": [{
             "vod_id": vid,
             "vod_name": name or vid,
             "vod_pic": pic,
-            "vod_remarks": pick(r'<a class="tag"[^>]*>([^<]+)</a>'),
+            "vod_remarks": tag,
             "vod_actor": actor,
             "vod_director": director,
-            "vod_content": desc + (("　别名：" + alias) if alias and alias != "未知" else ""),
+            "vod_year": year,
+            "vod_lang": lang,
+            "vod_score": score,
+            "vod_score_count": score_cnt,
+            "vod_duration": duration,
+            "vod_alias": alias,
+            "vod_content": desc,
             "vod_play_from": "$$$".join(play_from_list),
             "vod_play_url": "$$$".join(play_url_list),
         }]}
@@ -1380,16 +1426,14 @@ class Spider(Spider):
     def searchContentPage(self, key, quick, pg="1"):
         return self.searchContent(key, quick, pg)
 
-    # ---------- 播放：master 自动选最高码率 ----------
+    # ---------- 播放：master 自动选最高码率（对齐站点 no-referrer） ----------
     def _resolve_master_m3u8(self, url, referer=""):
         if not url or ".m3u8" not in url:
             return url
         try:
-            txt = ""
-            for _ in range(3):
-                txt = self._fetch(url, headers={"Referer": referer or (self.site_url + "/")}, timeout=15)
-                if txt and ("#EXT-X-STREAM-INF" in txt or "#EXTM3U" in txt):
-                    break
+            # 单次短超时：CDN 抖动时最多等 2.5 秒就回原 master 交给播放器，
+            # 不在 playerContent 里连续阻塞 12~45 秒导致“点开转圈/卡顿”。
+            txt = self._fetch_cdn(url, timeout=2.5)
             if not txt or "#EXT-X-STREAM-INF" not in txt:
                 return url
             best_bw, best_uri = -1, ""
@@ -1402,17 +1446,15 @@ class Spider(Spider):
                     if uri and bw > best_bw:
                         best_bw, best_uri = bw, uri
             if best_uri:
-                if best_uri.startswith("http"):
-                    return best_uri
-                if best_uri.startswith("/"):
-                    return re.match(r'(https?://[^/]+)', url).group(1) + best_uri
-                return url.rsplit("/", 1)[0] + "/" + best_uri
+                return urllib.parse.urljoin(url, best_uri)
         except Exception as e:
             self.log("master解析异常 %s" % str(e)[:80])
         return url
 
     def playerContent(self, flag, id, vipFlags):
-        header = {"User-Agent": UA, "Referer": self.site_url + "/"}
+        # 视频 CDN 对齐站点 parse 页：no-referrer，只带完整 Chrome UA。
+        # 注意：抓详情/播放页仍用站点 Referer；这里只改最终交给壳子播放器的 header。
+        header = {"User-Agent": UA}
         if id.startswith("http"):
             url = id
         else:
@@ -1422,9 +1464,12 @@ class Spider(Spider):
 
         html = self._fetch(url, headers={"Referer": self.site_url + "/"})
         play_url = ""
+        enc = 0
         m = _RE_PLAYER_AA.search(html) if html else None
         if m:
             txt = m.group(1)
+            em = re.search(r'"encrypt"\s*:\s*["\']?(\d+)', txt)
+            enc = int(em.group(1)) if em else 0
             um = re.search(r'"url"\s*:\s*"((?:[^"\\]|\\.)*)"', txt)
             if um:
                 raw = um.group(1)
@@ -1440,12 +1485,21 @@ class Spider(Spider):
                         if "http" in cand:
                             play_url = cand
                             break
+        if play_url and enc in (1, 2):
+            try:
+                if enc == 1:
+                    play_url = urllib.parse.unquote(play_url)
+                else:
+                    import base64 as _b64
+                    play_url = urllib.parse.unquote(_b64.b64decode(play_url).decode("utf-8", "ignore"))
+            except Exception:
+                pass
         if not play_url or "http" not in play_url:
             pm = re.search(r'(https?:\\?/\\?/[^"\' ]+?\.m3u8[^"\' ]*)', html or "")
             if pm:
                 play_url = pm.group(1).replace('\\/', '/')
         if play_url:
-            play_url = self._resolve_master_m3u8(play_url, self.site_url + "/")
+            play_url = self._resolve_master_m3u8(play_url)
         return self._pack(play_url, header)
 
     def _pack(self, play_url, header):

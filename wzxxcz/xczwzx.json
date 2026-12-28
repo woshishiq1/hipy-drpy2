@@ -446,16 +446,6 @@
             "timeout": 60
         },
         {
-            "key": "New6v",
-            "name": "🍊New6V磁力",
-            "type": 3,
-            "api": "csp_New6v",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "ext": "https://www.xb6v.com"
-        },
-        {
             "key": "美",
             "name": "🍊美磁力",
             "type": 3,
@@ -34243,19 +34233,6 @@
             "name": "🌟星芽短剧",
             "type": 3,
             "api": "csp_ShortXingya",
-            "genre": "shortdrama"
-        },
-        {
-            "key": "果果短剧",
-            "name": "🍎果果短剧",
-            "type": 3,
-            "api": "csp_XBPQ",
-            "ext": {
-                "请求头": "User-Agent$MOBILE_UA",
-                "编码": "UTF-8",
-                "分类": "重生$1#穿越$2#爽剧$3#言情$4#都市$5#古装$6#悬疑$7#剧情$8",
-                "分类url": "https://www.mochadj.com/i/{cateId}-{catePg}.html"
-            },
             "genre": "shortdrama"
         },
         {
