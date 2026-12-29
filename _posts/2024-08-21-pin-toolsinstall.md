@@ -39,6 +39,8 @@ export url='https://cdn.jsdelivr.net/gh/juewuy/ShellCrash@master' && sh -c "$(cu
 连接 SSH 后执行如下命令：
 
 ```shell
+# mihomo 内核 Smart 版
+curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-alpha-smart-linux-arm64.upx && sc
 # mihomo 内核 Meta 版
 curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx && sc
 # mihomo 内核 Alpha 版
@@ -65,6 +67,8 @@ curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin
 连接 SSH 后执行如下命令：
 
 ```shell
+# mihomo 内核 Smart 版
+curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-alpha-smart-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # mihomo 内核 Meta 版
 curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/mihomo/mihomo-meta-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # mihomo 内核 Alpha 版

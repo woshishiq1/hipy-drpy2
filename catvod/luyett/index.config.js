@@ -132,8 +132,23 @@ var index_config_default = {
   kankanya: {
     urls: ["https://www.kankanya.me", "https://www.kankanya.cc"]
   },
+  bttwo: {
+    urls: ["https://www.bttwoo.org", "https://www.bttwo.life"]
+  },
+  dami: {
+    urls: ["https://dmyy5.com"]
+  },
+  ysdq: {
+    urls: ["https://yingshidaquan.top"]
+  },
   vivy: {
     urls: ["https://vivyv.com"]
+  },
+  luman: {
+    urls: ["https://www.lmm21.com", "https://m.lm6.net"]
+  },
+  dm84: {
+    urls: ["https://dm84.top", "https://dm84.vip"]
   },
   xgcartoon: {
     urls: ["https://www.xgcartoon.com"]
@@ -157,13 +172,10 @@ var index_config_default = {
     urls: ["https://www.dbku.tv"]
   },
   keke: {
-    urls: ["https://www.kkys20.com", "https://vres.jzxjlj.com"]
+    urls: ["https://www.kkys20.com", "https://vres.crw279.com"]
   },
   movtor: {
     urls: ["https://vipmov.cc"]
-  },
-  yhmanju: {
-    urls: ["https://yhmanju.com"]
   },
   aggduanju: {
     urls: ["https://freevideo.zqqds.cn", "https://api-store.qmplaylet.com", "https://mbd.baidu.com", "https://new.tianjinzhitongdaohe.com", "https://api.drama.9ddm.com", "https://xifan-api-cn.youlishipin.com", "http://read.api.duodutek.com", "https://sv.baidu.com", "https://api.app.gxshxy.com", "https://djw123.com", "https://minidrama-api.contentchina.com", "https://www.duanju55.com"]
@@ -260,7 +272,13 @@ var index_config_default = {
     urls: ["https://pinksnake.cc"]
   },
   chengguo: {
-    urls: ["https://chengguodj.com"]
+    urls: ["https://chengguodj.com", "https://qwe.yvjkxmnm.cc", "https://g42s.yvjkxmnm.cc", "https://14d.yvjkxmnm.cc"]
+  },
+  yeguo: {
+    urls: ["https://yeguo7.net"]
+  },
+  youzi: {
+    urls: ["https://yzdju1.lol", "https://youzidj.com"]
   },
   passcode: {
     enter: "99",
@@ -287,7 +305,7 @@ var index_config_default = {
     list: [
       {"key": "nodejs_douban", "name": "☘️ 豆瓣", "enable": true},
       {"key": "nodejs_baseset", "name": "⚙️ 配置中心", "enable": true},
-      {"key": "nodejs_261228", "name": "📅 261228", "enable": true},
+      {"key": "nodejs_261229", "name": "📅 261229", "enable": true},
       {"key": "nodejs_wanoujuhe", "name": "☁️ 玩偶", "enable": true},
       {"key": "nodejs_wouniu", "name": "☁️ 蜗牛", "enable": true},
       {"key": "nodejs_filejin", "name": "☁️ 观影", "enable": true},
@@ -310,7 +328,12 @@ var index_config_default = {
       {"key": "nodejs_mogo", "name": "🎬 蘑菇影视", "enable": true},
       {"key": "nodejs_cuptgr", "name": "🎬 茶杯虎", "enable": true},
       {"key": "nodejs_kankanya", "name": "🎬 看看鸭", "enable": true},
+      {"key": "nodejs_bttwo", "name": "🎬 两个BT", "enable": true},
+      {"key": "nodejs_dami", "name": "🎬 大米星球", "enable": true},
+      {"key": "nodejs_ysdq", "name": "🎬 影视大全", "enable": true},
       {"key": "nodejs_vivy", "name": "🎬 vivy追番", "enable": true},
+      {"key": "nodejs_luman", "name": "🎬 路漫漫", "enable": true},
+      {"key": "nodejs_dm84", "name": "🎬 动漫巴士", "enable": true},
       {"key": "nodejs_xgcartoon", "name": "🎬 西瓜卡通", "enable": true},
       {"key": "nodejs_fktv", "name": "🎬 凡客TV", "enable": true},
       {"key": "nodejs_aizj", "name": "🎬 爱追剧", "enable": true},
@@ -320,10 +343,8 @@ var index_config_default = {
       {"key": "nodejs_dbku", "name": "🎬 独播库", "enable": true},
       {"key": "nodejs_bahao", "name": "🎬 八号影视", "enable": true},
       {"key": "nodejs_hanxiaoquan", "name": "🎬 韩小圈", "enable": true},
-      {"key": "nodejs_yhmanju", "name": "🎬 樱花漫剧", "enable": true},
       {"key": "nodejs_aggduanju", "name": "🎬 聚合短剧", "enable": true},
       {"key": "nodejs_quanwang", "name": "🎬 聚合采集", "enable": true},
-      {"key": "nodejs_bili_all", "name": "🎬 哔哩哔哩", "enable": true},
       {"key": "nodejs_ximalaya", "name": "🎧 喜马拉雅", "enable": true},
       {"key": "nodejs_qingting", "name": "🎧 蜻蜓FM", "enable": true},
       {"key": "nodejs_tingyou", "name": "🎧 听友听书", "enable": true},
@@ -339,6 +360,8 @@ var index_config_default = {
       {"key": "nodejs_getav", "name": "🔞 GetAV", "enable": true},
       {"key": "nodejs_chigua", "name": "🔞 51吃瓜", "enable": true},
       {"key": "nodejs_chengguo", "name": "🔞 橙果短剧", "enable": true},
+       {"key": "nodejs_yeguo", "name": "🔞 野果短剧", "enable": true},
+       {"key": "nodejs_youzi", "name": "🔞 柚子短剧", "enable": true},
       {"key": "nodejs_pinksnake", "name": "🔞 粉蛇短视频", "enable": true},
       {"key": "nodejs_madou", "name": "🔞 麻豆社", "enable": true},
       {"key": "nodejs_rouvideo", "name": "🔞 肉视频", "enable": true},
@@ -367,7 +390,7 @@ var index_config_default = {
     ],
     format: "xml",
     autoPush: true,
-    autoPushBlacklist: ["bili_all", "bili_official", "88kanqiu", "live"],
+    autoPushBlacklist: ["bili_official", "88kanqiu", "live"],
     sourceStrategy: {
       mode: "builtin_first",
       publicDelayMs: 500,
@@ -423,10 +446,6 @@ var index_config_default = {
     base_url: "http://127.0.0.1:4567",
     token: "",
     custom_classes: ""
-  },
-  bilibili: {
-    cookie: "",
-    classes: ""
   },
   color: [
     {

@@ -17,7 +17,7 @@ tags: [sing-box, sing-boxr, Android, ruleset, rule_set, 分享]
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/reF1nd/sing-box/reF1nd-stable/docs/schema.json",
+  "$schema": "https://ref1nd.github.io/sing-box-docs/schema.json",
   "providers": [
     {
       "tag": "🛫 机场订阅",

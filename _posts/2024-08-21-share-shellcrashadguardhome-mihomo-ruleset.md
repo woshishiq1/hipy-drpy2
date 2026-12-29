@@ -263,6 +263,7 @@ curl -fo "${CRASHDIR}/cn_ipv6.txt" -L https://cdn.jsdelivr.net/gh/DustinWin/geoi
 
 ```yaml
 log-level: error
+ipv6: true
 allow-lan: true
 unified-delay: true
 tcp-concurrent: true
