@@ -169,6 +169,37 @@
         "quickSearch": 1,
         "filterable": 1,
         "playerType": 2
+    },    {
+        "key": "py_gqc2",
+        "name": "📱共青春ᵖʸ｜Add",
+        "type": 3,
+        "api": "./py/gqc2.py",
+        "searchable": 1,
+        "changeable": 1,
+        "quickSearch": 1,
+        "filterable": 1,
+        "playerType": 2
+    },
+    {
+        "key": "py_lxtv",
+        "name": "📱落雪TV(lxtv)ᵖʸ｜Add",
+        "type": 3,
+        "api": "./py/lxtv.py",
+        "searchable": 1,
+        "changeable": 1,
+        "quickSearch": 1,
+        "filterable": 1,
+        "playerType": 2
+    },    {
+        "key": "py_dyplay",
+        "name": "📱电影人生ᵖʸ｜Add",
+        "type": 3,
+        "api": "./py/dyplay.py",
+        "searchable": 1,
+        "changeable": 1,
+        "quickSearch": 1,
+        "filterable": 1,
+        "playerType": 2
     },
         {
             "key": "py_央视",

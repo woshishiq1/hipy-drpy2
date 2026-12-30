@@ -61,37 +61,31 @@ var index_config_default = {
     password: ""
   },
   muou: {
-    urls: ["https://333.333291.xyz", "https://666.666291.xyz", "https://www.muoua.top"]
+    urls: ["https://www.muoua.top", "https://333.333291.xyz", "https://123.666291.xyz", "https://666.666291.xyz"]
   },
   wogg: {
-    urls: ["https://wogg.333232.xyz", "https://wogg.xxooo.cf", "https://woggpan.888484.xyz", "https://www.wogg.lol", "https://www.wogg.one"]
+    urls: ["https://www.wogg.net", "https://woggpan.888484.xyz"]
   },
   leijing: {
     urls: ["https://www.leijing1.com", "https://leijing1.com", "https://www.leijing.xyz"]
   },
   duoduo: {
-    urls: ["https://tv.214521.xyz", "https://tv.yydsys.cc", "https://tv.yydsys.top"]
-  },
-  zhizhen: {
-    urls: ["http://www.miqk.cc", "https://mihdr.top", "https://www.mihdr.top", "https://www.miqk.cc", "https://www.zhizhenpan.fun", "https://xiaomi666.fun", "https://xiaomiai.site"]
+    urls: ["https://tv.yydsys.cc", "https://pan.yydsys.de", "https://tv.214521.xyz", "https://yydsys.de5.net"]
   },
   ouge: {
-    urls: ["https://woog.430520.xyz", "https://woog.nxog.eu.org", "https://woog.nxog.fun"]
+    urls: ["https://woog.430520.xyz", "https://woog.nxog.eu.org", "https://ogkk.nxog.eu.org"]
   },
   labi: {
-    urls: ["http://feimo.fun", "http://fmao.shop", "http://fmao.site", "http://xiaocge.fun", "http://xiaocgege.shop", "https://feimao666.fun"]
+    urls: ["http://tvpanpan.site", "https://www.mmpanpan.site"]
   },
   kuaiying: {
-    urls: ["http://38.76.197.172:12521", "http://xsayang.fun:12512"]
+    urls: ["http://xsayang.fun:12512", "http://38.76.197.172:12521", "http://103.40.14.172:12512"]
   },
   huban: {
-    urls: ["http://38.76.197.172:16969", "http://xhban.xyz:20720"]
-  },
-  erxiao: {
-    urls: ["https://www.2xiaopan.top/", "https://2xiaopan.top/", "https://www.erxiaozhan.top/", "https://www.2xiaozhan.top/", "https://wexwp.cc/"]
+    urls: ["http://xhban.xyz", "http://xhban.xyz:20720", "http://38.76.197.172:16969", "http://103.40.14.172:16968"]
   },
   shandian: {
-    urls: ["http://shandian.blog", "https://sd.sduc.site"]
+    urls: ["http://sd.sduc.site", "http://shandian.blog"]
   },
   wouniu: {
     urls: ["https://wn4k.com"]
@@ -140,9 +134,6 @@ var index_config_default = {
   },
   ysdq: {
     urls: ["https://yingshidaquan.top"]
-  },
-  vivy: {
-    urls: ["https://vivyv.com"]
   },
   luman: {
     urls: ["https://www.lmm21.com", "https://m.lm6.net"]
@@ -286,29 +277,25 @@ var index_config_default = {
   },
   tgsou: {
     tgPic: true,
-    count: 0,
+    count: 2,
     url: "https://tgsou.lmentor.dpdns.org",
-    channelUsername: "tgsearchers7,Aliyun_4K_Movies,bdbdndn11,yunpanx,bsbdbfjfjff,yp123pan,yunpanxunlei,tianyifc,BaiduCloudDisk,txtyzy,peccxinpd,gotopan,PanjClub,baicaoZY,MCPH01,MCPH02,MCPH03,bdwpzhpd,ysxb48,jdjdn1111,yggpan,MCPH086,zaihuayun,Q66Share,ucwpzy,shareAliyun,alyp_1,dianyingshare,Quark_Movies,ydypzyfx,ucquark,xx123pan,yingshifenxiang123,zyfb123,tyypzhpd,tianyirigeng,cloudtianyi,hdhhd21,Lsp115,oneonefivewpfx,qixingzhenren,taoxgzy,Channel_Shares_115,tyysypzypd,vip115hot,wp123zy,yunpan139,yunpan189,yunpanuc,yydf_hzl,leoziyuan,Q_dongman,yoyokuakeduanju,TG654TG,WFYSFX02,QukanMovie,yeqingjie_GJG666,movielover8888_film3,Baidu_netdisk,D_wusun,FLMdongtianfudi,KaiPanshare,QQZYDAPP,rjyxfx,PikPak_Share_Channel,btzhi,newproductsourcing,cctv1211,duan_ju,QuarkFree,yunpanNB,kkdj001,xxzlzn,pxyunpanxunlei,jxwpzy,kuakedongman,liangxingzhinan,xiangnikanj,guoman4K,zdqxm,kduanju,cilidianying,CBduanju,SharePanFilms,dzsgx,BooksRealm,Oscar_4Kmovies,douerpan,baidu_yppan,Q_jilupian,Netdisk_Movies,yunpanquark,ammmziyuan,ciliziyuanku,cili8888,jzmm_123pan,Q_dianying,domgmingapk,dianying4k,q_dianshiju,tgbokee,ucshare,godupan,gokuapan,gimy115,WFYSFX03,peccxin,Movie888035,xlwpzy,zyywpzy,wydwpzy,gimy100,ucshare,gimy115iso,aliyunys,clouddriveresources,XunLeiPinDao,ydwpzy,a123fxme,WPpindao,kuyupan,djya5,yingshiziyuanpindao,zh_vip,pan_guangya,zyzhpd123,zhenyingsg,gdsharing,weichengduanju666,yingxiangkj,duanjucabian,kuakenetpan,kelea555,tianyiyunpanpindao,PikPakShareChannel,tgyy678,xuexixiaonengshou1,google_yppan,ayzgzf"
+    channelUsername: "Quark_TV,baidu_tv,yunpanuc,yunpanxunlei,xunlei_tv,ucquark,Panzi88com,rbzhwpzy"
   },
   tgchannel: {
     url: "https://t.me",
     count: 2,
     enableImage: false,
-    homeChannelUsername: ["tgsearchers7", "douerpan"],
-    channelUsername: ["Q66Share", "alyp_TV", "ucpanpan", "ucquark", "tianyirigeng", "hao115", "guaguale115", "ydypzyfx", "tgsearchers6", "NewQuark", "dianyingshare", "XiangxiuNB", "yunpanpan", "kuakeyun", "Quark_Movies", "qixingzhenren", "longzbija", "alyp_4K_Movies", "yunpanshare", "shareAliyun", "alyp_1", "xx123pan"],
-    channelRemark: {
-      tgsearchers7: "资源宇宙",
-      douerpan: "豆儿盘"
-    }
+    homeChannelUsername: ["ucquark", "Panzi88com", "rbzhwpzy"],
+    channelUsername: ["Quark_TV", "baidu_tv", "yunpanuc", "yunpanxunlei", "xunlei_tv"],
+    channelRemark: {}
   },
   sites: {
     list: [
       {"key": "nodejs_douban", "name": "☘️ 豆瓣", "enable": true},
       {"key": "nodejs_baseset", "name": "⚙️ 配置中心", "enable": true},
-      {"key": "nodejs_261229", "name": "📅 261229", "enable": true},
+      {"key": "nodejs_261230", "name": "📅 261230", "enable": true},
       {"key": "nodejs_wanoujuhe", "name": "☁️ 玩偶", "enable": true},
       {"key": "nodejs_wouniu", "name": "☁️ 蜗牛", "enable": true},
-      {"key": "nodejs_filejin", "name": "☁️ 观影", "enable": true},
       {"key": "nodejs_jying", "name": "☁️ 聚影", "enable": true},
       {"key": "nodejs_pansou", "name": "☁️ 盘搜", "enable": true},
       {"key": "nodejs_tgsou", "name": "☁️ TG搜", "enable": true},
@@ -331,7 +318,6 @@ var index_config_default = {
       {"key": "nodejs_bttwo", "name": "🎬 两个BT", "enable": true},
       {"key": "nodejs_dami", "name": "🎬 大米星球", "enable": true},
       {"key": "nodejs_ysdq", "name": "🎬 影视大全", "enable": true},
-      {"key": "nodejs_vivy", "name": "🎬 vivy追番", "enable": true},
       {"key": "nodejs_luman", "name": "🎬 路漫漫", "enable": true},
       {"key": "nodejs_dm84", "name": "🎬 动漫巴士", "enable": true},
       {"key": "nodejs_xgcartoon", "name": "🎬 西瓜卡通", "enable": true},

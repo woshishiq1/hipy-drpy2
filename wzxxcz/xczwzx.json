@@ -465,15 +465,6 @@
             "ext": "https://xunlei8.me"
         },
         {
-            "key": "电影港",
-            "name": "🍊电影港磁力",
-            "type": 3,
-            "api": "csp_DianYingG",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1
-        },
-        {
             "key": "兄弟影视",
             "name": "👨兄弟影视",
             "type": 3,
@@ -993,10 +984,10 @@
             "api": "./py/八戒影视.py"
         },
         {
-            "key": "qlys",
-            "name": "🐲麒麟影视2",
+            "key": "秋霞影视1",
+            "name": "🍊秋霞影视1",
             "type": 3,
-            "api": "./py/麒麟影视.py"
+            "api": "./py/秋霞影视.py"
         },
         {
             "key": "快乐影院",
@@ -1011,12 +1002,6 @@
             "api": "./py/西瓜影院.py"
         },
         {
-            "key": "dnyy",
-            "name": "💡多瑙影院",
-            "type": 3,
-            "api": "./py/多瑙影院.py"
-        },
-        {
             "key": "nmvm",
             "name": "👨‍🌾农民影视3",
             "type": 3,
@@ -1027,12 +1012,6 @@
             "name": "💵迷你影视",
             "type": 3,
             "api": "./py/迷你影视.py"
-        },
-        {
-            "key": "华谊影视1",
-            "name": "🍊华谊影视1",
-            "type": 3,
-            "api": "./py/华谊影视.py"
         },
         {
             "key": "第九短剧网",
@@ -34076,16 +34055,28 @@
             "api": "csp_AnimeTsukimi"
         },
         {
-            "key": "稀饭",
+            "key": "微微动漫",
+            "name": "🤣微微动漫",
+            "type": 3,
+            "api": "csp_AnimeVivy",
+            "searchable": 1,
+            "quickSearch": 1
+        },
+        {
+            "key": "稀饭动漫",
             "name": "🍚稀饭动漫",
             "type": 3,
-            "api": "csp_AnimeXifan"
+            "api": "csp_AnimeXifan",
+            "searchable": 1,
+            "quickSearch": 1
         },
         {
             "key": "巴士动漫",
             "name": "🚐巴士动漫",
             "type": 3,
-            "api": "csp_AnimeBashi"
+            "api": "csp_AnimeBashi",
+            "searchable": 1,
+            "quickSearch": 1
         },
         {
             "key": "黑猫动漫",
@@ -34127,19 +34118,25 @@
             "key": "吉里动漫",
             "name": "🤣吉里动漫",
             "type": 3,
-            "api": "csp_AnimeGiri"
+            "api": "csp_AnimeGiri",
+            "searchable": 1,
+            "quickSearch": 1
         },
         {
             "key": "花子动漫",
             "name": "🌸花子动漫",
             "type": 3,
-            "api": "csp_AnimeHuazi"
+            "api": "csp_AnimeHuazi",
+            "searchable": 1,
+            "quickSearch": 1
         },
         {
             "key": "漫国动漫",
             "name": "🤣漫国动漫",
             "type": 3,
-            "api": "csp_AnimeGHG"
+            "api": "csp_AnimeGHG",
+            "searchable": 1,
+            "quickSearch": 1
         },
         {
             "key": "红果短剧",

@@ -1,6 +1,6 @@
 # coding=utf-8
 """
-秋霞影视 www.sdglyt.com | TVBox Python 爬虫 
+秋霞影视 www.sdglyt.com | TVBox Python 爬虫
 关键:
   - MacCMS 定制 stui/ewave 混合模板，12 段筛选路由 + 下划线播放路由
   - 明文尾页 + 现抓末页零头，影片/筛选数量与网站实时一致
@@ -61,6 +61,10 @@ HOST = "https://www.sdglyt.com"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
 DEFAULT_PIC = HOST + "/template/xiangqing/static/img/nopic.jpg"
+
+# 单节点易拥堵 ts 域名 -> 站点同内容多 IP CDN 镜像（同路径严格验证后优选）
+_SLOW_TS_HOSTS = ("v2.wujinwsyts.com",)
+_FAST_CDN_HOST = "v2.wujintsbf.com"
 
 INTRO_PREFIX = "🍊小橙子为您介绍剧情👉请不要相信视频中的广告，以免上当受骗！"
 
@@ -723,11 +727,7 @@ class Spider(Spider):
         return mu.group(0).replace("\\/", "/") if mu else ""
 
     def _get_m3u8(self, url, timeout=15):
-        """双通道拉 m3u8 文本（短TTL，防重复请求）"""
-        now = int(time.time())
-        hit = self._m3u8_cache.get(url)
-        if hit and now - hit[0] < 120:
-            return hit[1]
+        """双通道实时现抓 m3u8 文本（零缓存：网站换源/改清晰度立即跟随）"""
         for fn in (lambda: self.fetch(url, headers={"User-Agent": UA}, timeout=timeout),
                    lambda: self._raw_get(url, {"User-Agent": UA}, timeout)):
             try:
@@ -735,12 +735,26 @@ class Spider(Spider):
                 text = rsp.text if hasattr(rsp, "text") else (
                     rsp if isinstance(rsp, str) else str(rsp))
                 if text and "#EXTM3U" in text:
-                    self._m3u8_cache[url] = (now, text)
                     return text
             except Exception:
                 pass
             time.sleep(0.2)
         return ""
+
+    def _probe_m3u8(self, url, timeout=12):
+        """Range 头部探测单层可播清单，省去整份 m3u8 重复下载；无法确定返回 None 由调用方回退"""
+        hd = {"User-Agent": UA, "Range": "bytes=0-2047"}
+        for fn in (lambda: self.fetch(url, headers=hd, timeout=timeout),
+                   lambda: self._raw_get(url, hd, timeout)):
+            try:
+                rsp = fn()
+                text = rsp.text if hasattr(rsp, "text") else (
+                    rsp if isinstance(rsp, str) else str(rsp))
+                if text and "#EXTM3U" in text:
+                    return "#EXT-X-STREAM-INF" not in text
+            except Exception:
+                pass
+        return None
 
     def _resolve_master(self, url, depth=0):
         """递归跟随 master m3u8（<=3层），按带宽降序逐个验证子流（陷阱221/217）"""
@@ -748,10 +762,7 @@ class Spider(Spider):
             return url
         url = self._fix_url(url)
         now = int(time.time())
-        hit = self._master_cache.get(url)
-        if hit and now - hit[0] < 60:
-            return hit[1]
-
+        # 实时优先：master 不缓存，连动态 ?t= 参数都跟随网站当下返回值
         text = self._get_m3u8(url)
         if not text:
             return url
@@ -768,19 +779,49 @@ class Spider(Spider):
         for bw, sub in cands:
             sub_url = urllib.parse.urljoin(url, sub)
             final = self._resolve_master(sub_url, depth + 1)
-            if final and "#EXT-X-STREAM-INF" not in final and self._get_m3u8(final):
-                self._master_cache[url] = (now, final)
-                return final
+            if final and "#EXT-X-STREAM-INF" not in final:
+                ok = self._probe_m3u8(final)
+                if ok is None:
+                    ok = bool(self._get_m3u8(final))
+                if ok:
+                    return final
         final = urllib.parse.urljoin(url, cands[0][1]) if cands else url
         # 失败/未验证通过的链绝不写缓存（实时跟随，陷阱224）
         return final
 
+    def _prefer_fast_cdn(self, url):
+        """单节点慢 ts 域名 -> 站点同内容多 IP CDN 镜像优选（同路径/同分片数/同分辨率，验证失败保持原链）"""
+        if not url:
+            return url
+        p = urllib.parse.urlparse(url)
+        if "/wjv2/" not in p.path:
+            return url
+        orig = self._get_m3u8(url)
+        if not orig or "#EXT-X-STREAM-INF" in orig:
+            return url
+        o_lines = [ln.strip() for ln in orig.splitlines() if ln.strip() and not ln.startswith("#")]
+        if not o_lines:
+            return url
+        o_host = urllib.parse.urlparse(urllib.parse.urljoin(url, o_lines[0])).netloc.lower()
+        if o_host not in _SLOW_TS_HOSTS:
+            return url
+        mir = urllib.parse.urlunparse((p.scheme, _FAST_CDN_HOST, p.path, p.params, p.query, ""))
+        m_text = self._get_m3u8(mir)
+        if not m_text or "#EXT-X-STREAM-INF" in m_text:
+            return url
+        m_lines = [ln.strip() for ln in m_text.splitlines() if ln.strip() and not ln.startswith("#")]
+        if len(m_lines) != len(o_lines):
+            return url
+        m_ts = urllib.parse.urljoin(mir, m_lines[0])
+        head = self._raw_get(m_ts, {"User-Agent": UA, "Range": "bytes=0-511"}, 10)
+        if not head or not head.startswith("G"):
+            return url
+        return mir
+
     def playerContent(self, flag, id, vipFlags):
         play_page = id if id.startswith("http") else self._fix_url(id)
         now = int(time.time())
-        hit = self._play_cache.get(play_page)
-        if hit and now - hit[0] < 60:
-            return hit[1]
+        # 实时优先：播放页不缓存，取链逐字跟随网站当下状态
         h = self._fetch(play_page, check_html=True)
         api_url = self._extract_player_url(h)
         if not api_url:
@@ -790,14 +831,13 @@ class Spider(Spider):
                 api_url = self._extract_player_url(h)
         if api_url:
             real = self._resolve_master(api_url)
+            real = self._prefer_fast_cdn(real)
             res = {
                 "parse": 0,
                 "playUrl": "",
                 "url": real,
                 "header": {"User-Agent": UA},
             }
-            # 只缓存成功结果（陷阱224：失败绝不缓存）
-            self._play_cache[play_page] = (now, res)
             return res
         return {"parse": 1, "playUrl": "", "url": play_page,
                 "header": {"User-Agent": UA}}
