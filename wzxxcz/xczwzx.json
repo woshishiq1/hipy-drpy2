@@ -4,19 +4,19 @@
     "logo": "./logo.php",
     "lives": [
         {
-            "name": "央卫港台",
+            "name": "裤佬IPTV直播",
             "type": 0,
             "ua": "okhttp/5.3.2",
-            "url": "https://ds65.tv1288.xyz"
+            "url": "https://gh-proxy.org/https://raw.githubusercontent.com/pyapk/1/refs/heads/main/zby"
         },
         {
-            "name": "央卫港台1",
+            "name": "央卫港台",
             "type": 0,
             "ua": "okhttp/5.3.2",
             "url": "http://tv.305362.xyz/tg/live/27f2.txt"
         },
         {
-            "name": "央卫港台2",
+            "name": "央卫港台1",
             "type": 0,
             "ua": "okhttp/5.3.2",
             "url": "http://wangziduoqing.cn/yuan/zb.txt"
@@ -31,25 +31,19 @@
             "name": "酒店",
             "type": 0,
             "ua": "okhttp/5.3.2",
-            "url": "https://gh-proxy.org/https://raw.githubusercontent.com/adminouyang/231006/refs/heads/main/py/Hotel/hotel.txt"
+            "url": "https://gh-proxy.org/https://raw.githubusercontent.com/adminouyang/231006/refs/heads/main/py/iptv/output/ipv4/tv.txt"
         },
         {
             "name": "优质",
             "type": 0,
             "ua": "okhttp/5.3.2",
-            "url": "https://gh-proxy.org/https://raw.githubusercontent.com/adminouyang/231006/refs/heads/main/py/%E4%BC%98%E8%B4%A8%E6%BA%90/output/ipv4/result.txt"
+            "url": "https://gh-proxy.org/https://raw.githubusercontent.com/adminouyang/231006/refs/heads/main/py/TV/output/ipv4/result.txt"
         },
         {
             "name": "咪咕TV直播",
             "type": 0,
             "ua": "okhttp/5.3.2",
             "url": "https://eastscreen.tv/iptvlist.php?token=N1pcBwAGHwkCAx8OTFhABgEFAA"
-        },
-        {
-            "name": "裤佬IPTV直播",
-            "type": 0,
-            "ua": "okhttp/5.3.2",
-            "url": "https://gh-proxy.org/https://raw.githubusercontent.com/pyapk/1/refs/heads/main/zby"
         },
         {
             "name": "裤佬IPTV体育直播",
@@ -1018,12 +1012,6 @@
             "name": "🍊第九短剧网",
             "type": 3,
             "api": "./py/第九短剧网.py"
-        },
-        {
-            "key": "量子资源网",
-            "name": "🍊量子资源网",
-            "type": 3,
-            "api": "./py/量子资源网.py"
         },
         {
             "key": "手机影院",

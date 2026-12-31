@@ -16,191 +16,282 @@
                 "ratio": 1
             },
             "changeable": 1
-        },    {
-        "key": "py_牛牛视频_ok",
-        "name": "📱牛牛视频_okᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/牛牛视频_ok.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_瓜子影视APP",
-        "name": "📱瓜子影视APPᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/瓜子影视APP.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_4K聚合专区",
-        "name": "📱4K聚合专区ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/4K聚合专区.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_BV剧院",
-        "name": "📱BV剧院ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/BV剧院.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_kuaizhui",
-        "name": "📱kuaizhuiᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/kuaizhui.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_tmsoncom",
-        "name": "📱tmsoncomᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/tmsoncom.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_ysbox",
-        "name": "📱ysboxᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/ysbox.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_剧踪4",
-        "name": "📱剧踪4ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/剧踪4.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_多多影视2",
-        "name": "📱多多影视2ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/多多影视2.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_红果-合并集数带弹幕版",
-        "name": "📱红果-合并集数带弹幕版ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/红果-合并集数带弹幕版.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_绮梦星河4k",
-        "name": "📱绮梦星河4kᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/绮梦星河4k.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_聚合短剧_九合一",
-        "name": "📱聚合短剧_九合一ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/聚合短剧_九合一.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_茶杯狐-v1",
-        "name": "📱茶杯狐-v1ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/茶杯狐-v1.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_豆瓣酱4k",
-        "name": "📱豆瓣酱4kᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/豆瓣酱4k.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },    {
-        "key": "py_gqc2",
-        "name": "📱共青春ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/gqc2.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
-    {
-        "key": "py_lxtv",
-        "name": "📱落雪TV(lxtv)ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/lxtv.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },    {
-        "key": "py_dyplay",
-        "name": "📱电影人生ᵖʸ｜Add",
-        "type": 3,
-        "api": "./py/dyplay.py",
-        "searchable": 1,
-        "changeable": 1,
-        "quickSearch": 1,
-        "filterable": 1,
-        "playerType": 2
-    },
+        },
+        {
+            "key": "py_牛牛视频_ok",
+            "name": "📱牛牛视频_okᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/牛牛视频_ok.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_瓜子影视APP",
+            "name": "📱瓜子影视APPᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/瓜子影视APP.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_66大片",
+            "name": "📱66大片ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/66大片.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_可可影视",
+            "name": "📱可可影视ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/可可影视.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_哔哩哔哩",
+            "name": "📱哔哩哔哩ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/哔哩哔哩.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_爱豆影院",
+            "name": "📱爱豆影院ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/爱豆影院.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_4K聚合专区",
+            "name": "📱4K聚合专区ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/4K聚合专区.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_[4K]AV",
+            "name": "📱[4K]AVᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/[4K]AV.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_[4K]河豚",
+            "name": "📱[4K]河豚ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/[4K]河豚.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_[4K]臻彩",
+            "name": "📱[4K]臻彩ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/[4K]臻彩.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_BV剧院",
+            "name": "📱BV剧院ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/BV剧院.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_kuaizhui",
+            "name": "📱kuaizhuiᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/kuaizhui.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_tmsoncom",
+            "name": "📱tmsoncomᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/tmsoncom.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_ysbox",
+            "name": "📱ysboxᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/ysbox.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_剧踪4",
+            "name": "📱剧踪4ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/剧踪4.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_多多影视2",
+            "name": "📱多多影视2ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/多多影视2.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_红果-合并集数带弹幕版",
+            "name": "📱红果-合并集数带弹幕版ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/红果-合并集数带弹幕版.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_绮梦星河4k",
+            "name": "📱绮梦星河4kᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/绮梦星河4k.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_聚合短剧_九合一",
+            "name": "📱聚合短剧_九合一ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/聚合短剧_九合一.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_茶杯狐-v1",
+            "name": "📱茶杯狐-v1ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/茶杯狐-v1.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_豆瓣酱4k",
+            "name": "📱豆瓣酱4kᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/豆瓣酱4k.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_gqc2",
+            "name": "📱共青春ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/gqc2.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_lxtv",
+            "name": "📱落雪TV(lxtv)ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/lxtv.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_dyplay",
+            "name": "📱电影人生ᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/dyplay.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
+        {
+            "key": "py_zhaoju",
+            "name": "📱找剧AIᵖʸ｜Add",
+            "type": 3,
+            "api": "./py/zhaoju.py",
+            "searchable": 1,
+            "changeable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "playerType": 2
+        },
         {
             "key": "py_央视",
             "name": "📱央视ᵖʸ｜聚合",
@@ -1395,7 +1486,6 @@
             "quickSearch": 0,
             "filterable": 1
         },
-     
         {
             "key": "push_agent",
             "name": "🛴推送ᶜᵃᵗ|播放",
@@ -1408,7 +1498,7 @@
     ],
     "parses": [],
     "lives": [
-                {
+        {
             "name": "牛牛直播",
             "type": 0,
             "url": "https://iptv-sources-64q.pages.dev/youhun.m3u"
@@ -1418,7 +1508,7 @@
             "type": 0,
             "url": "https://live.zbds.top/tv/iptv4.txt"
         },
-		{
+        {
             "name": "📡咪咕直播",
             "type": 0,
             "url": "https://gh-proxy.com/https://raw.githubusercontent.com/develop202/migu_video/refs/heads/main/interface.txt",

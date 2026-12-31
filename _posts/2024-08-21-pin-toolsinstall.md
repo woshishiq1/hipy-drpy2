@@ -1,6 +1,6 @@
 ---
 title: ShellCrash 和 AdGuard Home 快速安装教程
-description: 此教程包括 ShellCrash、AdGuard Home、mihomo 内核、sing-box 内核和 Dashboard 面板的安装方法
+description: 此教程包括 ShellCrash、AdGuard Home、mihomo 内核、sing-box 内核、Concord 内核和 Dashboard 面板的安装方法
 date: 2024-08-21 17:13:12 +0800
 categories: [置顶]
 tags: [ShellCrash, AdGuard Home, mihomo, sing-box, sing-boxr, 安装, Dashboard]
@@ -53,6 +53,8 @@ curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin
 curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-stable-linux-arm64.upx && sc
 # sing-box 内核 Testing 版
 curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-testing-linux-arm64.upx && sc
+# Concord 内核
+curl -fo /tmp/CrashCore.upx -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/Concord/concord-linux-arm64.upx && sc
 ```
 
 此时脚本会自动“发现可用的内核文件”，选择 1 加载，后选择“自定义内核的类型”
@@ -81,6 +83,8 @@ curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/
 curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-stable-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 # sing-box 内核 Testing 版
 curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/sing-box/sing-box-testing-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
+# Concord 内核
+curl -fo "${CRASHDIR}/CrashCore.upx" -L https://gh-proxy.com/https://github.com/DustinWin/proxy-tools/releases/download/Concord/concord-linux-arm64.upx && "${CRASHDIR}/start.sh" restart
 ```
 
 ## 三、 安装 Dashboard 面板
