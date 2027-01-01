@@ -1,7 +1,7 @@
 # coding=utf-8
 """
 映界 https://yingjietv.com/ | TVBox Python 爬虫
-站点实测：
+站点实测（2026-12-31）：
   - 站点：映界，MacCMS + 自研 yingjie 模板，HTML 直出；桌面/移动 Chrome UA 页面一致。
   - 主导航原序：电影1 / 连续剧2 / 综艺3 / 动漫4 / 短剧20 / 纪录片21 / 体育22 / 其他23；
     短剧 20 保持一级分类，不放进连续剧。
@@ -300,6 +300,8 @@ class Spider(_BaseSpider):
         self._session = None
         self._play_cache = {}
         self._play_cache_lock = threading.Lock()
+        self._cat_seen = {}
+        self._cat_seen_lock = threading.Lock()
         self._home_cache = (0.0, None)
         self._home_warm_started = False
         self._adult_ids = set(_ADULT_IDS_BASE)
@@ -326,6 +328,8 @@ class Spider(_BaseSpider):
         }
         self._session = None
         self._play_cache = {}
+        self._cat_seen = {}
+        self._cat_seen_lock = threading.Lock()
         self._home_cache = (0.0, None)
         self._home_warm_started = False
         self._adult_ids = set(_ADULT_IDS_BASE)
@@ -380,7 +384,13 @@ class Spider(_BaseSpider):
         return None
 
     def _get_html(self, url, timeout=15, tries=3, headers=None):
-        r = self._get(url, timeout=timeout, tries=tries, headers=headers)
+        # 站点前面有 CDN 页面缓存（实测 /vodtype/13.html 可能缓存 1~2 小时），
+        # 每次站内 HTML 请求追加时间戳参数绕过 CDN 缓存，保证分类/详情/数量实时取自源站。
+        u = _abs_url(url, self.site_url)
+        if u and 'yingjietv.com' in u.lower():
+            cb = '_yjcb=%d' % int(time.time() * 1000)
+            u = u + ('&' if '?' in u else '?') + cb
+        r = self._get(u, timeout=timeout, tries=tries, headers=headers)
         if r is not None and getattr(r, 'status_code', 0) == 200:
             return r.text or ''
         return ''
@@ -615,7 +625,7 @@ class Spider(_BaseSpider):
         try:
             now = time.time()
             ts, cards = self._home_cache
-            if cards and now - ts < 180:
+            if cards and now - ts < 30:
                 return {'list': cards}
             if not self._home_warm_started:
                 self._home_warm_started = True
@@ -689,6 +699,17 @@ class Spider(_BaseSpider):
         slug = '-'.join(urllib.parse.quote(x, safe='') for x in parts)
         return "%s/vodshow/%s.html" % (self.site_url, slug)
 
+    def _cat_key(self, tid, extend=None):
+        ext = self._norm_extend(extend)
+        return (
+            _clean(str(tid)),
+            self._val(ext, 'class'),
+            self._val(ext, 'order'),
+            self._val(ext, 'genre'),
+            self._val(ext, 'area'),
+            self._val(ext, 'year'),
+        )
+
     def categoryContent(self, tid, pg, filter=False, extend=None):
         page = 1
         try:
@@ -707,7 +728,35 @@ class Spider(_BaseSpider):
                 self.log("category EMPTY tid=%s page=%s url=%s" % (tid, page, url[:170]))
                 return {'list': [], 'page': page, 'pagecount': 1,
                         'limit': _SHOW_LIMIT, 'total': 0}
-            cards = self._parse_poster_cards(html_text, drop_adult=True)
+            all_cards = self._parse_poster_cards(html_text, drop_adult=False)
+            cards = [c for c in all_cards if not self._is_adult(c['vod_id'])]
+            raw_ids = set(c['vod_id'] for c in all_cards)
+            # 站点列表在实时更新/翻页时，后一页可能重复前一页尾部卡片；
+            # TVBox 连续滚动拼接多页时就会出现重复卡片。这里按本次浏览会话
+            # 记住已出现过的 vid，仅过滤跨页重复卡，total/pagecount 仍用站点页头实时值。
+            key = self._cat_key(tid, extend)
+            dup_n = 0
+            try:
+                with self._cat_seen_lock:
+                    now = time.time()
+                    ent = self._cat_seen.get(key)
+                    if page <= 1 or ent is None or now - ent.get('ts', 0.0) > 900:
+                        ent = {'ts': now, 'pages': {}}
+                        self._cat_seen[key] = ent
+                    prev_ids = set()
+                    for p, ids in ent.get('pages', {}).items():
+                        if p < page:
+                            prev_ids |= ids
+                    if prev_ids:
+                        before = len(cards)
+                        cards = [c for c in cards if c['vod_id'] not in prev_ids]
+                        dup_n = before - len(cards)
+                    ent.setdefault('pages', {})[page] = raw_ids
+                    if len(ent['pages']) > 30:
+                        keep = sorted(ent['pages'])[-30:]
+                        ent['pages'] = {p: ent['pages'][p] for p in keep}
+            except Exception as e:
+                self.log("category dedupe ERR:", e)
             info = self._parse_page_info(html_text)
             if info is None:
                 if not cards:
@@ -721,8 +770,8 @@ class Spider(_BaseSpider):
                     info = {'total': total, 'page': page, 'pagecount': max(1, pc)}
             total = max(0, int(info.get('total', 0)))
             pagecount = max(1, int(info.get('pagecount', 1)))
-            self.log("category tid=%s page=%s cards=%d total=%d pages=%d url=%s" % (
-                tid, page, len(cards), total, pagecount, url[:170]))
+            self.log("category tid=%s page=%s cards=%d dup=%d total=%d pages=%d url=%s" % (
+                tid, page, len(cards), dup_n, total, pagecount, url[:170]))
             return {'list': cards, 'page': page, 'pagecount': pagecount,
                     'limit': _SHOW_LIMIT, 'total': total}
         except Exception as e:
@@ -1060,43 +1109,56 @@ class Spider(_BaseSpider):
         return 'https://jimaoys96.com' + path
 
     def _fix_wsy(self, url):
-        """无声云 vN 子域偶发 503；同路径并发探测 vN/v4/v14/v1/v2，取首个可用。"""
+        """无声云 vN 子域偶发 503；同路径并发探测 vN/v4/v14/v1/v2，二次验证后取首个稳定可用。"""
         u = _clean(url)
         m = re.match(r'^https?://(v\d+\.wsyzym3u8\.com)(/.*)$', u, re.I)
         if not m:
             return u
         path = m.group(2)
         hosts = [m.group(1), 'v4.wsyzym3u8.com', 'v14.wsyzym3u8.com',
-                 'v1.wsyzym3u8.com', 'v2.wsyzym3u8.com']
+                 'v1.wsyzym3u8.com', 'v2.wsyzym3u8.com', 'v3.wsyzym3u8.com']
         seen = set()
         cands = []
         for h in hosts:
             if h.lower() not in seen:
                 seen.add(h.lower())
                 cands.append('https://' + h + path)
-        found = []
+        first_ok = []
         for _round in range(3):
-            ev = threading.Event()
+            ok_list = []
+            lock = threading.Lock()
+            done = threading.Event()
+
             def worker(cand):
                 try:
                     got = self._probe_stream(cand, timeout=4, tries=1)
-                    if got and not found:
-                        found.append(got)
-                        ev.set()
+                    if got:
+                        with lock:
+                            ok_list.append(got)
+                        done.set()
                 except Exception:
                     pass
+
             for c in cands:
                 try:
                     threading.Thread(target=worker, args=(c,), daemon=True).start()
                 except Exception:
                     pass
             try:
-                ev.wait(4.5)
+                done.wait(4.5)
             except Exception:
                 pass
-            if found:
+            if ok_list:
+                first_ok = list(ok_list)
                 break
-        return found[0] if found else u
+        if not first_ok:
+            return u
+        # 二次验证，避免并发探测刚好命中边缘节点、真正起播时又 503。
+        for cand in first_ok:
+            got = self._probe_stream(cand, timeout=4, tries=2)
+            if got:
+                return got
+        return first_ok[0]
 
     def _fix_czzy(self, url):
         """厂长 svip 子域偶发 503；同路径切到 svip11 可用子域。"""
@@ -1299,8 +1361,10 @@ class Spider(_BaseSpider):
             now = time.time()
             with self._play_cache_lock:
                 hit = self._play_cache.get(play_url)
-            if hit and now - hit[0] < 60 and hit[1]:
-                return {'parse': 0, 'playUrl': '', 'url': hit[1], 'header': {'User-Agent': UA}}
+            if hit and hit[1]:
+                ttl = 12 if 'wsyzym3u8.com' in hit[1].lower() else 60
+                if now - hit[0] < ttl:
+                    return {'parse': 0, 'playUrl': '', 'url': hit[1], 'header': {'User-Agent': UA}}
 
             html_text = self._get_html(play_url, timeout=15, tries=3)
             if not html_text:
