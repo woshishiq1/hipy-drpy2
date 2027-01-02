@@ -1307,15 +1307,6 @@
             "filterable": 0
         },
         {
-            "key": "天鹅",
-            "name": "🦢天鹅影视",
-            "type": 3,
-            "api": "csp_AppTe",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 0
-        },
-        {
             "key": "达达兔影视3",
             "name": "🐇达达兔影视3",
             "type": 3,
@@ -1841,24 +1832,6 @@
             }
         },
         {
-            "key": "师兄",
-            "name": "💡师兄影视1",
-            "type": 3,
-            "api": "csp_AppV7",
-            "ext": {
-                "host": "http://appp.dsx.ac/ndsx.php",
-                "version": "4.0.6",
-                "version_number": "4006",
-                "pk_id": "com.qdsj.zxt.hzjc",
-                "build_time": "1790053427039",
-                "sign_md5": "56a4bb80bd67422e9c5b48f003d445c8",
-                "apk_length": "59954699",
-                "platform": "",
-                "platform_version": "TP1A.220624.014",
-                "user_agent": "Dart/3.11 (dart:io)"
-            }
-        },
-        {
             "key": "剧圈99",
             "name": "🥨剧圈影视",
             "type": 3,
@@ -1965,15 +1938,6 @@
                 "version": "1.0.0.3",
                 "decrypt": "1"
             }
-        },
-        {
-            "key": "看么",
-            "name": "🍊看么影视",
-            "type": 3,
-            "api": "csp_KanJuMe",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 0
         },
         {
             "key": "咕噜",
@@ -34549,14 +34513,6 @@
             "name": "🌙赏月动漫",
             "type": 3,
             "api": "csp_AnimeTsukimi"
-        },
-        {
-            "key": "微微动漫",
-            "name": "🤣微微动漫",
-            "type": 3,
-            "api": "csp_AnimeVivy",
-            "searchable": 1,
-            "quickSearch": 1
         },
         {
             "key": "稀饭动漫",

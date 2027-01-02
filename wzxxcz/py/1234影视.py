@@ -14,6 +14,7 @@ import re
 import sys
 import json
 import time
+import threading
 import urllib.parse
 
 sys.path.append('..')
@@ -160,6 +161,16 @@ _RE_ACTOR = re.compile(
     r'主演[：:]\s*([\s\S]*?)(?=导演[：:]|类型[：:]|地区[：:]|年份[：:]|时间[：:]|简介[：:]|</|$)')
 _RE_DIRECTOR = re.compile(
     r'导演[：:]\s*([\s\S]*?)(?=类型[：:]|地区[：:]|年份[：:]|时间[：:]|简介[：:]|</|$)')
+# 纯文本版: 站点把字段值包在 <span>/<a>/<i> 等标签里时, HTML 匹配会被第一个 "</" 截断成空,
+# 故先去标签再匹配(标签已剥离, 不再用 "</" 作边界), 保证「未知」也能取到
+_ACTOR_STOPS = r"(?:导演|类型|地区|年份|时间|简介|语言|更新|状态|别名|上映|集数|播放)"
+_RE_ACTOR_T = re.compile(
+    r'主演[：:][ \t]*([^\n]*?)(?=\s*' + _ACTOR_STOPS + r'[：:]|\n|$)')
+_RE_DIRECTOR_T = re.compile(
+    r'导演[：:][ \t]*([^\n]*?)(?=\s*' + _ACTOR_STOPS + r'[：:]|\n|$)')
+_RE_META_T = re.compile(
+    r'类型[：:]\s*([^\n|｜]*?)\s*[|｜]?\s*地区[：:]\s*([^\n|｜]*?)\s*[|｜]?\s*年份[：:]\s*(\d{4})')
+_RE_TIME_T = re.compile(r'时间[：:]\s*(20\d{2}-\d{2}-\d{2}(?:\s+\d{2}:\d{2}:\d{2})?)')
 _RE_META = re.compile(
     r'类型[：:]\s*([\s\S]*?)地区[：:]\s*([\s\S]*?)年份[：:]\s*(\d{4})')
 _RE_TIME = re.compile(r'时间[：:]\s*(20\d{2}-\d{2}-\d{2}(?:\s+\d{2}:\d{2}:\d{2})?)')
@@ -187,6 +198,20 @@ _SHOW_ROWS = (
     ("字母", ("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
               "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "0-9")),
 )
+
+
+def _looks_html(txt):
+    # 响应是否可用页面: 放宽到 </body>/<div/<li 等, 避免站点未输出 </html> 时被
+    # 判定失败而重复重试 3 次(翻页慢的常见原因); 是否为真实列表页由 /vod/ 校验兜底
+    if not txt:
+        return False
+    if "#extm3u" in txt[:64].lower():
+        return True
+    low = txt.lower()
+    if "</html>" in low or "</body>" in low:
+        return True
+    head = low[:600]
+    return "<div" in head or "<li" in head or "<ul" in head
 
 
 class Spider(Spider):
@@ -257,10 +282,63 @@ class Spider(Spider):
                 hh["Connection"] = "close"
                 hh["Accept"] = "*/*"
             code, txt = self._raw_get(url, hh, timeout)
-            if code == 200 and txt and ("</html>" in txt.lower() or "#EXTM3U" in txt[:32]):
+            if code == 200 and _looks_html(txt):
                 return txt
         self._ua_flip ^= 1
         return ""
+
+    def _fetch_fast(self, url, timeout=12):
+        # 单次尝试的轻量抓取: 供并发/补页请求使用, 不做 3 次重试与退避, 避免翻页被重试拖慢
+        if "_fetch" in self.__dict__:
+            return self._fetch(url, timeout)
+        if not url.startswith("http"):
+            url = self._fix_url(url)
+        code, txt = self._raw_get(url, dict(self.headers), timeout)
+        if code == 200 and _looks_html(txt):
+            return txt
+        return ""
+
+    def _fetch_all(self, urls, timeout=14, workers=4):
+        # 并发抓取互不依赖的页面(如各分类筛选面板 / 目标页与尾页), 把串行等待压成一批;
+        # 线程不可用或有空结果时自动退回串行补抓, 保证结果与串行完全一致
+        urls = list(urls)
+        res = [""] * len(urls)
+        if not urls:
+            return res
+        if len(urls) == 1 or workers <= 1:
+            for i, u in enumerate(urls):
+                res[i] = self._fetch_fast(u, timeout)
+            return res
+        try:
+            lock = threading.Lock()
+            cursor = [0]
+
+            def worker():
+                while True:
+                    with lock:
+                        i = cursor[0]
+                        if i >= len(urls):
+                            return
+                        cursor[0] += 1
+                    try:
+                        res[i] = self._fetch_fast(urls[i], timeout)
+                    except Exception:
+                        res[i] = ""
+
+            ths = []
+            for _ in range(min(workers, len(urls))):
+                t = threading.Thread(target=worker)
+                t.daemon = True
+                t.start()
+                ths.append(t)
+            for t in ths:
+                t.join(timeout + 6)
+        except Exception:
+            pass
+        for i, u in enumerate(urls):
+            if not res[i]:
+                res[i] = self._fetch(u, timeout)
+        return res
 
     def _fix_url(self, url):
         if not url:
@@ -675,63 +753,109 @@ class Spider(Spider):
                     break
         return pagecount, has_next, total
 
-    def _find_page_url(self, tid, page, extend):
-        base = self._fetch(self._fix_url(self._build_filter_url(tid, extend, 1)), timeout=15)
-        if not base:
+    def _page_url_from(self, html, page):
+        # 从分页容器里的真实页码链接学习站点页码格式(不再额外发请求, 直接复用已抓页面)
+        if not html:
             return ""
-        zone = self._paging_zone(base)
+        zone = self._paging_zone(html)
         links = {}
+        fmt_segs = None
         for m in _RE_PAGE_HREF.finditer(zone):
             href = m.group(1).replace("&amp;", "&")
             txt = self._clean(m.group(2))
             if txt in _PAGE_TEXT_SKIP:
                 continue
             n = 0
-            if re.fullmatch(r"\d+", txt):
+            info = self._show_segments(href)
+            if info and info[1] and info[1][-1].isdigit():
+                n = int(info[1][-1])
+                if n > 1 and fmt_segs is None:
+                    fmt_segs = info[1]
+            elif re.fullmatch(r"\d+", txt):
                 n = int(txt)
-            else:
-                info = self._show_segments(href)
-                if info and info[1] and info[1][-1].isdigit():
-                    n = int(info[1][-1])
-                else:
-                    mp = re.search(r"[?&]page=(\d+)", href)
-                    if mp:
-                        n = int(mp.group(1))
+                mp = re.search(r"[?&]page=(\d+)", href)
+                if mp:
+                    n = int(mp.group(1))
             if n > 0:
                 links[n] = href
         if page in links:
             return self._fix_url(links[page])
-        # 从任一真实页码链接推断模板, 完全跟随站点段位格式
+        if fmt_segs:
+            segs = list(fmt_segs)
+            segs[-1] = str(page)
+            return self._fix_url("/htmlshow/" + "-".join(segs) + ".html")
         for n, href in links.items():
             if str(n) in href:
                 return self._fix_url(href.replace(str(n), str(page), 1))
         return ""
 
-    def _category_list(self, tid, page, extend):
-        url = self._build_filter_url(tid, extend, page)
-        html = ""
-        # 深页优先采用网站分页区真实链接, 完全跟随站点段位与页码格式
+    def _last_page_url(self, html, pagecount):
+        # 尾页地址: 优先站点真实「尾页/末页」链接, 其次按真实页码段位替换, 避免自建页码拼错
+        if not html or pagecount <= 1:
+            return ""
+        zone = self._paging_zone(html)
+        fmt_segs = None
+        best_href = ""
+        best_n = 0
+        for m in _RE_PAGE_HREF.finditer(zone):
+            href = m.group(1).replace("&amp;", "&")
+            txt = self._clean(m.group(2))
+            if txt in ("尾页", "末页", "最后一页", "尾 页"):
+                return self._fix_url(href)
+            n = 0
+            info = self._show_segments(href)
+            if info and info[1] and info[1][-1].isdigit():
+                n = int(info[1][-1])
+                if n > 1 and fmt_segs is None:
+                    fmt_segs = info[1]
+            elif re.fullmatch(r"\d+", txt):
+                n = int(txt)
+            if n > best_n:
+                best_n = n
+                best_href = href
+        if best_href and best_n == pagecount:
+            return self._fix_url(best_href)
+        if fmt_segs:
+            segs = list(fmt_segs)
+            segs[-1] = str(pagecount)
+            return self._fix_url("/htmlshow/" + "-".join(segs) + ".html")
+        if best_href and str(best_n) in best_href:
+            return self._fix_url(best_href.replace(str(best_n), str(pagecount), 1))
+        return ""
+
+    def _category_bundle(self, tid, page, extend):
+        # 深页: 一次抓基准页, 从它的分页区学习真实页码格式并拿到总页数(不重复抓)
+        base_html = ""
         if page > 1:
-            real = self._find_page_url(tid, page, extend)
-            if real:
-                url = real
-                html = self._fetch(real, timeout=18)
+            base_html = self._fetch_fast(
+                self._fix_url(self._build_filter_url(tid, extend, 1)), timeout=14)
+        target = self._page_url_from(base_html, page) if base_html else ""
+        if not target:
+            target = self._build_filter_url(tid, extend, page)
+        # 目标页与尾页(仅用于精确 total 的零头)并发抓取: 翻页只有 2 次串行等待
+        tail_url = ""
+        if base_html:
+            pc_base, _, total_base = self._parse_page_info(base_html, tid, 1)
+            if total_base <= 0 and pc_base > 1:
+                tail_url = self._last_page_url(base_html, pc_base)
+        if tail_url and tail_url != target:
+            got = self._fetch_all([target, tail_url], timeout=16)
+            html, tail_html = got[0], got[1]
+        else:
+            html, tail_html = self._fetch_fast(target, timeout=16), ""
         if not html or "/vod/" not in html:
             u = self._build_filter_url(tid, extend, page)
-            h = self._fetch(u, timeout=18)
-            if h and "/vod/" in h:
-                url = u
-                html = h
+            if u != target:
+                h = self._fetch(u, timeout=18)
+                if h and "/vod/" in h:
+                    html = h
         if not html or "/vod/" not in html:
             # 兜底: 仅当 /htmlshow/ 确实不可达时回退 /html/{tid}.html
             alt = "%s/html/%s-%d.html" % (self.site_url, tid, page) if page > 1 else "%s/html/%s.html" % (self.site_url, tid)
             h2 = self._fetch(alt, timeout=18)
             if h2 and "/vod/" in h2:
                 html = h2
-                url = alt
-        cards = self._parse_cards(html)
-        pagecount, has_next, total = self._parse_page_info(html, tid, page)
-        return html, url, cards, pagecount, has_next, total
+        return html, base_html, tail_html
 
     # -------- 生命周期 --------
     def homeContent(self, filter=False):
@@ -739,18 +863,23 @@ class Spider(Spider):
         classes = self._live_classes(html)
         filters = {}
         if filter:
-            for c in classes:
-                tid = c["type_id"]
-                # 以网站分类入口页 /html/{tid}.html 的筛选面板为准, 与用户点击分类所见完全一致
-                ch = self._fetch("%s/html/%s.html" % (self.site_url, tid), timeout=15)
-                if not ch or (_RE_FILTER_START.search(ch) is None):
-                    sh = self._fetch(self._fix_url(self._show_base(tid)), timeout=15)
-                    if sh:
-                        ch = sh
-                if not ch:
-                    ch = html
-                rows = self._parse_filters_html(ch, tid)
-                filters[tid] = rows
+            tids = [c["type_id"] for c in classes]
+            # 各分类筛选面板互不依赖, 并发抓取(原来逐个串行, 分类多时要等十几秒)
+            urls = ["%s/html/%s.html" % (self.site_url, tid) for tid in tids]
+            pages = self._fetch_all(urls, timeout=14, workers=6)
+            # 以网站分类入口页 /html/{tid}.html 的筛选面板为准, 与用户点击分类所见完全一致;
+            # 该页没有筛选面板时才回退 /htmlshow/{tid}-----------.html
+            need = [i for i, tid in enumerate(tids)
+                    if not pages[i] or (_RE_FILTER_START.search(pages[i]) is None)]
+            if need:
+                surls = [self._fix_url(self._show_base(tids[i])) for i in need]
+                spages = self._fetch_all(surls, timeout=14, workers=6)
+                for j, i in enumerate(need):
+                    if spages[j]:
+                        pages[i] = spages[j]
+            for i, tid in enumerate(tids):
+                ch = pages[i] or html
+                filters[tid] = self._parse_filters_html(ch, tid)
         return {"class": classes, "filters": filters}
 
     def homeVideoContent(self):
@@ -768,14 +897,33 @@ class Spider(Spider):
         page = int(pg) if pg else 1
         if page < 1:
             page = 1
-        html, url, cards, pagecount, has_next, total = self._category_list(tid, page, extend)
+        html, base_html, tail_html = self._category_bundle(tid, page, extend)
+        cards = self._parse_cards(html)
+        pagecount, has_next, total = self._parse_page_info(html, tid, page)
+        # 每页条数取满页张数(第 1 页/基准页), 末页零头不能当 limit, 否则 total 会少算
         limit = len(cards) or 30
-        # 尾页零头现抓, 使 total 与网站真实结果数一致
+        if page > 1 and base_html:
+            bcards = self._parse_cards(base_html)
+            if bcards and len(bcards) >= len(cards):
+                limit = len(bcards)
+        # 尾页零头: 优先用并发抓到的结果, 缺失才单抓, 保证 total 与网站真实结果数一致
         if total <= 0 and pagecount > 1:
             total = (pagecount - 1) * limit
-            ui = self._fetch(self._build_filter_url(tid, extend, pagecount), timeout=15)
-            if ui:
-                last = self._parse_cards(ui)
+            last = None
+            if tail_html:
+                last = self._parse_cards(tail_html)
+            if last is None and page == pagecount:
+                last = cards  # 当前就是末页, 零头即本页张数, 不再重复抓一次
+            if last is None:
+                lu = self._last_page_url(html, pagecount)
+                if not lu and base_html:
+                    lu = self._last_page_url(base_html, pagecount)
+                if not lu:
+                    lu = self._build_filter_url(tid, extend, pagecount)
+                lh = self._fetch_fast(lu, timeout=12)
+                if lh:
+                    last = self._parse_cards(lh)
+            if last is not None:
                 total += len(last)
                 if not last:
                     pagecount = max(page, pagecount - 1)
@@ -878,18 +1026,27 @@ class Spider(Spider):
             if t and t not in ("立即播放", "播放"):
                 remarks = t
 
-        ma = _RE_ACTOR.search(info_zone)
+        # 主演/导演: 站点模板常把值包在 <span>/<a> 里, 直接在 HTML 上匹配会被 "</" 截断成空;
+        # 改以信息区去标签后的纯文本为主、HTML 匹配兜底; 站点写「未知」原样输出「未知」,
+        # 站点缺行也补「未知」, 确保 TVBox 详情页与网站一样恒定显示这两行。
+        plain = self._clean(info_zone)
+        ma = _RE_ACTOR_T.search(plain) or _RE_ACTOR.search(info_zone)
         actor = self._clean(ma.group(1)) if ma else ""
-        actor = re.sub(r"\s*,\s*", ", ", actor)
-        md = _RE_DIRECTOR.search(info_zone)
+        actor = re.sub(r"\s*,\s*", ", ", actor).strip(" |｜/、-")
+        md = _RE_DIRECTOR_T.search(plain) or _RE_DIRECTOR.search(info_zone)
         director = self._clean(md.group(1)) if md else ""
-        mm = _RE_META.search(info_zone)
+        director = re.sub(r"\s*,\s*", ", ", director).strip(" |｜/、-")
+        if not actor:
+            actor = "未知"
+        if not director:
+            director = "未知"
+        mm = _RE_META.search(info_zone) or _RE_META_T.search(plain)
         meta_type, meta_area, meta_year = "", "", ""
         if mm:
             meta_type = self._clean(mm.group(1)).strip(" |｜/、-")
             meta_area = self._clean(mm.group(2)).strip(" |｜/、-")
             meta_year = self._clean(mm.group(3))
-        mtm = _RE_TIME.search(info_zone)
+        mtm = _RE_TIME.search(info_zone) or _RE_TIME_T.search(plain)
         meta_time = self._clean(mtm.group(1)) if mtm else ""
 
         content = self._detail_intro(info_zone)
